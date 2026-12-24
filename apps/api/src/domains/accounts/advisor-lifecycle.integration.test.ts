@@ -40,7 +40,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
     });
 
     it("rolls back advisor membership when its durable notification cannot be queued", async () => {
-      const coordinatorEmail = "coordinator@guc.edu.eg";
+      const coordinatorEmail = "coordinator@chronos.example";
       const coordinator = await AccountIdentity.create({
         name: "Coordinator",
         email: coordinatorEmail,
@@ -63,13 +63,13 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
     it("rechecks eligibility after concurrent administrator deactivation wins the race", async () => {
       const student = await AccountIdentity.create({
         name: "Advising Student",
-        email: "student@student.guc.edu.eg",
+        email: "student@student.chronos.example",
         role: "advising-student",
         active: true,
       });
       const advisor = await AccountIdentity.create({
         name: "Advisor",
-        email: "advisor@guc.edu.eg",
+        email: "advisor@chronos.example",
         role: "advisor",
         active: true,
         advisorMembershipActive: true,
@@ -131,7 +131,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
     });
 
     it("keeps account activity independent while removing and restoring advisor membership", async () => {
-      const coordinatorEmail = "coord-advisor@guc.edu.eg";
+      const coordinatorEmail = "coord-advisor@chronos.example";
       const coordinator = await AccountIdentity.create({
         name: "Coordinator Advisor",
         email: coordinatorEmail,
@@ -161,7 +161,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
     });
 
     it("preserves legacy advisor accounts whose membership marker was never stored", async () => {
-      const legacyEmail = "legacy-advisor@guc.edu.eg";
+      const legacyEmail = "legacy-advisor@chronos.example";
       const legacyAdvisor = await AccountIdentity.create({
         name: "Legacy Advisor",
         email: legacyEmail,

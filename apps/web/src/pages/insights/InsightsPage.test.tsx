@@ -423,7 +423,7 @@ describe("InsightsPage and navigation access", () => {
     ["coordinator", "all-students", "All students (normal and advising)"],
     ["administrator", "university", "Whole university"],
   ] as const)(
-    "renders scope disclosure, GUC lower-is-better GPA wording, and empty-data labels for %s",
+    "renders scope disclosure, university lower-is-better GPA wording, and empty-data labels for %s",
     async (role, scopeType, scopeLabel) => {
       mocks.account = { id: "staff-1", role, name: "Staff Fictional" };
       const trendsData = makeTrends({
@@ -459,7 +459,7 @@ describe("InsightsPage and navigation access", () => {
       expect(gpa?.open).toBe(false);
       gpa!.open = true;
       expect(
-        screen.getByText(/Lower is better on the GUC scale \(0\.70 best, 5\.00 worst\)/),
+        screen.getByText(/Lower is better on the German scale \(0\.70 best, 5\.00 worst\)/),
       ).toBeTruthy();
       expect(screen.getByText("Average GPA by term")).toBeTruthy();
       const dataTable = screen.getByText("GPA data table").closest("details");

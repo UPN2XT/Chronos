@@ -61,7 +61,7 @@ export function createStandardTemplateCreator(
     courses: getCoursesByCodes,
     offerings: getTermOfferings,
     insert: async (input, session) => {
-      // REQ-30 consumes published templates; a valid new template is immediately usable.
+      // Consumes published templates; a valid new template is immediately usable.
       // This does not assign students or reserve course seats.
       const [created] = await StandardScheduleTemplate.create([{ ...input, published: true }], {
         session,

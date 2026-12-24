@@ -54,7 +54,7 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
-describe("REQ-57 preferences form interactions", () => {
+describe("Preferences form interactions", () => {
   it("edits all preference forms and submits the student's actual ranked state", () => {
     const save = vi.fn();
     render(

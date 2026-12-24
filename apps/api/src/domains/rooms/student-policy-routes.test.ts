@@ -28,7 +28,7 @@ async function get(role: string | null, active = true) {
               user: {
                 id: "fictional-student",
                 name: "Fictional Student",
-                email: `fiction@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+                email: `fiction@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
                 role,
                 active,
               },

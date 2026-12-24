@@ -2,7 +2,7 @@ import { Types } from "mongoose";
 import {
   findActiveCoordinatorUserIds,
   findCoordinatorNoticeParties,
-} from "../accounts/req120-coordinator-recipients.js";
+} from "../accounts/coordinator-recipients.js";
 import { isAdvisorAssignedToAdvisingStudent } from "../accounts/service.js";
 import { notifications } from "../notifications/service.js";
 import { ExtraCreditHoursRequestError } from "./extra-credit-hours.js";
@@ -10,7 +10,7 @@ import { DeferredCharge, ExtraHoursRequest, WalletTransaction } from "./model.js
 import {
   buildFinancialReversalDeclinedNotifications,
   buildFinancialReversalRequestedNotifications,
-} from "./req120-notifications.js";
+} from "./coordinator-notifications.js";
 import {
   isExactExtraHoursDeferredChargeLineage,
   isExactExtraHoursPaymentLineage,
@@ -26,9 +26,9 @@ export type ExtraHoursReversalRequestResult = {
 };
 
 /**
- * REQ-96 + REQ-120: the requesting Advisor asks for an approved paid or unpaid-deferred
+ * The requesting Advisor asks for an approved paid or unpaid-deferred
  * extra-hours request to be cancelled. The request stays in its approved status, so the
- * Coordinator's REQ-102 reversal (`reverseExtraHoursRequest`) is the only action that moves
+ * Coordinator's reversal (`reverseExtraHoursRequest`) is the only action that moves
  * money or hours. The conditional claim and the Coordinator notices commit together;
  * the notice is not sent for the reversal itself.
  */

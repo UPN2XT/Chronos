@@ -276,7 +276,7 @@ describe("operation-catalog", () => {
       "/api/accounts/users/123/status",
     );
     expect(adminStatusOp?.path).toBe("/api/accounts/users/{id}/status");
-    expect(adminStatusOp?.requirementIds).toContain(10);
+    expect(adminStatusOp?.workflowIds).toContain(10);
 
     // static segment /mine takes precedence over /{id}
     const studentMineOp = findAllowedOperation(
@@ -290,64 +290,69 @@ describe("operation-catalog", () => {
     ).toBeNull();
   });
 
-  it("resolves requirement numbers (REQ-4, 6, 10, 18, 40, 77, 83, 102, 113, 122) to real Chronos endpoints", () => {
+  it("resolves workflow IDs to real Chronos endpoints", () => {
     const cases: Array<{
-      reqId: number;
+      workflowId: number;
       role: AiCaller["role"];
       expectedMethod: string;
       expectedPath: string;
     }> = [
       {
-        reqId: 4,
+        workflowId: 4,
         role: "normal-student",
         expectedMethod: "GET",
         expectedPath: "/api/accounts/profile",
       },
       {
-        reqId: 6,
+        workflowId: 6,
         role: "coordinator",
         expectedMethod: "GET",
         expectedPath: "/api/accounts/students",
       },
       {
-        reqId: 10,
+        workflowId: 10,
         role: "administrator",
         expectedMethod: "PATCH",
         expectedPath: "/api/accounts/users/{id}/status",
       },
-      { reqId: 18, role: "administrator", expectedMethod: "POST", expectedPath: "/api/courses" },
       {
-        reqId: 40,
+        workflowId: 18,
+        role: "administrator",
+        expectedMethod: "POST",
+        expectedPath: "/api/courses",
+      },
+      {
+        workflowId: 40,
         role: "advising-student",
         expectedMethod: "POST",
         expectedPath: "/api/requests/slot-change-requests",
       },
       {
-        reqId: 77,
+        workflowId: 77,
         role: "advisor",
         expectedMethod: "PUT",
         expectedPath: "/api/schedules/students/{studentId}/draft-courses/{courseCode}/slots",
       },
       {
-        reqId: 83,
+        workflowId: 83,
         role: "advisor",
         expectedMethod: "POST",
         expectedPath: "/api/finance/extra-hours",
       },
       {
-        reqId: 102,
+        workflowId: 102,
         role: "administrator",
         expectedMethod: "POST",
         expectedPath: "/api/finance/extra-hours/financial-records/{requestId}/reversal",
       },
       {
-        reqId: 113,
+        workflowId: 113,
         role: "coordinator",
         expectedMethod: "POST",
         expectedPath: "/api/graduation/plans/{planId}/decision",
       },
       {
-        reqId: 122,
+        workflowId: 122,
         role: "coordinator",
         expectedMethod: "GET",
         expectedPath: "/api/schedules/pending-work",
@@ -355,10 +360,10 @@ describe("operation-catalog", () => {
     ];
 
     for (const c of cases) {
-      const ops = discoverOperationsForRole(c.role, { requirementId: c.reqId });
+      const ops = discoverOperationsForRole(c.role, { workflowId: c.workflowId });
       expect(
         ops.some((op) => op.method === c.expectedMethod && op.path === c.expectedPath),
-        `Expected REQ-${c.reqId} for ${c.role} to include ${c.expectedMethod} ${c.expectedPath}`,
+        `Expected workflow ${c.workflowId} for ${c.role} to include ${c.expectedMethod} ${c.expectedPath}`,
       ).toBe(true);
     }
   });
@@ -367,23 +372,23 @@ describe("operation-catalog", () => {
 describe("tool registry", () => {
   it("filters curated tools strictly by role and executes allowlisted operations end-to-end", async () => {
     const app = createTestExpressApp();
-    const lookupRequirement = vi.fn((id: number, role: AiCaller["role"]) => ({
+    const lookupWorkflow = vi.fn((id: number, role: AiCaller["role"]) => ({
       id,
       role,
-      title: `Requirement ${id}`,
+      title: `Workflow ${id}`,
     }));
 
     const studentCaller: AiCaller = {
       id: "stu-1",
       role: "normal-student",
-      email: "nour@student.guc.edu.eg",
+      email: "nour@student.chronos.example",
       name: "Nour",
     };
 
     const studentTools = buildToolsForCaller(studentCaller, {
       app,
       requestContext: { cookieHeader: "session=student" },
-      lookupRequirement,
+      lookupWorkflow,
     });
     const studentToolNames = studentTools.map((t) => t.name);
 
@@ -436,13 +441,13 @@ describe("tool registry", () => {
     const adminCaller: AiCaller = {
       id: "adm-1",
       role: "administrator",
-      email: "admin@guc.edu.eg",
+      email: "admin@chronos.example",
       name: "Admin",
     };
     const adminTools = buildToolsForCaller(adminCaller, {
       app,
       requestContext: { cookieHeader: "session=admin" },
-      lookupRequirement,
+      lookupWorkflow,
     });
 
     const statusTool = adminTools.find((t) => t.name === "set_user_account_status")!;
@@ -457,13 +462,13 @@ describe("tool registry", () => {
       cookie: "session=admin",
     });
 
-    // lookup_requirement returns requirement info + matching role-scoped operations
-    const lookupTool = adminTools.find((t) => t.name === "lookup_requirement")!;
-    const req10 = await lookupTool.execute({ requirementId: 10 }, { caller: adminCaller });
-    expect(req10.ok).toBe(true);
-    expect(lookupRequirement).toHaveBeenCalledWith(10, "administrator");
+    // lookup_workflow returns the workflow rules + matching role-scoped operations
+    const lookupTool = adminTools.find((t) => t.name === "lookup_workflow")!;
+    const activation = await lookupTool.execute({ workflowId: 10 }, { caller: adminCaller });
+    expect(activation.ok).toBe(true);
+    expect(lookupWorkflow).toHaveBeenCalledWith(10, "administrator");
     expect(
-      (req10.data as { matchingOperations: Array<{ path: string }> }).matchingOperations,
+      (activation.data as { matchingOperations: Array<{ path: string }> }).matchingOperations,
     ).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ path: "/api/accounts/users/{id}/status" }),
@@ -486,13 +491,13 @@ describe("list_offerings tool", () => {
     const caller: AiCaller = {
       id: "adm-1",
       role: "administrator",
-      email: "admin@guc.edu.eg",
+      email: "admin@chronos.example",
       name: "Admin",
     };
     const tool = buildToolsForCaller(caller, {
       app,
       requestContext: {},
-      lookupRequirement: () => undefined,
+      lookupWorkflow: () => undefined,
     }).find((entry) => entry.name === "list_offerings")!;
 
     expect(tool.parametersJsonSchema).toMatchObject({ required: ["academicTermId"] });
@@ -507,31 +512,31 @@ describe("academic insights operation catalog, tools, page links, and system pro
     "normal-student": {
       id: "stu-norm-1",
       role: "normal-student",
-      email: "norm@student.guc.edu.eg",
+      email: "norm@student.chronos.example",
       name: "Normal Student",
     },
     "advising-student": {
       id: "stu-adv-1",
       role: "advising-student",
-      email: "advstu@student.guc.edu.eg",
+      email: "advstu@student.chronos.example",
       name: "Advising Student",
     },
     advisor: {
       id: "adv-1",
       role: "advisor",
-      email: "advisor@guc.edu.eg",
+      email: "advisor@chronos.example",
       name: "Advisor One",
     },
     coordinator: {
       id: "coord-1",
       role: "coordinator",
-      email: "coord@guc.edu.eg",
+      email: "coord@chronos.example",
       name: "Coordinator",
     },
     administrator: {
       id: "adm-1",
       role: "administrator",
-      email: "admin@guc.edu.eg",
+      email: "admin@chronos.example",
       name: "Administrator",
     },
   };
@@ -845,7 +850,7 @@ describe("academic insights operation catalog, tools, page links, and system pro
       buildToolsForCaller(allCallers[role], {
         app,
         requestContext: { cookieHeader: `session=${role}` },
-        lookupRequirement: () => undefined,
+        lookupWorkflow: () => undefined,
       }).map((t) => t.name);
 
     for (const studentRole of ["normal-student", "advising-student"] as const) {
@@ -870,7 +875,7 @@ describe("academic insights operation catalog, tools, page links, and system pro
     const advisorTools = buildToolsForCaller(allCallers.advisor, {
       app,
       requestContext: { cookieHeader: "session=advisor" },
-      lookupRequirement: () => undefined,
+      lookupWorkflow: () => undefined,
     });
 
     const summaryTool = advisorTools.find((t) => t.name === "get_insights_summary")!;
@@ -920,7 +925,7 @@ describe("academic insights operation catalog, tools, page links, and system pro
     const studentTools = buildToolsForCaller(allCallers["normal-student"], {
       app,
       requestContext: { cookieHeader: "session=student" },
-      lookupRequirement: () => undefined,
+      lookupWorkflow: () => undefined,
     });
     const myTermTool = studentTools.find((t) => t.name === "get_my_term_recommendation")!;
     expect(myTermTool.mutatesData).toBe(false);
@@ -939,7 +944,7 @@ describe("academic insights operation catalog, tools, page links, and system pro
     const advisorTools = buildToolsForCaller(allCallers.advisor, {
       app,
       requestContext: { cookieHeader: "session=advisor" },
-      lookupRequirement: () => undefined,
+      lookupWorkflow: () => undefined,
     });
     const regenTool = advisorTools.find((t) => t.name === "regenerate_insights_analysis")!;
 
@@ -999,7 +1004,7 @@ describe("academic insights operation catalog, tools, page links, and system pro
       const pages = selectSuggestedPages({
         role: staffRole,
         query,
-        requirementIds: [],
+        workflowIds: [],
         toolNames: ["get_insights_summary"],
       });
       expect(
@@ -1012,7 +1017,7 @@ describe("academic insights operation catalog, tools, page links, and system pro
       const pages = selectSuggestedPages({
         role: studentRole,
         query,
-        requirementIds: [],
+        workflowIds: [],
         toolNames: ["get_my_term_recommendation"],
       });
       expect(

@@ -13,10 +13,9 @@ import {
   badge,
   cellSecondary,
   fieldInput,
-  filterGrid,
-  glassButton,
   glassPanel,
   inputIcon,
+  pageSubtitle,
   pageTitle,
   pressable,
   table,
@@ -28,6 +27,8 @@ import {
 } from "../../shared/ui/styles";
 import { Icon } from "../../shared/ui/Icon";
 import { Dialog } from "../../shared/ui/Dialog";
+import { FilterBar } from "../../shared/ui/FilterBar";
+import { Pagination, usePagedList } from "../../shared/ui/Pagination";
 
 const filterSelect = fieldInput;
 const filterLabel = "text-xs font-medium text-muted";
@@ -49,6 +50,11 @@ export function AdvisingStudentsPage() {
   const students = useAdvisingStudents(debouncedSearchTerm, filters, canViewAdvisingStudents);
   const filterOptions = useAdvisingStudentFilterOptions(canViewAdvisingStudents);
   const filtered = hasAdvisingStudentFilters(filters);
+  const { page, pagination } = usePagedList(
+    students.data ?? [],
+    25,
+    JSON.stringify([debouncedSearchTerm, filters]),
+  );
   const setFilter = <K extends keyof AdvisingStudentFilters>(
     key: K,
     value: AdvisingStudentFilters[K] | "",
@@ -62,6 +68,9 @@ export function AdvisingStudentsPage() {
     <div className="w-full min-w-0 space-y-4">
       <header className="w-full">
         <h1 className={pageTitle}>Advising students</h1>
+        <p className={pageSubtitle}>
+          Open a student to build their schedule, review preferences or start a request.
+        </p>
       </header>
 
       {/* Selected student's academic and advising details */}
@@ -80,170 +89,157 @@ export function AdvisingStudentsPage() {
         </Dialog>
       )}
 
-      {/* Search bar */}
-      <div className={`${glassPanel} flex items-center gap-3 p-4`}>
-        <label className="sr-only" htmlFor="advising-student-search">
-          Search advising students
-        </label>
+      <FilterBar
+        label="Filter advising students"
+        search={
+          <>
+            <label className="sr-only" htmlFor="advising-student-search">
+              Search advising students
+            </label>
 
-        <div className="group relative flex min-w-0 flex-1 items-center">
-          <span className={`${inputIcon} left-3.5`}>
-            <Icon name="search" />
-          </span>
-          <input
-            autoComplete="off"
-            className={`${fieldInput} pl-11`}
-            id="advising-student-search"
-            onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder="Search by student ID (e.g. 64-12345), full name, or GUC email"
-            type="search"
-            value={searchTerm}
-          />
-        </div>
-
-        {searchTerm && (
-          <button
-            aria-label="Clear student search"
-            className={`${pressable} min-h-11 rounded-lg px-3 py-2 text-sm font-semibold text-muted hover:bg-wash hover:text-ink`}
-            onClick={() => setSearchTerm("")}
-            type="button"
+            <div className="group relative flex min-w-0 items-center">
+              <span className={`${inputIcon} left-3.5`}>
+                <Icon name="search" />
+              </span>
+              <input
+                autoComplete="off"
+                className={`${fieldInput} pl-11`}
+                id="advising-student-search"
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="Student ID, name or email"
+                type="search"
+                value={searchTerm}
+              />
+            </div>
+          </>
+        }
+        activeCount={Object.values(filters).filter(Boolean).length}
+        onClear={() => setFilters({})}
+        status={
+          students.data
+            ? students.data.length === 1
+              ? "1 student"
+              : `${students.data.length} students`
+            : ""
+        }
+      >
+        <div className="flex flex-col gap-1">
+          <label className={filterLabel} htmlFor="advising-filter-advisor">
+            Advisor
+          </label>
+          <select
+            className={filterSelect}
+            id="advising-filter-advisor"
+            onChange={(event) => setFilter("assignedAdvisorId", event.target.value)}
+            value={filters.assignedAdvisorId ?? ""}
           >
-            Clear
-          </button>
-        )}
-      </div>
-
-      {/* Filters */}
-      <section aria-label="Filter advising students" className={`${glassPanel} space-y-3 p-4`}>
-        <div className={filterGrid}>
-          <div className="flex flex-col gap-1">
-            <label className={filterLabel} htmlFor="advising-filter-advisor">
-              Advisor
-            </label>
-            <select
-              className={filterSelect}
-              id="advising-filter-advisor"
-              onChange={(event) => setFilter("assignedAdvisorId", event.target.value)}
-              value={filters.assignedAdvisorId ?? ""}
-            >
-              <option value="">All Advisors</option>
-              {advisorFilterChoices(filterOptions.data?.advisors ?? [], account.data?.id).map(
-                (advisor) => (
-                  <option key={advisor.value} value={advisor.value}>
-                    {advisor.label}
-                  </option>
-                ),
-              )}
-            </select>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label className={filterLabel} htmlFor="advising-filter-major">
-              Major
-            </label>
-            <select
-              className={filterSelect}
-              id="advising-filter-major"
-              onChange={(event) => setFilter("major", event.target.value)}
-              value={filters.major ?? ""}
-            >
-              <option value="">All Majors</option>
-              {filterOptions.data?.majors.map((major) => (
-                <option key={major} value={major}>
-                  {major}
+            <option value="">All Advisors</option>
+            {advisorFilterChoices(filterOptions.data?.advisors ?? [], account.data?.id).map(
+              (advisor) => (
+                <option key={advisor.value} value={advisor.value}>
+                  {advisor.label}
                 </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label className={filterLabel} htmlFor="advising-filter-reason">
-              Advising Reason
-            </label>
-            <select
-              className={filterSelect}
-              id="advising-filter-reason"
-              onChange={(event) =>
-                setFilter(
-                  "advisingReason",
-                  event.target.value as AdvisingStudentFilters["advisingReason"],
-                )
-              }
-              value={filters.advisingReason ?? ""}
-            >
-              <option value="">All Reasons</option>
-              {filterOptions.data?.advisingReasons.map((reason) => (
-                <option key={reason} value={reason}>
-                  {humanize(reason)}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label className={filterLabel} htmlFor="advising-filter-status">
-              Schedule Status
-            </label>
-            <select
-              className={filterSelect}
-              id="advising-filter-status"
-              onChange={(event) =>
-                setFilter(
-                  "scheduleStatus",
-                  event.target.value as AdvisingStudentFilters["scheduleStatus"],
-                )
-              }
-              value={filters.scheduleStatus ?? ""}
-            >
-              <option value="">All Statuses</option>
-              {filterOptions.data?.scheduleStatuses.map((status) => (
-                <option key={status} value={status}>
-                  {humanize(status)}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label className={filterLabel} htmlFor="advising-filter-request">
-              Pending Request Type
-            </label>
-            <select
-              className={filterSelect}
-              id="advising-filter-request"
-              onChange={(event) =>
-                setFilter(
-                  "pendingRequestType",
-                  event.target.value as AdvisingStudentFilters["pendingRequestType"],
-                )
-              }
-              value={filters.pendingRequestType ?? ""}
-            >
-              <option value="">All Students</option>
-              {filterOptions.data?.pendingRequestTypes.map((type) => (
-                <option key={type} value={type}>
-                  {humanize(type)}
-                </option>
-              ))}
-            </select>
-          </div>
+              ),
+            )}
+          </select>
         </div>
 
+        <div className="flex flex-col gap-1">
+          <label className={filterLabel} htmlFor="advising-filter-major">
+            Major
+          </label>
+          <select
+            className={filterSelect}
+            id="advising-filter-major"
+            onChange={(event) => setFilter("major", event.target.value)}
+            value={filters.major ?? ""}
+          >
+            <option value="">All Majors</option>
+            {filterOptions.data?.majors.map((major) => (
+              <option key={major} value={major}>
+                {major}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label className={filterLabel} htmlFor="advising-filter-reason">
+            Advising Reason
+          </label>
+          <select
+            className={filterSelect}
+            id="advising-filter-reason"
+            onChange={(event) =>
+              setFilter(
+                "advisingReason",
+                event.target.value as AdvisingStudentFilters["advisingReason"],
+              )
+            }
+            value={filters.advisingReason ?? ""}
+          >
+            <option value="">All Reasons</option>
+            {filterOptions.data?.advisingReasons.map((reason) => (
+              <option key={reason} value={reason}>
+                {humanize(reason)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label className={filterLabel} htmlFor="advising-filter-status">
+            Schedule Status
+          </label>
+          <select
+            className={filterSelect}
+            id="advising-filter-status"
+            onChange={(event) =>
+              setFilter(
+                "scheduleStatus",
+                event.target.value as AdvisingStudentFilters["scheduleStatus"],
+              )
+            }
+            value={filters.scheduleStatus ?? ""}
+          >
+            <option value="">All Statuses</option>
+            {filterOptions.data?.scheduleStatuses.map((status) => (
+              <option key={status} value={status}>
+                {humanize(status)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label className={filterLabel} htmlFor="advising-filter-request">
+            Pending Request Type
+          </label>
+          <select
+            className={filterSelect}
+            id="advising-filter-request"
+            onChange={(event) =>
+              setFilter(
+                "pendingRequestType",
+                event.target.value as AdvisingStudentFilters["pendingRequestType"],
+              )
+            }
+            value={filters.pendingRequestType ?? ""}
+          >
+            <option value="">All Students</option>
+            {filterOptions.data?.pendingRequestTypes.map((type) => (
+              <option key={type} value={type}>
+                {humanize(type)}
+              </option>
+            ))}
+          </select>
+        </div>
         {filterOptions.isError && (
           <p className="text-xs text-red-700" role="alert">
             {filterOptions.error.message}
           </p>
         )}
-
-        {filtered && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs text-muted">
-            <span className="font-medium">Filters applied</span>
-            <button className={glassButton} onClick={() => setFilters({})} type="button">
-              Clear filters
-            </button>
-          </div>
-        )}
-      </section>
+      </FilterBar>
 
       {students.isPending && <p className="w-full">Loading advising students…</p>}
 
@@ -262,19 +258,13 @@ export function AdvisingStudentsPage() {
 
       {students.data && (
         <section className={`${glassPanel} overflow-hidden`}>
-          <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
-            <h2 className="text-sm font-semibold text-ink">
-              {debouncedSearchTerm
-                ? "Search results"
-                : filtered
-                  ? "Filtered advising students"
-                  : "All advising students"}
-            </h2>
-
-            <span className="text-xs font-semibold text-muted">
-              {students.data.length === 1 ? "1 student" : `${students.data.length} students`}
-            </span>
-          </div>
+          <h2 className="sr-only">
+            {debouncedSearchTerm
+              ? "Search results"
+              : filtered
+                ? "Filtered advising students"
+                : "All advising students"}
+          </h2>
 
           {students.data.length === 0 ? (
             <p className="px-5 py-12 text-center text-sm text-muted">
@@ -300,7 +290,7 @@ export function AdvisingStudentsPage() {
                 </thead>
 
                 <tbody className={tableBody}>
-                  {students.data.map((student) => (
+                  {page.map((student) => (
                     <tr key={student.id} className={tableRow}>
                       <td className={tableCell}>
                         {/* Select student to open advising details */}
@@ -347,6 +337,11 @@ export function AdvisingStudentsPage() {
               </table>
             </div>
           )}
+          <Pagination
+            label="Student pages"
+            className="border-t border-line px-4 py-3"
+            {...pagination}
+          />
         </section>
       )}
     </div>

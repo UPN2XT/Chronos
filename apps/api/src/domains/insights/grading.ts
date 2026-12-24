@@ -1,12 +1,12 @@
 /**
- * GUC grading scale utilities.
- * On the GUC scale, lower GPA is better (0.7 = A+, 5.0 = F/FA/FF) and
+ * university grading scale utilities.
+ * On the German scale, lower GPA is better (0.7 = A+, 5.0 = F/FA/FF) and
  * academic probation starts at GPA >= 3.70.
  */
 
 export const PROBATION_GPA_THRESHOLD = 3.7;
 
-export const GUC_GRADE_POINTS: Readonly<Record<string, number>> = {
+export const GRADE_POINTS: Readonly<Record<string, number>> = {
   "A+": 0.7,
   A: 1.0,
   "A-": 1.3,
@@ -54,7 +54,7 @@ export function normalizeGrade(grade: string | null | undefined): string | null 
 export function gradeToGucPoints(grade: string | null | undefined): number | null {
   const normalized = normalizeGrade(grade);
   if (!normalized) return null;
-  const points = GUC_GRADE_POINTS[normalized];
+  const points = GRADE_POINTS[normalized];
   return typeof points === "number" ? points : null;
 }
 

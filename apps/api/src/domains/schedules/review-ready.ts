@@ -2,7 +2,7 @@ import { getScheduleStudent } from "../accounts/service.js";
 import { withOfferingMutation } from "../offerings/service.js";
 import { calendarService } from "./calendar-service.js";
 import { ScheduleWorkflow } from "./model.js";
-import { notifyScheduleReadyForReview } from "./req117-notifications.js";
+import { notifyScheduleReadyForReview } from "./student-notifications.js";
 import { canViewScheduleStudent } from "./visibility.js";
 import type { WeeklySchedule } from "./calendar-contract.js";
 

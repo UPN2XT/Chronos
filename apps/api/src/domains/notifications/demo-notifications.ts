@@ -34,7 +34,7 @@ const advisingInbox = [
   },
 ] as const;
 
-// REQ-121 reminders for the demo reminder schedule are produced live by the worker, so cleanup
+// Reminders for the demo reminder schedule are produced live by the worker, so cleanup
 // removes them by their schedule source. Call it before the tagged schedules are deleted.
 export async function deleteDemoDeadlineReminderNotifications() {
   const schedules = await StudentSchedule.find(

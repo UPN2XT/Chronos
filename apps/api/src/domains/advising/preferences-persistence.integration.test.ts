@@ -9,7 +9,7 @@ import { SchedulingPreferences } from "./preferences-model.js";
 import { createSchedulingPreferencesService } from "./preferences-service.js";
 import type { SchedulingPreferencesInput } from "./preferences-contract.js";
 
-describe.skipIf(!process.env.MONGODB_TEST_URI)("REQ-57/58 preferences MongoDB persistence", () => {
+describe.skipIf(!process.env.MONGODB_TEST_URI)("Preferences MongoDB persistence", () => {
   const databaseName = `chronos_preferences_test_${randomUUID().replaceAll("-", "")}`;
   beforeAll(async () => {
     await mongoose.connect(process.env.MONGODB_TEST_URI!, {
@@ -51,13 +51,13 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)("REQ-57/58 preferences MongoDB pe
     });
     const student = await AccountIdentity.create({
       name: "Student",
-      email: "student@student.guc.edu.eg",
+      email: "student@student.chronos.example",
       role: "advising-student",
       active: true,
     });
     const other = await AccountIdentity.create({
       name: "Other",
-      email: "other@student.guc.edu.eg",
+      email: "other@student.chronos.example",
       role: "advising-student",
       active: true,
     });

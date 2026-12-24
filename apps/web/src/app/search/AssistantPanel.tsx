@@ -145,7 +145,7 @@ function ToolTimeline({ tools }: { tools: ToolStep[] }) {
 }
 
 function fallbackStarters(entries: SearchEntry[]): AiStarterPrompt[] {
-  const pages = new Set(entries.filter((e) => !e.unavailable).map((e) => e.to));
+  const pages = new Set(entries.map((e) => e.to));
   const prompts: AiStarterPrompt[] = [];
   if (pages.has("/timetable")) {
     prompts.push({
@@ -181,7 +181,7 @@ function fallbackStarters(entries: SearchEntry[]): AiStarterPrompt[] {
     prompts.push(
       {
         label: "What can I do here?",
-        prompt: "What tasks and requirements can you help me with for my role?",
+        prompt: "What can you help me with in my role?",
       },
       {
         label: "Check notifications",
@@ -944,7 +944,7 @@ export function AssistantPanel({
                     className="mt-4 w-full rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900"
                   >
                     Chronos AI is not configured on this server yet. You can still browse pages and
-                    requirements from Search.
+                    tasks from Search.
                   </div>
                 )}
 

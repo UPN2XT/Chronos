@@ -113,7 +113,7 @@ export function WalletPage() {
   if (account.data?.role !== "advising-student") return <Navigate to="/" replace />;
 
   return (
-    <div className="mx-auto w-full max-w-[1180px]">
+    <div className="mx-auto w-full max-w-[1280px]">
       <div className={pageIntro}>
         <div>
           <h1 className={pageTitle}>Wallet</h1>

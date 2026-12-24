@@ -14,7 +14,7 @@ export const aiSuggestedPageSchema = z.object({
   to: z.string(),
   title: z.string(),
   description: z.string(),
-  requirementId: z.number().int().positive().optional(),
+  workflowId: z.number().int().positive().optional(),
 });
 
 export const aiConversationMessageSchema = z.object({

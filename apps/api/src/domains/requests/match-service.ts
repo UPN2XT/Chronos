@@ -922,7 +922,7 @@ export function createMarketplaceMatchService(
         );
       }
     }
-    // Close any leftover Open preferences silently, matching REQ-37.
+    // Close any leftover Open preferences silently, matching manual swap completion.
     await SwapRequest.updateMany(
       { requester: { $in: live.map((entry) => entry.eligibility.profileId) }, status: "Open" },
       { $set: { status: "Withdrawn" } },

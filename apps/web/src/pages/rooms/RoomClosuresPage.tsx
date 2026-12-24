@@ -22,7 +22,7 @@ import { RoomNavigation } from "./components/RoomNavigation";
 import { StaffRoomPicker } from "./components/StaffRoomPicker";
 import { RoomBlockDialog } from "./components/RoomBlockDialog";
 import { StaffReasonDialog } from "./components/StaffReasonDialog";
-import { RoomPagination } from "./components/RoomPagination";
+import { Pagination } from "../../shared/ui/Pagination";
 import { roomDate, roomDateTimeRange, roomSlotTime, useRoomNow } from "./time";
 
 export function RoomClosuresPage() {
@@ -75,7 +75,7 @@ function ClosuresContent() {
     requestAnimationFrame(() => heading.current?.focus());
   }
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-[1280px]">
       <header className={pageIntro}>
         <h1 className={pageTitle} ref={heading} tabIndex={-1}>
           Room closures
@@ -268,7 +268,7 @@ function ClosuresContent() {
           )}
           {query.data.total > 10 && (
             <div className="border-t border-line px-4">
-              <RoomPagination
+              <Pagination
                 offset={offset}
                 count={query.data.items.length}
                 total={query.data.total}

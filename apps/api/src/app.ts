@@ -1,3 +1,6 @@
+import helmet from "helmet";
+import { trustedProxyHops } from "./infrastructure/config.js";
+import { serveWebClient } from "./infrastructure/web-client.js";
 import { hallRequestsRouter } from "./domains/rooms/hall-request-routes.js";
 import { eventsRouter } from "./domains/events/routes.js";
 import { clubsRouter } from "./domains/clubs/routes.js";
@@ -61,7 +64,24 @@ export function createApp(
     studentRoomPolicy?: Parameters<typeof studentRoomPolicyRouter>[1];
   } = {},
 ) {
+  const secureOrigin = (process.env.WEB_ORIGIN ?? "").startsWith("https://");
   const app = express();
+  app.disable("x-powered-by");
+  app.set("trust proxy", trustedProxyHops());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          // The client sets a few inline style attributes; scripts stay same-origin only.
+          "style-src": ["'self'", "'unsafe-inline'"],
+          "font-src": ["'self'", "data:"],
+          // Plain-HTTP runs, such as a local container, must not upgrade their own assets.
+          "upgrade-insecure-requests": secureOrigin ? [] : null,
+        },
+      },
+      strictTransportSecurity: secureOrigin,
+    }),
+  );
 
   const allowed = new Set([
     "POST /sign-in/email",
@@ -80,10 +100,10 @@ export function createApp(
   });
 
   const authHandler = toNodeHandler(auth);
-  // Replace any client-supplied value with the TCP peer address. Better Auth rate limits
-  // by this header only (see auth.ts advanced.ipAddress); never trust X-Forwarded-For here.
+  // Replace any client-supplied value. Better Auth rate limits by this header only (see
+  // auth.ts advanced.ipAddress); req.ip reads X-Forwarded-For only from trusted proxies.
   app.all("/api/auth/*splat", (req, res) => {
-    req.headers["x-chronos-client-ip"] = req.socket.remoteAddress ?? "";
+    req.headers["x-chronos-client-ip"] = req.ip ?? "";
     return authHandler(req, res);
   });
   app.post(
@@ -154,6 +174,10 @@ export function createApp(
     aiRouter(auth, () => app, services.ai),
   );
   app.use("/api", systemRouter);
+  app.use("/api", (_req, res) => {
+    res.status(404).json({ message: "Not found." });
+  });
+  serveWebClient(app);
 
   app.use(
     (error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

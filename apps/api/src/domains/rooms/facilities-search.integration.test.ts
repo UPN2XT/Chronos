@@ -84,7 +84,7 @@ async function http(role: string | null, path: string, active = true) {
                 name: "Fictional Reader",
                 role,
                 active,
-                email: `reader@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+                email: `reader@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
               },
             }
           : null,

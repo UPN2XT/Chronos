@@ -96,7 +96,7 @@ function fixture(now = new Date(deadline)) {
   };
 }
 
-describe("REQ-57 scheduling preference rules", () => {
+describe("Scheduling preference rules", () => {
   it("submits every preference variant, preserves ranking, trims notes, and reads saved preferences", async () => {
     const { service, records, getGroups } = fixture();
     expect(await service.get(actor)).toMatchObject({
@@ -240,7 +240,7 @@ describe("scheduling preference contract", () => {
   });
 });
 
-describe("REQ-58 staff view student scheduling preferences", () => {
+describe("Staff view student scheduling preferences", () => {
   it("allows an advisor to view a student's submitted preferences and priority ranking", async () => {
     const { service } = fixture();
     await service.save(actor, input);

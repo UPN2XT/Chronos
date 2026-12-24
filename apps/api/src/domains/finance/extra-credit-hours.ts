@@ -15,8 +15,8 @@ import { Types } from "mongoose";
 import { extraHoursRequestHistory } from "./extra-hours-history.js";
 import type { ExtraHoursRequestHistory } from "./contract.js";
 import { DeferredCharge, ExtraHoursRequest } from "./model.js";
-import { notifyExtraHoursDecided } from "./req117-notifications.js";
-import { createExtraHoursRequestWithCoordinatorNotice } from "./req120-notifications.js";
+import { notifyExtraHoursDecided } from "./student-notifications.js";
+import { createExtraHoursRequestWithCoordinatorNotice } from "./coordinator-notifications.js";
 
 export const ABSOLUTE_MAXIMUM_HOURS = 34;
 export const NON_GRADUATING_EXTRA_HOURS = 3;
@@ -56,7 +56,7 @@ export type ExtraCreditHoursRequestView = {
   submittedAt: string;
 };
 
-/** Immutable academic eligibility evidence captured at REQ-83 submission. */
+/** Immutable academic eligibility evidence captured at submission. */
 export type ExtraHoursEligibilitySnapshot = {
   academicStanding: "good-academic-standing" | "probation" | null;
   currentCreditHours: number;
@@ -130,7 +130,7 @@ export type CoordinatorExtraHoursRequest = {
 };
 
 /**
- * Builds submission-time eligibility evidence from the canonical REQ-83 policy inputs.
+ * Builds submission-time eligibility evidence from the canonical policy inputs.
  * Call only after maximumTotalHours() has already accepted the student.
  */
 export function eligibilitySnapshotFromEvaluation(input: {
@@ -212,7 +212,7 @@ export type ExtraHoursSearchFilters = {
 };
 
 /**
- * Canonical settlement option for Coordinator list/filter DTOs (REQ-86 / REQ-102).
+ * Canonical settlement option for Coordinator list/filter DTOs.
  * Cancelled requests distinguish refund (pay-now) from deferred-charge cancellation
  * (next-installment). Unknown/missing reversal types remain unmatched by option filters.
  */
@@ -488,7 +488,7 @@ function defaultDeps() {
       totalCost: number;
       eligibilitySnapshot: ExtraHoursEligibilitySnapshot;
     }) => {
-      // REQ-120: the pending request and its Coordinator notifications commit together.
+      // The pending request and its Coordinator notifications commit together.
       return createExtraHoursRequestWithCoordinatorNotice(doc);
     },
   };
@@ -610,7 +610,7 @@ async function findExtraHoursRequest(id: string) {
 }
 
 async function claimExtraHoursDecision(id: string, write: ExtraHoursDecisionWrite) {
-  // REQ-117: the conditional decision and the student's notification commit together.
+  // The conditional decision and the student's notification commit together.
   return ExtraHoursRequest.db.transaction(async (session) => {
     const updated = await ExtraHoursRequest.findOneAndUpdate(
       { _id: id, status: "pending" },

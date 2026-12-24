@@ -1,9 +1,12 @@
 import { StaffSlotChangeReviewDialog } from "./components/StaffSlotChangeReviewDialog";
+import { RequestNavigation } from "./components/RequestNavigation";
 import { SlotChangeComparison } from "./components/SlotChangeComparison";
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, Navigate, useSearchParams } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import { useAccount } from "../accounts/session";
 import { QueryState } from "../../shared/ui/QueryState";
+import { FilterBar } from "../../shared/ui/FilterBar";
+import { Pagination, usePagedList } from "../../shared/ui/Pagination";
 import { Icon } from "../../shared/ui/Icon";
 import { Dialog } from "../../shared/ui/Dialog";
 import {
@@ -19,7 +22,6 @@ import {
   cellSecondary,
   detailLabel,
   fieldInput,
-  filterGrid,
   glassButton,
   glassPanel,
   pageIntro,
@@ -449,6 +451,8 @@ export function StaffSlotChangeRequestsPage() {
   const hasActiveFilters = Object.keys(filters).length > 0;
   const requests = useStaffSlotChangeRequests(canViewRequests, filters);
 
+  const { page, pagination } = usePagedList(requests.data ?? [], 20, JSON.stringify(filters));
+
   function clearFilters() {
     setSearchText("");
     setSearch("");
@@ -481,28 +485,24 @@ export function StaffSlotChangeRequestsPage() {
   if (!canViewRequests) return <Navigate to="/" replace />;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5">
+    <div className="mx-auto w-full max-w-[1280px] space-y-5">
       <header className={pageIntro}>
         <div>
-          <h1 className={pageTitle}>Advising-student slot-change requests</h1>
+          <h1 className={pageTitle}>Slot-change requests</h1>
           <p className="mt-2 text-sm text-muted">
             {isAdvisor
-              ? "Requests from advising students assigned to you."
-              : "Requests submitted by advising students across the system."}
+              ? "Your students asked to move one lecture, tutorial or lab. Review each to approve a replacement group or reject it."
+              : "Students asked to move one lecture, tutorial or lab. Review each to approve a replacement group or reject it."}
           </p>
         </div>
-        <Link to="/roster" className={glassButton}>
-          Students
-        </Link>
       </header>
+      {isCoordinator && <RequestNavigation />}
 
-      <section
-        className={`${glassPanel} space-y-4 p-5 sm:p-6`}
-        aria-label="Search and filter requests"
-      >
-        <div className={filterGrid}>
+      <FilterBar
+        label="Search and filter requests"
+        search={
           <div>
-            <label className={detailLabel} htmlFor="request-search">
+            <label className="sr-only" htmlFor="request-search">
               Search student ID, student name, or course code
             </label>
             <div className="group relative flex items-center">
@@ -513,131 +513,125 @@ export function StaffSlotChangeRequestsPage() {
                 type="search"
                 value={searchText}
                 onChange={(event) => setSearchText(event.target.value)}
-                placeholder="e.g. 64-12345, Omar, CSEN"
+                placeholder="Student ID, name or course code"
               />
             </div>
           </div>
+        }
+        activeCount={[status, advisor, course, startDate, endDate].filter(Boolean).length}
+        onClear={clearFilters}
+        status={
+          requests.data
+            ? `${requests.data.length} ${requests.data.length === 1 ? "request" : "requests"}`
+            : ""
+        }
+      >
+        <div>
+          <label className={detailLabel} htmlFor="request-status">
+            Request status
+          </label>
+          <select
+            id="request-status"
+            className={fieldInput}
+            value={status}
+            onChange={(event) =>
+              setStatus(event.target.value as StaffSlotChangeRequestFilters["status"] | "")
+            }
+          >
+            <option value="">All statuses</option>
+            <option value="Pending">Pending requests</option>
+            <option value="Approved">Approved requests</option>
+            <option value="Rejected">Rejected requests</option>
+            <option value="Withdrawn">Withdrawn requests</option>
+          </select>
+        </div>
+        {isCoordinator && (
           <div>
-            <label className={detailLabel} htmlFor="request-status">
-              Request status
+            <label className={detailLabel} htmlFor="request-advisor">
+              Advisor
             </label>
             <select
-              id="request-status"
+              id="request-advisor"
               className={fieldInput}
-              value={status}
-              onChange={(event) =>
-                setStatus(event.target.value as StaffSlotChangeRequestFilters["status"] | "")
-              }
+              value={advisor}
+              onChange={(event) => setAdvisor(event.target.value)}
+              disabled={advisors.isPending || advisors.isError}
             >
-              <option value="">All statuses</option>
-              <option value="Pending">Pending requests</option>
-              <option value="Approved">Approved requests</option>
-              <option value="Rejected">Rejected requests</option>
-              <option value="Withdrawn">Withdrawn requests</option>
-            </select>
-          </div>
-          {isCoordinator && (
-            <div>
-              <label className={detailLabel} htmlFor="request-advisor">
-                Advisor
-              </label>
-              <select
-                id="request-advisor"
-                className={fieldInput}
-                value={advisor}
-                onChange={(event) => setAdvisor(event.target.value)}
-                disabled={advisors.isPending || advisors.isError}
-              >
-                <option value="">
-                  {advisors.isPending ? "Loading Advisors…" : "All Advisors"}
-                </option>
-                {advisors.data?.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.fullName}
-                  </option>
-                ))}
-              </select>
-              {advisors.isError && (
-                <div className="mt-2 space-y-2" role="alert">
-                  <p className="text-xs text-rose-700">{advisors.error.message}</p>
-                  <button
-                    type="button"
-                    className={glassButton}
-                    onClick={() => void advisors.refetch()}
-                  >
-                    Retry loading Advisors
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-          <div>
-            <label className={detailLabel} htmlFor="request-course">
-              Course
-            </label>
-            <select
-              id="request-course"
-              className={fieldInput}
-              value={course}
-              onChange={(event) => setCourse(event.target.value)}
-              disabled={courses.isPending || courses.isError}
-            >
-              <option value="">{courses.isPending ? "Loading courses…" : "All courses"}</option>
-              {courses.data?.map((option) => (
+              <option value="">{advisors.isPending ? "Loading Advisors…" : "All Advisors"}</option>
+              {advisors.data?.map((option) => (
                 <option key={option.id} value={option.id}>
-                  {option.code} · {option.name}
+                  {option.fullName}
                 </option>
               ))}
             </select>
-            {courses.isError && (
+            {advisors.isError && (
               <div className="mt-2 space-y-2" role="alert">
-                <p className="text-xs text-rose-700">{courses.error.message}</p>
+                <p className="text-xs text-rose-700">{advisors.error.message}</p>
                 <button
                   type="button"
                   className={glassButton}
-                  onClick={() => void courses.refetch()}
+                  onClick={() => void advisors.refetch()}
                 >
-                  Retry loading courses
+                  Retry loading Advisors
                 </button>
               </div>
             )}
           </div>
-          <div>
-            <label className={detailLabel} htmlFor="request-start-date">
-              Submitted from
-            </label>
-            <input
-              id="request-start-date"
-              className={fieldInput}
-              type="date"
-              value={startDate}
-              max={endDate || undefined}
-              onChange={(event) => setStartDate(event.target.value)}
-            />
-          </div>
-          <div>
-            <label className={detailLabel} htmlFor="request-end-date">
-              Submitted through
-            </label>
-            <input
-              id="request-end-date"
-              className={fieldInput}
-              type="date"
-              value={endDate}
-              min={startDate || undefined}
-              onChange={(event) => setEndDate(event.target.value)}
-            />
-          </div>
+        )}
+        <div>
+          <label className={detailLabel} htmlFor="request-course">
+            Course
+          </label>
+          <select
+            id="request-course"
+            className={fieldInput}
+            value={course}
+            onChange={(event) => setCourse(event.target.value)}
+            disabled={courses.isPending || courses.isError}
+          >
+            <option value="">{courses.isPending ? "Loading courses…" : "All courses"}</option>
+            {courses.data?.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.code} · {option.name}
+              </option>
+            ))}
+          </select>
+          {courses.isError && (
+            <div className="mt-2 space-y-2" role="alert">
+              <p className="text-xs text-rose-700">{courses.error.message}</p>
+              <button type="button" className={glassButton} onClick={() => void courses.refetch()}>
+                Retry loading courses
+              </button>
+            </div>
+          )}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-muted" aria-live="polite">
-            Search applies to student ID, student name, and course code.
-          </p>
-          <button type="button" className={glassButton} onClick={clearFilters}>
-            Clear filters
-          </button>
+        <div>
+          <label className={detailLabel} htmlFor="request-start-date">
+            Submitted from
+          </label>
+          <input
+            id="request-start-date"
+            className={fieldInput}
+            type="date"
+            value={startDate}
+            max={endDate || undefined}
+            onChange={(event) => setStartDate(event.target.value)}
+          />
         </div>
-      </section>
+        <div>
+          <label className={detailLabel} htmlFor="request-end-date">
+            Submitted through
+          </label>
+          <input
+            id="request-end-date"
+            className={fieldInput}
+            type="date"
+            value={endDate}
+            min={startDate || undefined}
+            onChange={(event) => setEndDate(event.target.value)}
+          />
+        </div>
+      </FilterBar>
 
       <QueryState
         pending={requests.isPending}
@@ -664,14 +658,9 @@ export function StaffSlotChangeRequestsPage() {
 
       {requests.data && requests.data.length > 0 && (
         <section className={`${glassPanel} overflow-hidden`} aria-label="Slot-change request list">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 sm:px-5">
-            <h2 className="text-sm font-semibold text-ink">Requests</h2>
-            <p className="text-xs text-muted" aria-live="polite">
-              {requests.data.length} {requests.data.length === 1 ? "request" : "requests"}
-            </p>
-          </div>
+          <h2 className="sr-only">Requests</h2>
           <div aria-busy={requests.isFetching} className="divide-y divide-line/70">
-            {requests.data.map((request) => (
+            {page.map((request) => (
               <SlotChangeRequestRow
                 key={request.id}
                 request={request}
@@ -680,6 +669,11 @@ export function StaffSlotChangeRequestsPage() {
               />
             ))}
           </div>
+          <Pagination
+            label="Request pages"
+            className="border-t border-line px-4 py-3"
+            {...pagination}
+          />
         </section>
       )}
 

@@ -54,7 +54,7 @@ describe("per-term extra-hours finance summary", { timeout: 30000 }, () => {
   async function student(name: string, studentId: string) {
     const user = await AccountIdentity.create({
       name,
-      email: `${studentId.replace("-", ".")}@student.guc.edu.eg`,
+      email: `${studentId.replace("-", ".")}@student.chronos.example`,
       role: "advising-student",
       active: true,
     });

@@ -3,7 +3,7 @@ import { canAuthenticate } from "./policy.js";
 
 describe("advisor account membership", () => {
   it("allows an active advisor membership and rejects a removed membership", () => {
-    const base = { email: "advisor@guc.edu.eg", role: "advisor", active: true };
+    const base = { email: "advisor@chronos.example", role: "advisor", active: true };
     expect(canAuthenticate({ ...base, advisorMembershipActive: true })).toBe(true);
     expect(canAuthenticate({ ...base, advisorMembershipActive: false })).toBe(false);
   });
@@ -11,7 +11,7 @@ describe("advisor account membership", () => {
   it("does not allow coordinator re-add to reactivate an administrator-disabled account", () => {
     expect(
       canAuthenticate({
-        email: "advisor@guc.edu.eg",
+        email: "advisor@chronos.example",
         role: "advisor",
         active: false,
         advisorMembershipActive: true,

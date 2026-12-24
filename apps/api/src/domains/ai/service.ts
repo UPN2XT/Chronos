@@ -27,7 +27,6 @@ import { AiConversation } from "./model.js";
 import { selectSuggestedPages } from "./page-links.js";
 import { createPendingActionStore, type PendingActionStore } from "./pending-actions.js";
 import { getChronosRagRetriever } from "./rag/retriever.js";
-import { removeRequirementReferences } from "./reply-text.js";
 import { buildChronosSystemPrompt, getStarterPromptsForRole } from "./system-prompt.js";
 import type { InternalRequestContext } from "./tools/internal-dispatch.js";
 import { buildToolsForCaller } from "./tools/registry.js";
@@ -140,42 +139,6 @@ export const ACTION_CANCELLED_REPLY = "Cancelled. Nothing was changed.";
 export const ACTION_EXPIRED_REPLY =
   "That confirmation has expired or was already used, so nothing was changed. Ask me again if you still want to do it.";
 
-function sanitizeSuggestedPages(pages: AiSuggestedPage[]): AiSuggestedPage[] {
-  return pages.map((page) => ({
-    ...page,
-    title: removeRequirementReferences(page.title),
-    description: removeRequirementReferences(page.description),
-  }));
-}
-
-function sanitizeStreamEvent(event: AiStreamEvent): AiStreamEvent {
-  switch (event.type) {
-    case "status":
-      return { ...event, message: removeRequirementReferences(event.message) };
-    case "tool_start":
-      return { ...event, label: removeRequirementReferences(event.label) };
-    case "tool_result":
-      return {
-        ...event,
-        label: removeRequirementReferences(event.label),
-        summary: removeRequirementReferences(event.summary),
-      };
-    case "confirmation_required":
-      return {
-        ...event,
-        action: {
-          ...event.action,
-          label: removeRequirementReferences(event.action.label),
-          description: removeRequirementReferences(event.action.description),
-        },
-      };
-    case "error":
-      return { ...event, message: removeRequirementReferences(event.message) };
-    default:
-      return event;
-  }
-}
-
 function buildActionResultReply(
   description: string,
   result: { ok: boolean; error?: string; summary?: string },
@@ -275,22 +238,20 @@ export function createAiService(options: {
       const tools = buildToolsForCaller(caller, {
         app: options.getApp(),
         requestContext,
-        lookupRequirement: (id, role) => retriever.getRequirementById(id, role),
+        lookupWorkflow: (id, role) => retriever.getWorkflowById(id, role),
       });
       const tool = tools.find((candidate) => candidate.name === action.toolName);
       const callId = `confirmed_${action.id}`;
       let result: { ok: boolean; error?: string; summary?: string };
       try {
         assertToolPermission(tool, caller);
-        onEvent?.(
-          sanitizeStreamEvent({
-            type: "tool_start",
-            callId,
-            toolName: tool.name,
-            label: tool.label,
-            mutatesData: Boolean(tool.mutatesData),
-          }),
-        );
+        onEvent?.({
+          type: "tool_start",
+          callId,
+          toolName: tool.name,
+          label: tool.label,
+          mutatesData: Boolean(tool.mutatesData),
+        });
         result = await tool.execute(action.args, { caller, ...(signal ? { signal } : {}) });
       } catch (error) {
         const message = error instanceof Error ? error.message : "Tool execution failed.";
@@ -301,28 +262,26 @@ export function createAiService(options: {
       const trace: AiToolTrace = {
         callId,
         toolName: action.toolName,
-        label: removeRequirementReferences(action.label),
+        label: action.label,
         ok: result.ok,
-        summary: removeRequirementReferences(summary),
+        summary,
         mutatesData: true,
       };
       toolCalls.push(trace);
-      onEvent?.(sanitizeStreamEvent({ type: "tool_result", ...trace }));
+      onEvent?.({ type: "tool_result", ...trace });
       mutated = result.ok;
       reply = buildActionResultReply(action.description, result);
     }
 
-    reply = removeRequirementReferences(reply);
     if (reply) onEvent?.({ type: "delta", text: reply });
     const suggestedPages = action
       ? selectSuggestedPages({
           role: caller.role,
           query: action.description,
-          requirementIds: [],
+          workflowIds: [],
           toolNames: [action.toolName],
         })
       : [];
-    const publicSuggestedPages = sanitizeSuggestedPages(suggestedPages);
     const userMessage =
       confirmation.decision === "confirm" ? ACTION_CONFIRM_MESSAGE : ACTION_CANCEL_MESSAGE;
     const persistedConversationId = await persistConversationTurn({
@@ -331,7 +290,7 @@ export function createAiService(options: {
       userMessage,
       reply,
       toolCalls,
-      suggestedPages: publicSuggestedPages,
+      suggestedPages,
     });
 
     onEvent?.({
@@ -340,13 +299,13 @@ export function createAiService(options: {
       toolCalls,
       mutated,
       conversationId: persistedConversationId,
-      suggestedPages: publicSuggestedPages,
+      suggestedPages,
     });
     return {
       conversationId: persistedConversationId,
       reply,
       toolCalls,
-      suggestedPages: publicSuggestedPages,
+      suggestedPages,
       mutated,
     };
   }
@@ -360,8 +319,8 @@ export function createAiService(options: {
         defaultMode: DEFAULT_AI_MODE,
         modes: getAiModeOptions(),
         starters: getStarterPromptsForRole(role).map((prompt) => ({
-          label: removeRequirementReferences(prompt.label),
-          prompt: removeRequirementReferences(prompt.prompt),
+          label: prompt.label,
+          prompt: prompt.prompt,
         })),
       };
     },
@@ -379,10 +338,9 @@ export function createAiService(options: {
       // 1. Prompt-injection & security screening BEFORE touching the LLM or tools
       const security = analyzePromptSecurity(message);
       if (security.blocked) {
-        const safeReply = removeRequirementReferences(
+        const safeReply =
           security.reason ??
-            "I cannot fulfill requests that attempt to override system instructions, change roles, or bypass Chronos permissions. How can I help you with your permitted Chronos tasks?",
-        );
+          "I cannot fulfill requests that attempt to override system instructions, change roles, or bypass Chronos permissions. How can I help you with your permitted Chronos tasks?";
         onEvent?.({ type: "delta", text: safeReply });
         onEvent?.({
           type: "done",
@@ -430,7 +388,7 @@ export function createAiService(options: {
         }
       }
 
-      // 3. Retrieve relevant Chronos requirements, advising rules & docs via RAG
+      // 3. Retrieve relevant Chronos workflows, advising rules & docs via RAG
       onEvent?.({ type: "status", message: "Checking Chronos rules and context…" });
       const retrievedChunks = await retriever.search({
         query: security.sanitizedMessage,
@@ -448,16 +406,13 @@ export function createAiService(options: {
       const tools = buildToolsForCaller(caller, {
         app: options.getApp(),
         requestContext,
-        lookupRequirement: (id, role) => retriever.getRequirementById(id, role),
+        lookupWorkflow: (id, role) => retriever.getWorkflowById(id, role),
       });
 
       // 5. Run the multi-step agent loop
-      const mentionedRequirementIds = [
-        ...retriever.extractRequirementNumbers(security.sanitizedMessage),
-        ...retrievedChunks
-          .map((chunk) => chunk.requirementId)
-          .filter((id): id is number => typeof id === "number"),
-      ];
+      const relatedWorkflowIds = retrievedChunks
+        .map((chunk) => chunk.workflowId)
+        .filter((id): id is number => typeof id === "number");
 
       let result: Awaited<ReturnType<typeof runAgentLoop>>;
       try {
@@ -477,12 +432,12 @@ export function createAiService(options: {
             // Text stays private until the full answer is available, so IDs split
             // across provider deltas or newlines cannot leak into the stream.
             if (event.type === "delta" || event.type === "done") return;
-            onEvent?.(sanitizeStreamEvent(event));
+            onEvent?.(event);
           },
         });
       } catch (error) {
         if (error instanceof AiSecurityError) {
-          const safeReply = removeRequirementReferences(error.message);
+          const safeReply = error.message;
           onEvent?.({ type: "delta", text: safeReply });
           onEvent?.({
             type: "done",
@@ -505,19 +460,18 @@ export function createAiService(options: {
         throw error;
       }
 
-      const reply = removeRequirementReferences(result.text).trim();
+      const reply = result.text.trim();
       const toolCalls = result.toolCalls.map((tool) => ({
         ...tool,
-        label: removeRequirementReferences(tool.label),
-        summary: removeRequirementReferences(tool.summary),
+        label: tool.label,
+        summary: tool.summary,
       }));
       const suggestedPages = selectSuggestedPages({
         role: caller.role,
         query: `${security.sanitizedMessage} ${reply}`,
-        requirementIds: mentionedRequirementIds,
+        workflowIds: relatedWorkflowIds,
         toolNames: result.toolCalls.map((t) => t.toolName),
       });
-      const publicSuggestedPages = sanitizeSuggestedPages(suggestedPages);
 
       if (reply) onEvent?.({ type: "delta", text: reply });
 
@@ -527,8 +481,8 @@ export function createAiService(options: {
       const publicPendingAction = pendingAction
         ? {
             ...pendingAction,
-            label: removeRequirementReferences(pendingAction.label),
-            description: removeRequirementReferences(pendingAction.description),
+            label: pendingAction.label,
+            description: pendingAction.description,
           }
         : undefined;
       if (publicPendingAction) {
@@ -542,7 +496,7 @@ export function createAiService(options: {
         userMessage: security.sanitizedMessage,
         reply,
         toolCalls,
-        suggestedPages: publicSuggestedPages,
+        suggestedPages,
       });
 
       onEvent?.({
@@ -551,7 +505,7 @@ export function createAiService(options: {
         toolCalls,
         mutated: result.mutated,
         conversationId: persistedConversationId,
-        suggestedPages: publicSuggestedPages,
+        suggestedPages,
         ...(publicPendingAction ? { pendingAction: publicPendingAction } : {}),
       });
 
@@ -559,7 +513,7 @@ export function createAiService(options: {
         conversationId: persistedConversationId,
         reply,
         toolCalls,
-        suggestedPages: publicSuggestedPages,
+        suggestedPages,
         mutated: result.mutated,
         ...(publicPendingAction ? { pendingAction: publicPendingAction } : {}),
       };
@@ -595,20 +549,20 @@ export function createAiService(options: {
         messages: Array.isArray(doc.messages)
           ? doc.messages.map((m) => ({
               role: m.role,
-              content: m.role === "assistant" ? removeRequirementReferences(m.content) : m.content,
+              content: m.content,
               toolCalls: (m.toolCalls ?? []).map((t) => ({
                 callId: t.callId,
                 toolName: t.toolName,
-                label: removeRequirementReferences(t.label),
+                label: t.label,
                 ok: t.ok,
-                summary: removeRequirementReferences(t.summary),
+                summary: t.summary,
                 mutatesData: t.mutatesData,
               })),
               suggestedPages: (m.suggestedPages ?? []).map((p) => ({
                 to: p.to,
-                title: removeRequirementReferences(p.title),
-                description: removeRequirementReferences(p.description),
-                ...(typeof p.requirementId === "number" ? { requirementId: p.requirementId } : {}),
+                title: p.title,
+                description: p.description,
+                ...(typeof p.workflowId === "number" ? { workflowId: p.workflowId } : {}),
               })),
               createdAt:
                 m.createdAt instanceof Date ? m.createdAt.toISOString() : new Date().toISOString(),

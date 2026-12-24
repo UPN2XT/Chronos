@@ -31,7 +31,7 @@ import {
 function makeAccount(overrides: Partial<CurrentAccount> = {}): CurrentAccount {
   return {
     id: "507f1f77bcf86cd799439011",
-    email: "advisor.a@guc.edu.eg",
+    email: "advisor.a@chronos.example",
     name: "Dr. Amina Advisor",
     role: "advisor",
     status: "active",
@@ -233,7 +233,7 @@ function makeSampleTrends(overrides: Partial<InsightsTrendsResponse> = {}): Insi
         id: "probation-current",
         category: "gpa-probation",
         title: "3 students currently on probation",
-        description: "Students with GPA >= 3.70 on the GUC scale.",
+        description: "Students with GPA >= 3.70 on the German scale.",
         count: 3,
         severity: "warning",
       },
@@ -374,7 +374,7 @@ afterEach(() => {
 
 describe("insights ai-service", () => {
   describe("group analysis privacy, caching, staleness, and advisor isolation", () => {
-    it("sends ONLY aggregated metrics with zero student PII and cites GUC scale", async () => {
+    it("sends ONLY aggregated metrics with zero student PII and cites German scale", async () => {
       const advisorA = makeAccount({ id: "advisor-a", role: "advisor" });
       const cacheStore = makeInMemoryCacheStore();
       const trendsResponse = makeSampleTrends();
@@ -386,7 +386,7 @@ describe("insights ai-service", () => {
             summary: "Probation counts rose from 2 to 3 across the 6 assigned CSEN students.",
             conclusions: [
               {
-                text: "Average GPA worsened from 3.15 to 3.45 on the GUC scale.",
+                text: "Average GPA worsened from 3.15 to 3.45 on the German scale.",
                 citedMetric: "averageGpa: 3.15 (Winter 2025) -> 3.45 (Spring 2026)",
                 isHypothesis: false,
               },
@@ -447,8 +447,8 @@ describe("insights ai-service", () => {
       expect(callArgs.prompt).toContain("Winter 2025");
       expect(callArgs.prompt).toContain("CSEN401");
       expect(callArgs.prompt).not.toContain("student-user-1");
-      expect(callArgs.prompt).not.toContain("@guc.edu.eg");
-      expect(callArgs.prompt).not.toContain("@student.guc.edu.eg");
+      expect(callArgs.prompt).not.toContain("@chronos.example");
+      expect(callArgs.prompt).not.toContain("@student.chronos.example");
       expect(callArgs.prompt).not.toContain("advisor.a");
       expect(callArgs.prompt).not.toMatch(/\b\d{2}-\d{4,5}\b/);
       expect(callArgs.systemPrompt).toContain("Lower GPA is BETTER");
@@ -595,7 +595,7 @@ describe("insights ai-service", () => {
       const noisyRecord = Object.assign({}, anonymizedRecord, {
         fullName: "Mina Tadros",
         studentId: "49-8821",
-        email: "mina.tadros@student.guc.edu.eg",
+        email: "mina.tadros@student.chronos.example",
       }) as AnonymizedStudentAcademicRecord;
 
       const mockProvider = makeMockProvider({
@@ -653,7 +653,7 @@ describe("insights ai-service", () => {
       };
       expect(callArgs.prompt).not.toContain("Mina Tadros");
       expect(callArgs.prompt).not.toContain("49-8821");
-      expect(callArgs.prompt).not.toContain("mina.tadros@student.guc.edu.eg");
+      expect(callArgs.prompt).not.toContain("mina.tadros@student.chronos.example");
       expect(callArgs.prompt).not.toContain("student-1");
       expect(callArgs.prompt).toContain("CSEN401");
     });
@@ -665,7 +665,7 @@ describe("insights ai-service", () => {
       expect(() =>
         assertNoStudentPii("Record for 49-8821 in CSEN", { studentId: "49-8821" }),
       ).toThrow(AiSecurityError);
-      expect(() => assertNoStudentPii("Contact test.user@student.guc.edu.eg")).toThrow(
+      expect(() => assertNoStudentPii("Contact test.user@student.chronos.example")).toThrow(
         AiSecurityError,
       );
     });

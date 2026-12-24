@@ -23,7 +23,7 @@ import {
 export interface ToolRegistryDependencies {
   app: Express;
   requestContext: InternalRequestContext;
-  lookupRequirement: (id: number, role: AiRole) => unknown;
+  lookupWorkflow: (id: number, role: AiRole) => unknown;
 }
 
 const ALL_ROLES: readonly AiRole[] = [
@@ -184,33 +184,33 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
     // 1. Universal Discovery & Execution Tools (all roles, role-scoped)
     // =========================================================================
     {
-      name: "lookup_requirement",
+      name: "lookup_workflow",
       label: "Check workflow rules",
       description:
-        "Look up any Chronos functional requirement (#1 to #128) including rules, stakeholders, whether the caller's role is permitted, and matching Chronos API operations.",
+        "Look up the academic rules for a Chronos workflow by the workflow ID returned from discover_chronos_operations, including whether the caller's role is permitted and matching API operations.",
       allowedRoles: ALL_ROLES,
       mutatesData: false,
       parametersJsonSchema: {
         type: "object",
         properties: {
-          requirementId: {
+          workflowId: {
             type: "integer",
-            description: "The functional requirement number (1–128).",
+            description: "Internal workflow ID.",
           },
         },
-        required: ["requirementId"],
+        required: ["workflowId"],
       },
       execute: async (args, context) => {
-        const requirementId = asNumber(args.requirementId);
-        if (!requirementId || !Number.isInteger(requirementId) || requirementId < 1) {
+        const workflowId = asNumber(args.workflowId);
+        if (!workflowId || !Number.isInteger(workflowId) || workflowId < 1) {
           return {
             ok: false,
-            error: "Please provide a valid positive integer requirementId.",
+            error: "Please provide a valid positive integer workflowId.",
           };
         }
-        const requirement = deps.lookupRequirement(requirementId, context.caller.role);
+        const workflow = deps.lookupWorkflow(workflowId, context.caller.role);
         const matchingOperations = discoverOperationsForRole(context.caller.role, {
-          requirementId,
+          workflowId,
           limit: 15,
         }).map((op) => ({
           key: op.key,
@@ -225,12 +225,12 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
         return {
           ok: true,
           data: {
-            requirementId,
+            workflowId,
             callerRole: context.caller.role,
-            requirement,
+            workflow,
             matchingOperations,
           },
-          summary: `Looked up REQ-${requirementId} (${matchingOperations.length} permitted operations)`,
+          summary: `Checked workflow rules (${matchingOperations.length} permitted operations)`,
         };
       },
     },
@@ -238,7 +238,7 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "discover_chronos_operations",
       label: "Discover Chronos operations",
       description:
-        "Search Chronos API operations permitted for the caller's role by task description or requirement number. Returns exact HTTP method, path template, parameters schema, and request body schema.",
+        "Search Chronos API operations permitted for the caller's role by task description or workflow ID. Returns exact HTTP method, path template, parameters schema, and request body schema.",
       allowedRoles: ALL_ROLES,
       mutatesData: false,
       parametersJsonSchema: {
@@ -249,9 +249,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
             description:
               "Task description or keywords (e.g. 'create draft schedule', 'extra hours').",
           },
-          requirementId: {
+          workflowId: {
             type: "integer",
-            description: "Optional requirement number (1–128) to filter matching endpoints.",
+            description: "Optional workflow ID to filter matching endpoints.",
           },
           limit: {
             type: "integer",
@@ -261,19 +261,19 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       },
       execute: async (args, context) => {
         const query = asString(args.query);
-        const requirementId = asNumber(args.requirementId);
+        const workflowId = asNumber(args.workflowId);
         const limit = Math.min(25, Math.max(1, asNumber(args.limit) ?? 12));
 
         const operations = discoverOperationsForRole(context.caller.role, {
           ...(query !== undefined ? { query } : {}),
-          ...(requirementId !== undefined ? { requirementId: Math.trunc(requirementId) } : {}),
+          ...(workflowId !== undefined ? { workflowId: Math.trunc(workflowId) } : {}),
           limit,
         }).map((op) => ({
           key: op.key,
           method: op.method,
           path: op.path,
           summary: op.summary,
-          requirementIds: op.requirementIds,
+          workflowIds: op.workflowIds,
           mutatesData: op.mutatesData,
           parametersSchema: op.parametersSchema,
           ...(op.requestBodySchema ? { requestBodySchema: op.requestBodySchema } : {}),
@@ -375,9 +375,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
     {
       name: "get_my_profile",
       label: "Get my profile",
-      description: "Retrieve the signed-in user's role-specific profile details (REQ-4, REQ-15).",
+      description: "Retrieve the signed-in user's role-specific profile details.",
       allowedRoles: ALL_ROLES,
-      requirementIds: [4, 15],
+      workflowIds: [4, 15],
       mutatesData: false,
       parametersJsonSchema: { type: "object", properties: {} },
       execute: async () =>
@@ -386,9 +386,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
     {
       name: "list_notifications",
       label: "List notifications",
-      description: "List the signed-in user's in-app notifications, newest first (REQ-5).",
+      description: "List the signed-in user's in-app notifications, newest first.",
       allowedRoles: ALL_ROLES,
-      requirementIds: [5],
+      workflowIds: [5],
       mutatesData: false,
       parametersJsonSchema: {
         type: "object",
@@ -415,9 +415,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
     {
       name: "mark_notification_read",
       label: "Mark notification read",
-      description: "Mark one of the signed-in user's in-app notifications as read (REQ-5).",
+      description: "Mark one of the signed-in user's in-app notifications as read.",
       allowedRoles: ALL_ROLES,
-      requirementIds: [5],
+      workflowIds: [5],
       mutatesData: true,
       // Marking one of your own notifications read is low-impact; it runs without a prompt.
       requiresConfirmation: () => false,
@@ -453,10 +453,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
     {
       name: "get_my_schedule",
       label: "Get my schedule",
-      description:
-        "View the signed-in student's current weekly schedule and registered courses (REQ-31, REQ-32).",
+      description: "View the signed-in student's current weekly schedule and registered courses.",
       allowedRoles: STUDENTS,
-      requirementIds: [31, 32],
+      workflowIds: [31, 32],
       mutatesData: false,
       parametersJsonSchema: { type: "object", properties: {} },
       execute: async () =>
@@ -466,9 +465,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "get_my_course_slots",
       label: "Get course slot details",
       description:
-        "View the assigned lecture, tutorial, and lab slot details for one of the student's registered courses (REQ-33).",
+        "View the assigned lecture, tutorial, and lab slot details for one of the student's registered courses.",
       allowedRoles: STUDENTS,
-      requirementIds: [33],
+      workflowIds: [33],
       mutatesData: false,
       parametersJsonSchema: {
         type: "object",
@@ -498,10 +497,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
     {
       name: "get_google_calendar_status",
       label: "Get Google Calendar status",
-      description:
-        "Check the signed-in student's Google Calendar connection and sync status (REQ-116).",
+      description: "Check the signed-in student's Google Calendar connection and sync status.",
       allowedRoles: STUDENTS,
-      requirementIds: [116],
+      workflowIds: [116],
       mutatesData: false,
       parametersJsonSchema: { type: "object", properties: {} },
       execute: async () =>
@@ -519,9 +517,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "list_swap_destinations",
       label: "List swap destinations",
       description:
-        "View eligible destination group numbers and complete weekly schedules for a whole-schedule swap (REQ-34).",
+        "View eligible destination group numbers and complete weekly schedules for a whole-schedule swap.",
       allowedRoles: ["normal-student"],
-      requirementIds: [34],
+      workflowIds: [34],
       mutatesData: false,
       parametersJsonSchema: { type: "object", properties: {} },
       execute: async () =>
@@ -535,9 +533,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "list_my_swap_requests",
       label: "List my swap requests",
       description:
-        "View the signed-in normal student's submitted and completed whole-schedule swap requests (REQ-38).",
+        "View the signed-in normal student's submitted and completed whole-schedule swap requests.",
       allowedRoles: ["normal-student"],
-      requirementIds: [38],
+      workflowIds: [38],
       mutatesData: false,
       parametersJsonSchema: { type: "object", properties: {} },
       execute: async () =>
@@ -551,9 +549,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "list_eligible_swap_requests",
       label: "List eligible swap requests",
       description:
-        "View anonymous open whole-schedule swap requests the signed-in normal student is eligible to complete (REQ-36).",
+        "View anonymous open whole-schedule swap requests the signed-in normal student is eligible to complete.",
       allowedRoles: ["normal-student"],
-      requirementIds: [36],
+      workflowIds: [36],
       mutatesData: false,
       parametersJsonSchema: { type: "object", properties: {} },
       execute: async () =>
@@ -571,9 +569,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "get_my_academic_history",
       label: "Get my academic history",
       description:
-        "View the signed-in advising student's academic history (completed, failed, and unattended courses) (REQ-54).",
+        "View the signed-in advising student's academic history (completed, failed, and unattended courses).",
       allowedRoles: ["advising-student"],
-      requirementIds: [54],
+      workflowIds: [54],
       mutatesData: false,
       parametersJsonSchema: { type: "object", properties: {} },
       execute: async (_args, context) =>
@@ -590,9 +588,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "get_my_transcript",
       label: "Get my transcript",
       description:
-        "List attended academic years or view recorded course and makeup results for a specific academic year (REQ-55).",
+        "List attended academic years or view recorded course and makeup results for a specific academic year.",
       allowedRoles: ["advising-student"],
-      requirementIds: [55],
+      workflowIds: [55],
       mutatesData: false,
       parametersJsonSchema: {
         type: "object",
@@ -624,9 +622,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "get_my_scheduling_preferences",
       label: "Get my scheduling preferences",
       description:
-        "Read the signed-in advising student's current-term ranked scheduling preferences (REQ-57).",
+        "Read the signed-in advising student's current-term ranked scheduling preferences.",
       allowedRoles: ["advising-student"],
-      requirementIds: [57],
+      workflowIds: [57],
       mutatesData: false,
       parametersJsonSchema: { type: "object", properties: {} },
       execute: async () =>
@@ -640,9 +638,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "save_my_scheduling_preferences",
       label: "Save my scheduling preferences",
       description:
-        "Submit or update the signed-in advising student's ranked scheduling preferences before the advising deadline (REQ-57).",
+        "Submit or update the signed-in advising student's ranked scheduling preferences before the advising deadline.",
       allowedRoles: ["advising-student"],
-      requirementIds: [57],
+      workflowIds: [57],
       mutatesData: true,
       describeCall: () => "Save your ranked scheduling preferences",
       parametersJsonSchema: {
@@ -669,9 +667,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "get_my_wallet",
       label: "Get my wallet",
       description:
-        "View the signed-in advising student's wallet balance and wallet transaction history (REQ-89).",
+        "View the signed-in advising student's wallet balance and wallet transaction history.",
       allowedRoles: ["advising-student"],
-      requirementIds: [89],
+      workflowIds: [89],
       mutatesData: false,
       parametersJsonSchema: { type: "object", properties: {} },
       execute: async () =>
@@ -681,9 +679,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "list_my_slot_change_requests",
       label: "List my slot-change requests",
       description:
-        "View the signed-in advising student's slot-change requests, statuses, and staff responses (REQ-41).",
+        "View the signed-in advising student's slot-change requests, statuses, and staff responses.",
       allowedRoles: ["advising-student"],
-      requirementIds: [41],
+      workflowIds: [41],
       mutatesData: false,
       parametersJsonSchema: { type: "object", properties: {} },
       execute: async () =>
@@ -697,9 +695,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "get_my_graduation_plan",
       label: "Get my graduation plan",
       description:
-        "View the signed-in advising student's accepted graduation plan (null if not yet accepted by the Coordinator) (REQ-114).",
+        "View the signed-in advising student's accepted graduation plan (null if not yet accepted by the Coordinator).",
       allowedRoles: ["advising-student"],
-      requirementIds: [114],
+      workflowIds: [114],
       mutatesData: false,
       parametersJsonSchema: { type: "object", properties: {} },
       execute: async (_args, context) =>
@@ -720,14 +718,17 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "list_or_search_students",
       label: "List or search students",
       description:
-        "List, search, or filter GUC students and their workflow status (Advisors see advising students only) (REQ-6, REQ-7, REQ-8).",
+        "List, search, or filter students and their workflow status (Advisors see advising students only).",
       allowedRoles: STAFF,
-      requirementIds: [6, 7, 8],
+      workflowIds: [6, 7, 8],
       mutatesData: false,
       parametersJsonSchema: {
         type: "object",
         properties: {
-          search: { type: "string", description: "Search by student ID, full name, or GUC email." },
+          search: {
+            type: "string",
+            description: "Search by student ID, full name, or university email.",
+          },
           studentType: {
             type: "string",
             enum: ["normal-student", "advising-student"],
@@ -759,9 +760,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "get_student_details",
       label: "Get student details",
       description:
-        "View detailed record for a specific student (Advisors may view advising students only) (REQ-9).",
+        "View detailed record for a specific student (Advisors may view advising students only).",
       allowedRoles: STAFF,
-      requirementIds: [9],
+      workflowIds: [9],
       mutatesData: false,
       parametersJsonSchema: {
         type: "object",
@@ -783,9 +784,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
     {
       name: "get_student_schedule",
       label: "Get student schedule",
-      description: "View an authorized student's current weekly schedule (REQ-31, REQ-62+).",
+      description: "View an authorized student's current weekly schedule.",
       allowedRoles: STAFF,
-      requirementIds: [31, 62],
+      workflowIds: [31, 62],
       mutatesData: false,
       parametersJsonSchema: {
         type: "object",
@@ -807,9 +808,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
     {
       name: "list_courses",
       label: "List courses",
-      description: "List or search courses in the Chronos course catalogue (REQ-19).",
+      description: "List or search courses in the Chronos course catalogue.",
       allowedRoles: STAFF,
-      requirementIds: [19],
+      workflowIds: [19],
       mutatesData: false,
       parametersJsonSchema: {
         type: "object",
@@ -841,9 +842,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "list_terms",
       label: "List academic terms",
       description:
-        "List academic terms with registration and advising-season dates (Administrator only) (REQ-16, REQ-17).",
+        "List academic terms with registration and advising-season dates (Administrator only).",
       allowedRoles: ["administrator"],
-      requirementIds: [16, 17],
+      workflowIds: [16, 17],
       mutatesData: false,
       parametersJsonSchema: { type: "object", properties: {} },
       execute: async () =>
@@ -853,9 +854,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "list_offerings",
       label: "List course offerings",
       description:
-        "List course offerings for one academic term (Administrator only) (REQ-23). Get the term ID from list_terms.",
+        "List course offerings for one academic term (Administrator only). Get the term ID from list_terms.",
       allowedRoles: ["administrator"],
-      requirementIds: [23],
+      workflowIds: [23],
       mutatesData: false,
       parametersJsonSchema: {
         type: "object",
@@ -886,9 +887,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "list_slot_change_requests",
       label: "List slot-change requests",
       description:
-        "Search and filter advising-student slot-change requests (Advisor: assigned students; Coordinator: system-wide) (REQ-43–45).",
+        "Search and filter advising-student slot-change requests (Advisor: assigned students; Coordinator: system-wide).",
       allowedRoles: ADVISOR_AND_COORDINATOR,
-      requirementIds: [43, 44, 45],
+      workflowIds: [43, 44, 45],
       mutatesData: false,
       parametersJsonSchema: {
         type: "object",
@@ -919,9 +920,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "list_graduation_plans",
       label: "List graduation plans",
       description:
-        "List, search, and filter graduation plans visible to the Advisor or Coordinator (REQ-110–112).",
+        "List, search, and filter graduation plans visible to the Advisor or Coordinator.",
       allowedRoles: ADVISOR_AND_COORDINATOR,
-      requirementIds: [110, 111, 112],
+      workflowIds: [110, 111, 112],
       mutatesData: false,
       parametersJsonSchema: {
         type: "object",
@@ -954,9 +955,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "list_pending_work",
       label: "List pending work",
       description:
-        "View the Coordinator pending-work dashboard showing every student's workflow status and blockers (REQ-122).",
+        "View the Coordinator pending-work dashboard showing every student's workflow status and blockers.",
       allowedRoles: ["coordinator"],
-      requirementIds: [122],
+      workflowIds: [122],
       mutatesData: false,
       parametersJsonSchema: { type: "object", properties: {} },
       execute: async () =>
@@ -969,10 +970,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
     {
       name: "list_extra_hours_requests",
       label: "List extra-hours requests",
-      description:
-        "List, search, and filter all extra credit hours requests as Coordinator (REQ-84–86).",
+      description: "List, search, and filter all extra credit hours requests as Coordinator.",
       allowedRoles: ["coordinator"],
-      requirementIds: [84, 85, 86],
+      workflowIds: [84, 85, 86],
       mutatesData: false,
       parametersJsonSchema: {
         type: "object",
@@ -1006,10 +1006,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
     {
       name: "list_schedule_history",
       label: "List schedule activity history",
-      description:
-        "View, search, and filter schedule processing and reopening history (REQ-123–125).",
+      description: "View, search, and filter schedule processing and reopening history.",
       allowedRoles: COORDINATOR_AND_ADMIN,
-      requirementIds: [123, 124, 125],
+      workflowIds: [123, 124, 125],
       mutatesData: false,
       parametersJsonSchema: {
         type: "object",
@@ -1040,9 +1039,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "list_financial_records",
       label: "List financial records",
       description:
-        "List, search, and filter extra-hours financial records (Coordinator or Administrator) (REQ-98–100).",
+        "List, search, and filter extra-hours financial records (Coordinator or Administrator).",
       allowedRoles: COORDINATOR_AND_ADMIN,
-      requirementIds: [98, 99, 100],
+      workflowIds: [98, 99, 100],
       mutatesData: false,
       parametersJsonSchema: {
         type: "object",
@@ -1317,9 +1316,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
       name: "list_pending_mandatory_course_removals",
       label: "List pending mandatory-course removals",
       description:
-        "List pending mandatory-course removal requests submitted by advisors, awaiting the Coordinator's decision (REQ-65).",
+        "List pending mandatory-course removal requests submitted by advisors, awaiting the Coordinator's decision.",
       allowedRoles: ["coordinator"],
-      requirementIds: [65],
+      workflowIds: [65],
       mutatesData: false,
       parametersJsonSchema: { type: "object", properties: {} },
       execute: async () =>
@@ -1455,7 +1454,7 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
         properties: {
           studentId: {
             type: "string",
-            description: "Student MongoDB user ID or GUC student ID (e.g. '64-10002').",
+            description: "Student MongoDB user ID or student ID (e.g. '64-10002').",
           },
         },
         required: ["studentId"],
@@ -1597,7 +1596,7 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
           studentId: {
             type: "string",
             description:
-              "Required when target is 'student'. Student MongoDB user ID or GUC student ID (e.g. '64-10002').",
+              "Required when target is 'student'. Student MongoDB user ID or student ID (e.g. '64-10002').",
           },
           major: {
             type: "string",
@@ -1717,9 +1716,9 @@ function buildAllToolDefinitions(deps: ToolRegistryDependencies): AiToolDefiniti
     {
       name: "set_user_account_status",
       label: "Set user account status",
-      description: "Activate or deactivate a user account (Administrator only) (REQ-10).",
+      description: "Activate or deactivate a user account (Administrator only).",
       allowedRoles: ["administrator"],
-      requirementIds: [10],
+      workflowIds: [10],
       mutatesData: true,
       describeCall: (args) => {
         const userId = asString(args.userId) ?? "the selected user";

@@ -189,7 +189,7 @@ export async function searchAdvisingStudents(query: string): Promise<RosterStude
   });
 }
 
-/** Batch advising-student identity for Finance list DTOs (REQ-84); never returns credentials. */
+/** Batch advising-student identity for Finance list DTOs; never returns credentials. */
 export async function findAdvisingStudentsByUserIds(
   userIds: readonly string[],
 ): Promise<{ id: string; fullName: string; studentId: string }[]> {
@@ -216,7 +216,7 @@ export async function findAdvisingStudentsByUserIds(
   });
 }
 
-/** Exact GUC student ID lookup used by REQ-51. Returns advising students only. */
+/** Exact student ID lookup. Returns advising students only. */
 export async function findAdvisingStudentsByStudentId(
   studentId: string,
 ): Promise<{ id: string; fullName: string; studentId: string }[]> {
@@ -255,7 +255,7 @@ export async function findStudentUserIdsByProfile(filter: StudentProfileFilter):
 
 /**
  * Whether an Advisor account is the assigned advisor for an advising student.
- * Used by other domains (for example Finance REQ-83) without reading StudentProfile directly.
+ * Used by other domains (for example Finance) without reading StudentProfile directly.
  */
 export async function isAdvisorAssignedToAdvisingStudent(
   advisorUserId: string,

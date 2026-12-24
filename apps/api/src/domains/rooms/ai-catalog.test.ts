@@ -19,7 +19,7 @@ describe("room endpoint AI catalogue compatibility", () => {
     expect(operations).toHaveLength(8);
     for (const operation of operations) {
       expect(operation.allowedRoles).toEqual(["coordinator", "administrator"]);
-      expect(operation.requirementIds).toEqual([]);
+      expect(operation.workflowIds).toEqual([]);
       expect(operation.chatExecutable).toBe(false);
       const path = operation.path.replace("{roomId}", "c31000000000000000000099");
       for (const role of [
@@ -68,7 +68,7 @@ describe("room endpoint AI catalogue compatibility", () => {
         "coordinator",
         "GET",
         "/api/advising/mandatory-course-removal-requests/pending",
-      )?.requirementIds,
+      )?.workflowIds,
     ).toEqual([65]);
     expect(
       allowed("advisor", "POST", `/api/advising/students/${id}/mandatory-course-removal-requests`),

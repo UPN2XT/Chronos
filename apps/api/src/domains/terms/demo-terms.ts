@@ -46,12 +46,12 @@ export async function provisionDemoTerm(
 }
 
 export const demoReminderTermId = "c31000000000000000000002";
-// The REQ-121 reminder window is the 24 hours before the advising deadline, so the demo
+// The reminder window is the 24 hours before the advising deadline, so the demo
 // deadline is set to this offset after the seeding time (UTC instant).
 export const demoReminderDeadlineHours = 12;
 
 /**
- * A separate fictional term for the REQ-121 advising deadline reminder demo. The main demo
+ * A separate fictional term for the advising deadline reminder demo. The main demo
  * term keeps its fixed 2027 deadlines for the rest of the demo. Only this term's advising and
  * swap deadlines are recomputed on each seed run, so the reminder window is open when the demo
  * is seeded. Its other dates are fixed fictional values.

@@ -1,3 +1,4 @@
+import { demoInstallmentDates } from "./demo-installments.js";
 import { createHash } from "node:crypto";
 import type { Auth } from "../../infrastructure/auth.js";
 import { demoSeedTag } from "../../infrastructure/demo-fixtures.js";
@@ -14,7 +15,7 @@ import {
 } from "./model.js";
 import { demoTermId } from "../terms/demo-terms.js";
 
-/** Current-schema demo evidence from the canonical REQ-83 snapshot helper. */
+/** Current-schema demo evidence from the canonical snapshot helper. */
 function demoEligibilitySnapshot(requestedHours: number) {
   return eligibilitySnapshotFromEvaluation({
     academicStanding: "good-academic-standing",
@@ -278,7 +279,7 @@ async function ensureTaggedDemoEligibilitySnapshot(
 }
 
 /**
- * REQ-96/REQ-102 demo: approved requests that the demo Advisor requested, so the Advisor's
+ * Approved requests that the demo Advisor requested, so the Advisor's
  * "Request cancellation" action can be performed live. One gateway-paid request and one
  * unpaid deferred request. The gateway payment leaves the wallet ledger unchanged.
  * Cleanup is covered by the seedTag deletes in provisionDemoWallets.
@@ -288,7 +289,7 @@ const reversalDemoStudentKey = "advising-student-16";
 async function provisionReversalDemoRequests(studentUserId: string, advisorUserId: string) {
   const profile = await getStudentProfile(studentUserId);
   if (profile?.assignedAdvisorId !== advisorUserId) {
-    throw new Error("REQ-96 demo student must be assigned to the demo Advisor.");
+    throw new Error("Demo student must be assigned to the demo Advisor.");
   }
 
   const paidQuery = {
@@ -344,14 +345,14 @@ async function provisionReversalDemoRequests(studentUserId: string, advisorUserI
     {
       $setOnInsert: {
         ...installmentQuery,
-        dueAt: new Date("2026-12-15T00:00:00.000Z"),
+        dueAt: demoInstallmentDates().next,
         status: "upcoming",
       },
     },
     { upsert: true, runValidators: true },
   );
   const installment = await UniversityInstallment.findOne(installmentQuery).lean();
-  if (!installment) throw new Error("REQ-96 demo deferred request requires an installment.");
+  if (!installment) throw new Error("Demo deferred request requires an installment.");
 
   const deferredQuery = {
     studentUserId,
@@ -387,7 +388,7 @@ async function provisionReversalDemoRequests(studentUserId: string, advisorUserI
     },
     { upsert: true, returnDocument: "after", runValidators: true },
   );
-  if (!deferredRequest) throw new Error("REQ-96 demo deferred request was not created.");
+  if (!deferredRequest) throw new Error("Demo deferred request was not created.");
   await DeferredCharge.updateOne(
     { studentUserId, seedTag: demoSeedTag, requestId: deferredRequest._id },
     {
@@ -408,7 +409,7 @@ async function provisionReversalDemoRequests(studentUserId: string, advisorUserI
     seedTag: demoSeedTag,
     requestId: deferredRequest._id,
   }).lean();
-  if (!deferredCharge) throw new Error("REQ-96 demo deferred charge was not found.");
+  if (!deferredCharge) throw new Error("Demo deferred charge was not found.");
   await ExtraHoursRequest.updateOne(
     { _id: deferredRequest._id, studentUserId },
     { $set: { deferredChargeId: deferredCharge._id } },
@@ -441,13 +442,11 @@ export async function provisionDemoWallets(auth: Auth, mode: "create" | "delete"
       continue;
     }
 
-    const req91GatewayStudent = fixture.key === "advising-student-12";
-    const startingCredit =
-      fixture.key === "advising-student" ? 1750 : req91GatewayStudent ? 250 : 1200;
-    const endingBalance =
-      fixture.key === "advising-student" ? 1000 : req91GatewayStudent ? 250 : 450;
+    const gatewayStudent = fixture.key === "advising-student-12";
+    const startingCredit = fixture.key === "advising-student" ? 1750 : gatewayStudent ? 250 : 1200;
+    const endingBalance = fixture.key === "advising-student" ? 1000 : gatewayStudent ? 250 : 450;
     const accountExists = await WalletAccount.exists({ userId: user.id });
-    const transactions = req91GatewayStudent
+    const transactions = gatewayStudent
       ? ([
           {
             userId: user.id,
@@ -457,7 +456,7 @@ export async function provisionDemoWallets(auth: Auth, mode: "create" | "delete"
             occurredAt: new Date("2026-11-07T08:30:00.000Z"),
             related: {
               type: "payment",
-              id: "REQ91-GATEWAY-WALLET-CREDIT",
+              id: "GATEWAY-WALLET-CREDIT",
               label: "Refund credit",
             },
             resultingBalance: startingCredit,
@@ -516,8 +515,8 @@ export async function provisionDemoWallets(auth: Auth, mode: "create" | "delete"
 
     if (fixture.key === "advising-student") {
       const installments = [
-        { demoKey: "next", dueAt: new Date("2026-12-15T00:00:00.000Z") },
-        { demoKey: "following", dueAt: new Date("2027-03-15T00:00:00.000Z") },
+        { demoKey: "next", dueAt: demoInstallmentDates().next },
+        { demoKey: "following", dueAt: demoInstallmentDates().following },
       ];
       for (const installment of installments) {
         await UniversityInstallment.updateOne(
@@ -634,7 +633,7 @@ export async function provisionDemoWallets(auth: Auth, mode: "create" | "delete"
         type: "payment-debit",
       }).lean();
       if (!paidTransaction)
-        throw new Error("REQ-97 demo paid request requires its linked wallet transaction.");
+        throw new Error("Demo paid request requires its linked wallet transaction.");
       const historyPaidQuery = {
         studentUserId: user.id,
         seedTag: demoSeedTag,
@@ -670,7 +669,7 @@ export async function provisionDemoWallets(auth: Auth, mode: "create" | "delete"
         },
         { upsert: true, returnDocument: "after", runValidators: true },
       );
-      if (!paidRequest) throw new Error("REQ-97 paid demo request was not created.");
+      if (!paidRequest) throw new Error("Paid demo request was not created.");
       await ensureTaggedDemoEligibilitySnapshot(historyPaidQuery, 5);
       await WalletTransaction.updateOne(
         { _id: paidTransaction._id, userId: user.id, seedTag: demoSeedTag },
@@ -687,7 +686,7 @@ export async function provisionDemoWallets(auth: Auth, mode: "create" | "delete"
         demoKey: "next",
       }).lean();
       if (!nextInstallment)
-        throw new Error("REQ-97 deferred demo request requires an upcoming installment.");
+        throw new Error("Deferred demo request requires an upcoming installment.");
 
       const historyDeferredQuery = {
         studentUserId: user.id,
@@ -722,7 +721,7 @@ export async function provisionDemoWallets(auth: Auth, mode: "create" | "delete"
         },
         { upsert: true, returnDocument: "after", runValidators: true },
       );
-      if (!deferredRequest) throw new Error("REQ-97 deferred demo request was not created.");
+      if (!deferredRequest) throw new Error("Deferred demo request was not created.");
       await ensureTaggedDemoEligibilitySnapshot(historyDeferredQuery, 6);
       await DeferredCharge.updateOne(
         { studentUserId: user.id, seedTag: demoSeedTag, requestId: deferredRequest._id },
@@ -744,22 +743,22 @@ export async function provisionDemoWallets(auth: Auth, mode: "create" | "delete"
         seedTag: demoSeedTag,
         requestId: deferredRequest._id,
       }).lean();
-      if (!deferredCharge) throw new Error("REQ-97 deferred demo charge was not found.");
+      if (!deferredCharge) throw new Error("Deferred demo charge was not found.");
       await ExtraHoursRequest.updateOne(
         { _id: deferredRequest._id, studentUserId: user.id },
         { $set: { deferredChargeId: deferredCharge._id } },
       );
     }
 
-    if (req91GatewayStudent) {
+    if (gatewayStudent) {
       await UniversityInstallment.updateOne(
-        { studentUserId: user.id, seedTag: demoSeedTag, demoKey: "req91-next" },
+        { studentUserId: user.id, seedTag: demoSeedTag, demoKey: "gateway-next" },
         {
           $setOnInsert: {
             studentUserId: user.id,
             seedTag: demoSeedTag,
-            demoKey: "req91-next",
-            dueAt: new Date("2026-12-15T00:00:00.000Z"),
+            demoKey: "gateway-next",
+            dueAt: demoInstallmentDates().next,
             status: "upcoming",
           },
         },
@@ -768,7 +767,7 @@ export async function provisionDemoWallets(auth: Auth, mode: "create" | "delete"
       const gatewayChoiceQuery = {
         studentUserId: user.id,
         seedTag: demoSeedTag,
-        demoKey: "req91-gateway-choice",
+        demoKey: "gateway-gateway-choice",
       };
       await ExtraHoursRequest.updateOne(
         gatewayChoiceQuery,
@@ -810,7 +809,7 @@ export async function provisionDemoWallets(auth: Auth, mode: "create" | "delete"
       const failedGatewayQuery = {
         studentUserId: user.id,
         seedTag: demoSeedTag,
-        demoKey: "req91-gateway-failed-attempt",
+        demoKey: "gateway-gateway-failed-attempt",
       };
       await ExtraHoursRequest.updateOne(
         failedGatewayQuery,

@@ -52,7 +52,7 @@ export function SchedulingPreferencesForm({ view, onSave, onReload, saving, erro
         setValidationError(message);
         if (!message) onSave(preferencePayload(view, preferences, note));
       }}
-      className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]"
+      className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]"
     >
       <section className={`${glassPanel} p-5 sm:p-7`}>
         <h2 className="text-xl font-semibold tracking-tight">Your priorities</h2>

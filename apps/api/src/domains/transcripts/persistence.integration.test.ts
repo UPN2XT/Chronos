@@ -40,7 +40,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)("transcript persistence", () => {
   it("uses verified attendance and the original term when loading recorded results", async () => {
     const user = await AccountIdentity.create({
       name: "Test Student",
-      email: "test@student.guc.edu.eg",
+      email: "test@student.chronos.example",
       role: "advising-student",
       active: true,
     });

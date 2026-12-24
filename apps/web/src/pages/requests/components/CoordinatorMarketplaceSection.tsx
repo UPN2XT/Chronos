@@ -12,12 +12,12 @@ import { QueryState } from "../../../shared/ui/QueryState";
 import {
   detailLabel,
   fieldInput,
-  filterGrid,
   glassButton,
   glassPanel,
   iconTurn,
   pulseDot,
 } from "../../../shared/ui/styles";
+import { FilterBar } from "../../../shared/ui/FilterBar";
 import { Icon } from "../../../shared/ui/Icon";
 import { cairoLocalToInstant } from "../../terms/term-form";
 import { MarketplaceCycleDiagram } from "./MarketplaceCycleDiagram";
@@ -194,10 +194,12 @@ export function CoordinatorMarketplaceSection() {
         )}
       </div>
 
-      <form
-        aria-label="Marketplace filters"
-        className={filterGrid}
-        onSubmit={(event) => event.preventDefault()}
+      <FilterBar
+        embedded
+        label="Marketplace filters"
+        activeCount={[status, matchType, termId, from, to].filter(Boolean).length}
+        onClear={reset}
+        hint="Dates use Cairo time."
       >
         <div>
           <label htmlFor="marketplace-status" className={detailLabel}>
@@ -286,13 +288,7 @@ export function CoordinatorMarketplaceSection() {
             onChange={(event) => changeTo(event.target.value)}
           />
         </div>
-        <div className="flex items-end">
-          <button type="button" className={glassButton} disabled={!filtered} onClick={reset}>
-            Clear filters
-          </button>
-        </div>
-      </form>
-      <p className="-mt-2 text-xs text-muted">Dates use Cairo time.</p>
+      </FilterBar>
       {dateError && (
         <p id="marketplace-date-error" role="alert" className="text-sm text-red-800">
           {dateError}

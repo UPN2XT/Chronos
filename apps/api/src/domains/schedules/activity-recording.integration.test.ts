@@ -34,7 +34,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
         actorUserId: "actor",
         actorRole: "coordinator" as const,
         actorName: "Sara",
-        actorEmail: "sara@guc.edu.eg",
+        actorEmail: "sara@chronos.example",
         sourceId: "schedule",
         revision: 2,
         reason: "Correction",

@@ -86,7 +86,7 @@ const detail: OfferingDetailView = {
 const user = (role: string, active = true) => ({
   id: "caller",
   name: "Caller",
-  email: `caller@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+  email: `caller@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
   role,
   active,
 });
@@ -127,7 +127,7 @@ async function start(sessionUser: unknown) {
   };
 }
 
-describe("course offerings HTTP boundary (REQ-23)", () => {
+describe("course offerings HTTP boundary", () => {
   it("lets administrators list offerings for a term with computed capacity", async () => {
     const { offerings, url } = await start(user("administrator"));
     const response = await fetch(`${url}?academicTermId=${termId}`);
@@ -192,7 +192,7 @@ describe("course offerings HTTP boundary (REQ-23)", () => {
   });
 });
 
-describe("course offering creation HTTP boundary (REQ-22)", () => {
+describe("course offering creation HTTP boundary", () => {
   const validBody = () => ({
     academicTermId: termId,
     courseCode: "CSEN 501",
@@ -447,7 +447,7 @@ describe("course offering creation HTTP boundary (REQ-22)", () => {
   });
 });
 
-describe("course offering update (REQ-25)", () => {
+describe("course offering update", () => {
   const changes = {
     published: true,
     instructors: ["Dr. Networks", "Dr. Routing"],
@@ -553,7 +553,7 @@ describe("course offering update (REQ-25)", () => {
   });
 });
 
-describe("course offering deletion (REQ-26)", () => {
+describe("course offering deletion", () => {
   async function remove(
     url: string,
     origin: string | null = "http://localhost:5173",
@@ -670,7 +670,7 @@ describe("course offering deletion (REQ-26)", () => {
   });
 });
 
-describe("course offering publication HTTP boundary (REQ-27)", () => {
+describe("course offering publication HTTP boundary", () => {
   const publish = (
     url: string,
     body: unknown,
@@ -818,7 +818,7 @@ const duplicationResult = {
   skipped: [{ courseCode: "MATH 501", reason: "already-exists" as const }],
 };
 
-describe("duplicate course offerings HTTP boundary (REQ-24)", () => {
+describe("duplicate course offerings HTTP boundary", () => {
   const body = {
     sourceAcademicYear: "2025/2026",
     sourceSeason: "winter",

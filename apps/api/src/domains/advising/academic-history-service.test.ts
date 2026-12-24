@@ -76,7 +76,7 @@ function setup(availability: WeeklySchedule["availability"]) {
     getIdentity: async () => ({
       id: studentId,
       fullName: "Student",
-      email: "student@student.guc.edu.eg",
+      email: "student@student.chronos.example",
       role: "advising-student",
       active: true,
     }),

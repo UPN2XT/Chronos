@@ -1,6 +1,6 @@
 import { curriculumFixtures } from "../courses/curriculum-fixtures.js";
 
-// Workbook requirement 59. Semesters 1–2 have no specified standard allowance.
+// Semesters 1–2 have no specified standard allowance.
 export function calculateCreditHourAllowance(
   semester: number | null | undefined,
   standing: "good-academic-standing" | "probation" | null | undefined,

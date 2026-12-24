@@ -80,7 +80,7 @@ export type MarketplaceFixture = {
 export const fixtureCoordinator: CurrentAccount = {
   id: new Types.ObjectId().toString(),
   name: "Fictional Coordinator",
-  email: "marketplace.coordinator@guc.edu.eg",
+  email: "marketplace.coordinator@chronos.example",
   role: "coordinator",
 };
 
@@ -269,7 +269,7 @@ async function insertStudents(
     const profileId = new Types.ObjectId();
     const scheduleObjectId = new Types.ObjectId();
     const scheduleId = scheduleObjectId.toString();
-    const email = `mkt-${number}-${spec.key}@student.guc.edu.eg`;
+    const email = `mkt-${number}-${spec.key}@student.chronos.example`;
     const name = `Fictional student ${spec.key.toUpperCase()} ${number}`;
 
     identities.push({ _id: userObjectId, name, email, role: "normal-student", active: true });

@@ -8,6 +8,7 @@ import { OpenWork } from "./components/OpenWork";
 import { StudentRecord } from "./components/StudentRecord";
 import { TermDates } from "./components/TermDates";
 import { TodayScheduleCard } from "./components/TodayScheduleCard";
+import { QuickTasks } from "./components/QuickTasks";
 import { RecentWork } from "./components/RecentWork";
 import { useToday } from "./today";
 
@@ -40,6 +41,7 @@ export function HomePage() {
       {profile.data && role && (
         <>
           {student && <StudentRecord student={student} />}
+          <QuickTasks role={role} />
           <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,1fr)]">
             <div className="min-w-0 space-y-6">
               {student && <TodayScheduleCard now={now} />}

@@ -81,7 +81,7 @@ export function InsightsPage() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-4xl min-w-0 space-y-4">
+    <div className="mx-auto w-full max-w-[1280px] min-w-0 space-y-4">
       <header className="space-y-3">
         <h1 className={pageTitle}>Academic insights</h1>
 

@@ -3,12 +3,10 @@ import type { SearchEntry } from "./feature-index";
 export type SearchResult = { entry: SearchEntry; score: number };
 export type SearchResults = {
   pages: SearchResult[];
-  requirements: SearchResult[];
+  tasks: SearchResult[];
   /** Words used for highlighting, including the singular of a plural word. */
   terms: string[];
 };
-
-const requirementWords = new Set(["req", "reqs", "requirement", "requirements"]);
 
 /** Lower-case words; hyphens and punctuation separate words, so "extra-hours" matches "extra hours". */
 function normalize(text: string) {
@@ -19,8 +17,7 @@ function normalize(text: string) {
 }
 
 export function queryTokens(query: string) {
-  // "REQ-83", "req 83" and "#83" all search for requirement 83.
-  const text = normalize(query.replace(/#(?=\d)/g, " ").replace(/\breq(?=\d)/gi, "req "));
+  const text = normalize(query);
   return text ? text.split(" ") : [];
 }
 
@@ -38,9 +35,6 @@ function textScore(text: string, token: string, prefix: number, word: number, in
 type Prepared = { entry: SearchEntry; title: string; keywords: string[]; description: string };
 
 function tokenScore(item: Prepared, token: string) {
-  const { entry } = item;
-  if (requirementWords.has(token)) return entry.kind === "requirement" ? 1 : 0;
-  if (/^\d+$/.test(token) && entry.requirementId === Number(token)) return 120;
   let best = 0;
   for (const [index, variant] of variants(token).entries()) {
     const penalty = index === 0 ? 0 : 2;
@@ -57,7 +51,7 @@ function tokenScore(item: Prepared, token: string) {
 
 /**
  * Case-insensitive search where every word must match the title, a keyword, the
- * description or the requirement number. Title matches rank above keywords, and
+ * or the description. Title matches rank above keywords, and
  * keywords above descriptions.
  */
 export function searchFeatures(entries: SearchEntry[], query: string): SearchResults {
@@ -65,7 +59,7 @@ export function searchFeatures(entries: SearchEntry[], query: string): SearchRes
   if (tokens.length === 0)
     return {
       pages: entries.filter((entry) => entry.kind === "page").map((entry) => ({ entry, score: 0 })),
-      requirements: [],
+      tasks: [],
       terms: [],
     };
   const phrase = tokens.join(" ");
@@ -94,13 +88,8 @@ export function searchFeatures(entries: SearchEntry[], query: string): SearchRes
   results.sort((a, b) => b.score - a.score);
   return {
     pages: results.filter((result) => result.entry.kind === "page"),
-    // Features outside the workbook are listed with the requirements, without a number.
-    requirements: results.filter((result) => result.entry.kind !== "page"),
-    terms: [
-      ...new Set(
-        tokens.filter((token) => !requirementWords.has(token)).flatMap((token) => variants(token)),
-      ),
-    ],
+    tasks: results.filter((result) => result.entry.kind !== "page"),
+    terms: [...new Set(tokens.flatMap((token) => variants(token)))],
   };
 }
 

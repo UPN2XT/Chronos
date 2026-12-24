@@ -24,7 +24,7 @@ function baseArgs(overrides: Partial<Parameters<typeof computePlanExitExamEligib
   };
 }
 
-describe("computePlanExitExamEligibility (Requirement 108)", () => {
+describe("computePlanExitExamEligibility", () => {
   it("is blocked while the plan still contains a term of the course's season", () => {
     const result = computePlanExitExamEligibility(baseArgs());
 

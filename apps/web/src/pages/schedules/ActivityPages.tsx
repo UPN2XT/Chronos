@@ -6,19 +6,80 @@ import { useAccount } from "../accounts/session";
 import { apiClient } from "../../shared/api/client";
 import {
   badge,
+  detailLabel,
   fieldInput,
-  filterGrid,
   glassButton,
   glassPanel,
   iconLift,
   iconLeanBack,
   inputIcon,
+  pageSubtitle,
   pageTitle,
   spinner,
   textLink,
 } from "../../shared/ui/styles";
+import type { paths } from "../../shared/api/schema";
+import { FilterBar } from "../../shared/ui/FilterBar";
+import { Pagination, usePagedList } from "../../shared/ui/Pagination";
 import { Icon } from "../../shared/ui/Icon";
 import { formatInstant, humanize } from "../../shared/ui/labels";
+
+type PendingStudent =
+  paths["/api/schedules/pending-work"]["get"]["responses"][200]["content"]["application/json"][number];
+
+const needsAction = (student: PendingStudent) =>
+  student.requests.length > 0 || student.schedule.blockingStep !== null;
+
+function PendingGroup({ title, students }: { title: string; students: PendingStudent[] }) {
+  const ordered = [...students].sort((a, b) => Number(needsAction(b)) - Number(needsAction(a)));
+  const { page, pagination } = usePagedList(ordered, 15);
+  return (
+    <section className={glassPanel}>
+      <header className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-4 sm:px-6">
+        <h2 className="text-lg font-semibold wrap-anywhere">{title}</h2>
+        <p className="text-xs text-muted tabular-nums">
+          {students.length} {students.length === 1 ? "student" : "students"}
+        </p>
+      </header>
+      <ul className="divide-y divide-line px-4 sm:px-6">
+        {page.map((student) => (
+          <li
+            key={student.id}
+            className="grid gap-x-6 gap-y-1 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_12rem]"
+          >
+            <div className="min-w-0">
+              <p className="font-semibold">
+                {student.fullName}{" "}
+                <span className="font-normal text-muted">
+                  {student.studentId ?? "ID not recorded"}
+                </span>
+              </p>
+              <p className="text-sm text-muted">
+                Advisor: {student.assignedAdvisor?.fullName ?? "—"}
+              </p>
+            </div>
+            <div className="min-w-0 text-sm">
+              {student.schedule.blockingStep && <p>Next step: {student.schedule.blockingStep}</p>}
+              {student.requests.map((request, index) => (
+                <p className="text-muted" key={`${request.updatedAt}-${index}`}>
+                  {request.type}: {humanize(request.status).toLowerCase()} · {request.detail}
+                </p>
+              ))}
+            </div>
+            <span className={`${badge.neutral} self-start justify-self-start md:justify-self-end`}>
+              {humanize(student.schedule.status)}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <Pagination
+        label={`${title} pages`}
+        className="border-t border-line px-4 py-3 sm:px-6"
+        {...pagination}
+      />
+    </section>
+  );
+}
 
 export function PendingWorkPage() {
   const account = useAccount();
@@ -55,19 +116,27 @@ export function PendingWorkPage() {
   }
   return (
     <div className={`mx-auto w-full max-w-[1280px] space-y-5`}>
-      <h1 className={pageTitle}>Pending work</h1>
-      <label className="block max-w-xs text-sm font-medium">
-        Group by
-        <select
-          className={`${fieldInput} mt-1`}
-          value={group}
-          onChange={(event) => setGroup(event.target.value)}
-        >
-          <option>student type</option>
-          <option>request type</option>
-          <option>advisor</option>
-        </select>
-      </label>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className={pageTitle}>Pending work</h1>
+          <p className={pageSubtitle}>
+            Every student and the step holding up their schedule. Students who need action come
+            first.
+          </p>
+        </div>
+        <label className="block w-full text-sm font-medium sm:w-56">
+          Group by
+          <select
+            className={`${fieldInput} mt-1`}
+            value={group}
+            onChange={(event) => setGroup(event.target.value)}
+          >
+            <option>student type</option>
+            <option>request type</option>
+            <option>advisor</option>
+          </select>
+        </label>
+      </header>
       {work.isPending && <p role="status">Loading pending work…</p>}
       {work.isError && (
         <p role="alert">
@@ -81,35 +150,11 @@ export function PendingWorkPage() {
       {[...groups]
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([name, students]) => (
-          <section key={name} className={`${glassPanel} p-4 sm:p-6`}>
-            <h2 className="text-lg font-semibold wrap-anywhere">
-              {group === "advisor" ? name.slice(name.indexOf("|") + 1) : name}
-            </h2>
-            <ul className="divide-y divide-line">
-              {students.map((student) => (
-                <li key={student.id} className="space-y-1 py-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-semibold">
-                      {student.fullName}{" "}
-                      <span className="font-normal text-muted">
-                        {student.studentId ?? "ID not recorded"}
-                      </span>
-                    </p>
-                    <span className={badge.neutral}>{humanize(student.schedule.status)}</span>
-                  </div>
-                  <p className="text-sm text-muted">
-                    {student.schedule.blockingStep ? `${student.schedule.blockingStep} · ` : ""}
-                    Advisor: {student.assignedAdvisor?.fullName ?? "—"}
-                  </p>
-                  {student.requests.map((request, index) => (
-                    <p className="text-sm" key={`${request.updatedAt}-${index}`}>
-                      {request.type}: {request.status} · {request.detail}
-                    </p>
-                  ))}
-                </li>
-              ))}
-            </ul>
-          </section>
+          <PendingGroup
+            key={`${group}-${name}`}
+            title={group === "advisor" ? name.slice(name.indexOf("|") + 1) : name}
+            students={students}
+          />
         ))}
     </div>
   );
@@ -148,6 +193,7 @@ export function ScheduleHistoryPage() {
       return result.data;
     },
   });
+  const { page, pagination } = usePagedList(history.data ?? [], 20, params.toString());
   const update = (name: string, value: string) => {
     const next = new URLSearchParams(params);
     if (value) next.set(name, value);
@@ -180,7 +226,12 @@ export function ScheduleHistoryPage() {
   return (
     <div className="mx-auto w-full max-w-[1280px] space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className={pageTitle}>Schedule activity history</h1>
+        <div>
+          <h1 className={pageTitle}>Schedule activity history</h1>
+          <p className={pageSubtitle}>
+            Who processed or reopened each schedule, when, and why. Newest first.
+          </p>
+        </div>
         <button
           className={glassButton}
           disabled={exportPending || history.isFetching || history.isError || !history.data}
@@ -204,21 +255,43 @@ export function ScheduleHistoryPage() {
           View all students
         </Link>
       )}
-      <div className={filterGrid}>
-        <div>
-          <label htmlFor="activity-search">Student ID or staff name or email</label>
-          <div className="group relative">
-            <Icon name="search" className={`${inputIcon} top-1/2 -translate-y-1/2 size-4`} />
-            <input
-              className={`${fieldInput} pl-9`}
-              id="activity-search"
-              value={query.search ?? ""}
-              onChange={(event) => update("search", event.target.value)}
-            />
+      <FilterBar
+        label="Search and filter schedule history"
+        search={
+          <div>
+            <label htmlFor="activity-search" className="sr-only">
+              Student ID or staff name or email
+            </label>
+            <div className="group relative">
+              <Icon name="search" className={`${inputIcon} top-1/2 -translate-y-1/2 size-4`} />
+              <input
+                className={`${fieldInput} pl-9`}
+                id="activity-search"
+                type="search"
+                placeholder="Student ID, staff name or email"
+                value={query.search ?? ""}
+                onChange={(event) => update("search", event.target.value)}
+              />
+            </div>
           </div>
-        </div>
+        }
+        activeCount={[query.action, query.from, query.to].filter(Boolean).length}
+        onClear={() => {
+          const next = new URLSearchParams(params);
+          for (const name of ["action", "from", "to"]) next.delete(name);
+          setParams(next, { replace: true });
+        }}
+        status={
+          history.data
+            ? `${history.data.length} ${history.data.length === 1 ? "entry" : "entries"}`
+            : ""
+        }
+        hint="Dates use Africa/Cairo time."
+      >
         <div>
-          <label htmlFor="activity-action">Action</label>
+          <label className={detailLabel} htmlFor="activity-action">
+            Action
+          </label>
           <select
             className={fieldInput}
             id="activity-action"
@@ -231,7 +304,9 @@ export function ScheduleHistoryPage() {
           </select>
         </div>
         <div>
-          <label htmlFor="activity-from">From date</label>
+          <label className={detailLabel} htmlFor="activity-from">
+            From date
+          </label>
           <input
             className={fieldInput}
             id="activity-from"
@@ -241,7 +316,9 @@ export function ScheduleHistoryPage() {
           />
         </div>
         <div>
-          <label htmlFor="activity-to">To date</label>
+          <label className={detailLabel} htmlFor="activity-to">
+            To date
+          </label>
           <input
             className={fieldInput}
             id="activity-to"
@@ -250,8 +327,7 @@ export function ScheduleHistoryPage() {
             onChange={(event) => update("to", event.target.value)}
           />
         </div>
-      </div>
-      <p className="text-sm text-muted">Dates use Africa/Cairo time.</p>
+      </FilterBar>
       {history.isPending && <p role="status">Loading history…</p>}
       {history.isError && (
         <p role="alert">
@@ -266,29 +342,39 @@ export function ScheduleHistoryPage() {
           No matching activity. Widen the dates or clear the search.
         </p>
       )}
-      <ul className={`${glassPanel} divide-y divide-line px-4 sm:px-6`}>
-        {history.data?.map((entry, index) => (
-          <li
-            className="space-y-1 py-4"
-            key={`${entry.studentUserId}-${entry.occurredAt}-${index}`}
-          >
-            <p className="font-semibold">
-              {entry.studentName} · {entry.studentId ?? "ID not recorded"}
-            </p>
-            <p className="text-sm">
-              <span className={badge.neutral}>{humanize(entry.action)}</span>{" "}
-              <span className="text-muted">
-                Version {entry.revision ?? "not recorded"} · {formatInstant(entry.occurredAt)}
-              </span>
-            </p>
-            <p className="text-sm text-muted wrap-anywhere">
-              {entry.staffName ?? "Staff not recorded"} · {entry.staffEmail ?? "Email not recorded"}{" "}
-              · {entry.staffRole ? humanize(entry.staffRole) : "Role not recorded"}
-            </p>
-            {entry.action === "reopened" && <p>Reason: {entry.reason ?? "Not recorded"}</p>}
-          </li>
-        ))}
-      </ul>
+      {page.length > 0 && (
+        <section className={glassPanel} aria-label="Schedule activity">
+          <ul className="divide-y divide-line px-4 sm:px-6">
+            {page.map((entry, index) => (
+              <li
+                className="space-y-1 py-4"
+                key={`${entry.studentUserId}-${entry.occurredAt}-${index}`}
+              >
+                <p className="font-semibold">
+                  {entry.studentName} · {entry.studentId ?? "ID not recorded"}
+                </p>
+                <p className="text-sm">
+                  <span className={badge.neutral}>{humanize(entry.action)}</span>{" "}
+                  <span className="text-muted">
+                    Version {entry.revision ?? "not recorded"} · {formatInstant(entry.occurredAt)}
+                  </span>
+                </p>
+                <p className="text-sm text-muted wrap-anywhere">
+                  {entry.staffName ?? "Staff not recorded"} ·{" "}
+                  {entry.staffEmail ?? "Email not recorded"} ·{" "}
+                  {entry.staffRole ? humanize(entry.staffRole) : "Role not recorded"}
+                </p>
+                {entry.action === "reopened" && <p>Reason: {entry.reason ?? "Not recorded"}</p>}
+              </li>
+            ))}
+          </ul>
+          <Pagination
+            label="History pages"
+            className="border-t border-line px-4 py-3"
+            {...pagination}
+          />
+        </section>
+      )}
     </div>
   );
 }

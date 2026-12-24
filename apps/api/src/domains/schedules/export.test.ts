@@ -44,7 +44,7 @@ async function start(role: string | null, result = processed("advising-student")
   const user = {
     id: "self",
     name: "Student",
-    email: role?.endsWith("student") ? "student@student.guc.edu.eg" : "staff@guc.edu.eg",
+    email: role?.endsWith("student") ? "student@student.chronos.example" : "staff@chronos.example",
     role,
     active,
   };

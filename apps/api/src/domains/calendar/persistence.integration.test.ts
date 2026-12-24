@@ -5,12 +5,12 @@ import { CalendarConnection } from "./model.js";
 import { createCalendarIntegration } from "./service.js";
 import { encrypt, calendarScope } from "../../integrations/google-calendar.js";
 
-describe.skipIf(!process.env.MONGODB_TEST_URI)("REQ-116 atomic calendar persistence", () => {
+describe.skipIf(!process.env.MONGODB_TEST_URI)("Atomic calendar persistence", () => {
   const databaseName = `chronos_calendar_test_${randomUUID().replaceAll("-", "")}`;
   const user = {
     id: "fictional",
     role: "normal-student" as const,
-    email: "fictional@student.guc.edu.eg",
+    email: "fictional@student.chronos.example",
     name: "Fictional Student",
   };
   beforeAll(async () => {

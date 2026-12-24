@@ -10,7 +10,7 @@ it("keeps table semantics and exposes a named, selected student action", () => {
   const student = {
     id: "student-1",
     fullName: "Mariam Example",
-    email: "mariam@student.guc.edu.eg",
+    email: "mariam@student.chronos.example",
     studentId: "1",
     studentType: "advising-student",
     accountStatus: "active",
@@ -24,7 +24,7 @@ it("keeps table semantics and exposes a named, selected student action", () => {
     <StudentRosterTable students={[student]} selectedStudentId={null} onSelect={select} />,
   );
   const mobile = container.querySelector(".md\\:hidden") as HTMLElement;
-  expect(within(mobile).getByText("mariam@student.guc.edu.eg")).toBeTruthy();
+  expect(within(mobile).getByText("mariam@student.chronos.example")).toBeTruthy();
   expect(within(mobile).getByText(/CS · Semester 6/)).toBeTruthy();
   expect(within(mobile).getByText("Draft")).toBeTruthy();
   expect(within(mobile).queryByText("Inactive")).toBeNull();

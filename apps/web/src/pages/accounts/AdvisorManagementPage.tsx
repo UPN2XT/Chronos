@@ -59,11 +59,13 @@ export function AdvisorManagementPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1120px] space-y-7">
+    <div className="mx-auto w-full max-w-[1280px] space-y-7">
       <header>
         <p className={eyebrow}>Coordinator workspace</p>
         <h1 className={pageTitle}>Advisor management</h1>
-        <p className={pageSubtitle}>Add advisors by their GUC email or remove an active advisor.</p>
+        <p className={pageSubtitle}>
+          Add advisors by their university email or remove an active advisor.
+        </p>
       </header>
 
       {message && (
@@ -83,7 +85,7 @@ export function AdvisorManagementPage() {
           </p>
           <form onSubmit={lookup} className="mt-5 space-y-3">
             <label htmlFor="advisor-email" className="block text-sm font-semibold text-ink">
-              GUC email
+              University email
             </label>
             <input
               id="advisor-email"
@@ -94,7 +96,7 @@ export function AdvisorManagementPage() {
                 setEmail(event.target.value);
                 setLookupRequested(false);
               }}
-              placeholder="name@guc.edu.eg"
+              placeholder="name@university.edu"
               className={fieldInput}
             />
             <button

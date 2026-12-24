@@ -21,37 +21,37 @@ describe("getAllStudents roster retrieval and search", () => {
             {
               _id: { toString: () => student1Id },
               name: "Omar Ahmed",
-              email: "omar.ahmed@student.guc.edu.eg",
+              email: "omar.ahmed@student.chronos.example",
               role: "normal-student",
             },
             {
               _id: { toString: () => student2Id },
               name: "Mohamed Salah",
-              email: "mohamed.salah@student.guc.edu.eg",
+              email: "mohamed.salah@student.chronos.example",
               role: "advising-student",
             },
             {
               _id: { toString: () => student3Id },
               name: "Mariam El-Sayed",
-              email: "mariam.elsayed@student.guc.edu.eg",
+              email: "mariam.elsayed@student.chronos.example",
               role: "normal-student",
             },
             {
               _id: { toString: () => student4Id },
               name: "Farida Hassan",
-              email: "farida.hassan@student.guc.edu.eg",
+              email: "farida.hassan@student.chronos.example",
               role: "advising-student",
             },
             {
               _id: { toString: () => student5Id },
               name: "Youssef Ibrahim",
-              email: "youssef.ibrahim@student.guc.edu.eg",
+              email: "youssef.ibrahim@student.chronos.example",
               role: "normal-student",
             },
             {
               _id: { toString: () => student6Id },
               name: "Nour Mansour",
-              email: "nour.mansour@student.guc.edu.eg",
+              email: "nour.mansour@student.chronos.example",
               role: "advising-student",
             },
           ],
@@ -63,7 +63,7 @@ describe("getAllStudents roster retrieval and search", () => {
             {
               _id: { toString: () => advisorId },
               name: "Dr. Ayman Mostafa",
-              email: "ayman.mostafa@guc.edu.eg",
+              email: "ayman.mostafa@chronos.example",
               role: "advisor",
             },
           ],
@@ -167,7 +167,7 @@ describe("getAllStudents roster retrieval and search", () => {
     expect(roster[0]).toEqual({
       id: student1Id,
       fullName: "Omar Ahmed",
-      email: "omar.ahmed@student.guc.edu.eg",
+      email: "omar.ahmed@student.chronos.example",
       studentType: "normal-student",
       studentId: "64-18492",
       major: "CS",
@@ -185,7 +185,7 @@ describe("getAllStudents roster retrieval and search", () => {
     expect(roster[1]).toEqual({
       id: student2Id,
       fullName: "Mohamed Salah",
-      email: "mohamed.salah@student.guc.edu.eg",
+      email: "mohamed.salah@student.chronos.example",
       studentType: "advising-student",
       studentId: "64-20419",
       major: "DMET",
@@ -194,7 +194,7 @@ describe("getAllStudents roster retrieval and search", () => {
       assignedAdvisor: {
         id: advisorId,
         fullName: "Dr. Ayman Mostafa",
-        email: "ayman.mostafa@guc.edu.eg",
+        email: "ayman.mostafa@chronos.example",
       },
       accountStatus: "active",
       schedule: {
@@ -242,24 +242,24 @@ describe("getAllStudents roster retrieval and search", () => {
     expect(byHassan[0]?.fullName).toBe("Farida Hassan");
   });
 
-  it("searches students by GUC email", async () => {
+  it("searches students by university email", async () => {
     setupRosterMocks();
-    const results = await getAllStudents({ search: "omar.ahmed@student.guc.edu.eg" });
+    const results = await getAllStudents({ search: "omar.ahmed@student.chronos.example" });
     expect(results).toHaveLength(1);
-    expect(results[0]?.email).toBe("omar.ahmed@student.guc.edu.eg");
+    expect(results[0]?.email).toBe("omar.ahmed@student.chronos.example");
 
     const partial = await getAllStudents({ search: "mohamed.salah@" });
     expect(partial).toHaveLength(1);
-    expect(partial[0]?.email).toBe("mohamed.salah@student.guc.edu.eg");
+    expect(partial[0]?.email).toBe("mohamed.salah@student.chronos.example");
 
     const byHandle = await getAllStudents({ search: "youssef.ibrahim" });
     expect(byHandle).toHaveLength(1);
-    expect(byHandle[0]?.email).toBe("youssef.ibrahim@student.guc.edu.eg");
+    expect(byHandle[0]?.email).toBe("youssef.ibrahim@student.chronos.example");
   });
 
   it("returns multiple matching students when query matches multiple records", async () => {
     setupRosterMocks();
-    const results = await getAllStudents({ search: "student.guc.edu.eg" });
+    const results = await getAllStudents({ search: "student.chronos.example" });
     expect(results).toHaveLength(6);
 
     const byMansour = await getAllStudents({ search: "Mansour" });
@@ -291,7 +291,7 @@ describe("getAllStudents roster retrieval and search", () => {
             {
               _id: { toString: () => student1Id },
               name: "Unassigned ID Student",
-              email: "unassigned@student.guc.edu.eg",
+              email: "unassigned@student.chronos.example",
               role: "normal-student",
             },
           ],
@@ -328,12 +328,12 @@ describe("getAllStudents roster retrieval and search", () => {
 
     const byEmail = await getAllStudents({ search: "unassigned@student" });
     expect(byEmail).toHaveLength(1);
-    expect(byEmail[0]?.email).toBe("unassigned@student.guc.edu.eg");
+    expect(byEmail[0]?.email).toBe("unassigned@student.chronos.example");
   });
 
   it("searches with special characters safely without regex errors", async () => {
     setupRosterMocks();
-    const resultsWithDots = await getAllStudents({ search: "student.guc.edu.eg" });
+    const resultsWithDots = await getAllStudents({ search: "student.chronos.example" });
     expect(resultsWithDots).toHaveLength(6);
 
     const resultsWithSymbols = await getAllStudents({ search: "omar+test[0]" });
@@ -342,7 +342,7 @@ describe("getAllStudents roster retrieval and search", () => {
 
   it("returns all matching students when multiple match the query", async () => {
     setupRosterMocks();
-    const results = await getAllStudents({ search: "student.guc.edu.eg" });
+    const results = await getAllStudents({ search: "student.chronos.example" });
     expect(results).toHaveLength(6);
     expect(results.map((s) => s.fullName)).toEqual([
       "Omar Ahmed",
@@ -354,7 +354,7 @@ describe("getAllStudents roster retrieval and search", () => {
     ]);
   });
 
-  describe("REQ-8: Filter students by student type, advisor, major, semester, standing, workflow, blocking step, and account status", () => {
+  describe("Filter students by student type, advisor, major, semester, standing, workflow, blocking step, and account status", () => {
     it("filters students by student type (normal vs advising)", async () => {
       setupRosterMocks();
 
@@ -508,14 +508,14 @@ describe("getAllStudents roster retrieval and search", () => {
               {
                 _id: { toString: () => student1Id },
                 name: "Active Student",
-                email: "active@student.guc.edu.eg",
+                email: "active@student.chronos.example",
                 role: "normal-student",
                 active: true,
               },
               {
                 _id: { toString: () => student2Id },
                 name: "Inactive Student",
-                email: "inactive@student.guc.edu.eg",
+                email: "inactive@student.chronos.example",
                 role: "normal-student",
                 active: false,
               },

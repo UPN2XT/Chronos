@@ -1,0 +1,39 @@
+# Self-hosted stack: the app and a single-node MongoDB replica set.
+#   docker compose -f compose.prod.yaml --env-file .env.production up -d --build
+# Put a TLS proxy in front of port 4000. See docs/deployment.md.
+name: chronos-production
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/chronos?replicaSet=rs0
+    ports:
+      - "127.0.0.1:4000:4000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    # Not published: only the app can reach it. Initiates the replica set on first run,
+    # because MongoDB transactions need one.
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - 'try { rs.status() } catch { rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "mongo:27017" }] }) } if (!db.hello().isWritablePrimary) quit(1)'
+      interval: 5s
+      timeout: 10s
+      retries: 24
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  mongo_data:

@@ -54,8 +54,8 @@ export async function provisionPresentationSwapHistory(auth: Auth, mode: "create
 }
 
 /**
- * Remove every slot-change request of the tagged comparison demo student (the REQ-40 Pending
- * examples and the REQ-119 withdrawn example). The student's profile is deleted in the same
+ * Remove every slot-change request of the tagged comparison demo student (the Pending
+ * examples and the withdrawn example). The student's profile is deleted in the same
  * cleanup, so any request left behind would point at no profile. Runs before profiles are deleted.
  */
 export async function deleteDemoSlotChangeRequests(auth: Auth) {
@@ -66,7 +66,7 @@ export async function deleteDemoSlotChangeRequests(auth: Auth) {
   await SlotChangeRequest.deleteMany({ requester: profile._id });
 }
 
-/** Add missing examples through REQ-40; never rewrite a request or repair a schedule. */
+/** Add missing examples through the live service; never rewrite a request or repair a schedule. */
 export async function provisionDemoSlotChangeRequests(auth: Auth) {
   const [entry] = await getTaggedDemoUsers(auth, [comparisonDemoStudent]);
   if (!entry) return;

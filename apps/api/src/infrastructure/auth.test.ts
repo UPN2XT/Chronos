@@ -7,7 +7,7 @@ import type { Server } from "node:http";
 import { provisionDemoUsers } from "./demo-users.js";
 import { demoUsers } from "./demo-fixtures.js";
 
-describe("GUC authentication and password recovery", () => {
+describe("university authentication and password recovery", () => {
   let server: Server;
   let base: string;
   let auth: ReturnType<typeof configureAuth>;
@@ -41,7 +41,7 @@ describe("GUC authentication and password recovery", () => {
   async function seed(
     role: (typeof roles)[number] = "advisor",
     active = true,
-    email = `${role}@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+    email = `${role}@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
   ) {
     const context = await auth.$context;
     const user = await context.internalAdapter.createUser(
@@ -86,7 +86,7 @@ describe("GUC authentication and password recovery", () => {
     expect((await login(user.email, "WrongPassword!")).status).toBe(401);
     const inactive = await seed("administrator", false);
     expect((await login(inactive.email)).status).toBe(401);
-    const mismatch = await seed("normal-student", true, "student@guc.edu.eg");
+    const mismatch = await seed("normal-student", true, "student@chronos.example");
     expect((await login(mismatch.email)).status).toBe(401);
   });
   it("permits legacy advisor membership but rejects explicitly removed membership", async () => {
@@ -165,7 +165,7 @@ describe("GUC authentication and password recovery", () => {
   });
   it("sends no mail for unknown or inactive accounts without revealing existence", async () => {
     const inactive = await seed("advisor", false);
-    for (const email of [inactive.email, "unknown@guc.edu.eg"]) {
+    for (const email of [inactive.email, "unknown@chronos.example"]) {
       const response = await post("/email-otp/request-password-reset", { email });
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual({ success: true });
@@ -208,13 +208,13 @@ describe("GUC authentication and password recovery", () => {
     ).toBe(400);
   });
   it("creates all categories once and deletes only its tagged demo accounts", async () => {
-    const existing = await seed("advisor", true, "chronos.advisor@guc.edu.eg");
+    const existing = await seed("advisor", true, "advisor@chronos.example");
     await provisionDemoUsers(auth, "create", "DemoPassword123!");
     await provisionDemoUsers(auth, "create", "DemoPassword123!");
     expect(db.user).toHaveLength(demoUsers.length);
     for (const role of roles.filter((role) => role !== "advisor")) {
       db.rateLimit = [];
-      const email = `chronos.${role}@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`;
+      const email = `${role}@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`;
       expect((await login(email, "DemoPassword123!")).status).toBe(200);
     }
     await provisionDemoUsers(auth, "delete");

@@ -33,7 +33,7 @@ function input(id = hallId, date = "2030-01-02") {
 async function identity(role: "advisor" | "coordinator") {
   const user = await AccountIdentity.create({
     name: `Fictional ${role}`,
-    email: `${randomUUID()}@guc.edu.eg`,
+    email: `${randomUUID()}@chronos.example`,
     role,
     active: true,
   });
@@ -112,7 +112,7 @@ it.each(["normal-student", "advising-student"] as const)(
   async (role) => {
     const user = await AccountIdentity.create({
       name: "Fictional Club Head",
-      email: "head@student.guc.edu.eg",
+      email: "head@student.chronos.example",
       role,
       active: true,
     });

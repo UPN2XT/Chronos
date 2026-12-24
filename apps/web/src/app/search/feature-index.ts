@@ -1,16 +1,9 @@
-import { workbookRequirements } from "./workbook-requirements";
 import type { Icon } from "../../shared/ui/Icon";
 
 /*
- * Hand-maintained index for the feature search. Pages come from the role navigation
+ * Hand-maintained index for the search. Pages come from the role navigation
  * (`workspaceNavigation`) plus the few destinations reached outside the sidebar.
- * Requirements are workbook rows (.agent/requirements/requirements.md) whose workflow
- * ships in a page; each lists the page every permitted role opens it from.
- *
- * Add a requirement only after its page and tests exist. Not listed on purpose:
- * 1–3 (sign-in, reset and sign-out happen outside the workspace pages), 13 and 118
- * (email only), 59 and 60 (bachelor-project eligibility is not shown), 63 and 64
- * (mandatory-course selection and Advisor removal requests have no page yet).
+ * Tasks describe what a role can do and link to the page where it does it.
  */
 
 export type Role =
@@ -176,7 +169,7 @@ const pageDetails: Record<string, PageDetails> = {
     keywords: ["template", "templates", "standard schedule", "study group"],
   },
   "/accounts/advisors": {
-    description: "Add or remove advisors by GUC email.",
+    description: "Add or remove advisors by university email.",
     keywords: ["advisor", "advisors", "add advisor", "remove advisor", "staff"],
   },
   "/extra-hours": {
@@ -248,7 +241,6 @@ function extraPages(role: string | undefined, clubHead: boolean): PageLink[] {
       { to: "/rooms/halls", label: "Request a hall", icon: "location" },
       { to: "/rooms/hall-requests", label: "My hall requests", icon: "location" },
     );
-  // Linked from Students and Home for the two roles the page serves.
   if (role === "advisor" || role === "coordinator")
     pages.push({ to: "/slot-change-requests", label: "Slot-change requests", icon: "swap" });
   if (role === "coordinator")
@@ -257,12 +249,22 @@ function extraPages(role: string | undefined, clubHead: boolean): PageLink[] {
       label: "Mandatory-course removal requests",
       icon: "list",
     });
+  if (role === "advisor") pages.push({ to: "/roster", label: "Students", icon: "users" });
+  if (role === "coordinator" || role === "administrator")
+    pages.push(
+      {
+        to: "/extra-hours/financial-records",
+        label: "Extra-hours financial records",
+        icon: "wallet",
+      },
+      { to: "/extra-hours/finance-summary", label: "Extra-hours finance summary", icon: "list" },
+    );
   return pages;
 }
 
 type Destination = string | { to: string; where: string };
 
-type RequirementFeature = {
+type TaskFeature = {
   id: number;
   title: string;
   keywords: string[];
@@ -285,7 +287,7 @@ const studentDetails = "Student details";
 const advisingDrawer = { to: "/advising", where: studentDetails };
 const rosterDrawer = { to: "/roster", where: studentDetails };
 
-export const requirementFeatures: RequirementFeature[] = [
+export const taskFeatures: TaskFeature[] = [
   // Accounts and notifications
   {
     id: 4,
@@ -308,7 +310,7 @@ export const requirementFeatures: RequirementFeature[] = [
   {
     id: 7,
     title: "Search students by ID, name or email",
-    keywords: ["find student", "student id", "guc email", "lookup"],
+    keywords: ["find student", "student id", "university email", "lookup"],
     routes: staff("/roster"),
   },
   {
@@ -341,13 +343,13 @@ export const requirementFeatures: RequirementFeature[] = [
   {
     id: 11,
     title: "Add an advisor",
-    keywords: ["advisor", "guc email", "advising system"],
+    keywords: ["advisor", "university email", "advising system"],
     routes: { coordinator: "/accounts/advisors" },
   },
   {
     id: 12,
     title: "Remove an advisor",
-    keywords: ["advisor", "guc email", "advising system"],
+    keywords: ["advisor", "university email", "advising system"],
     routes: { coordinator: "/accounts/advisors" },
   },
   {
@@ -589,7 +591,7 @@ export const requirementFeatures: RequirementFeature[] = [
   {
     id: 51,
     title: "Search advising students",
-    keywords: ["advisees", "student id", "name", "guc email", "find student"],
+    keywords: ["advisees", "student id", "name", "university email", "find student"],
     routes: { advisor: "/advising" },
   },
   {
@@ -661,7 +663,14 @@ export const requirementFeatures: RequirementFeature[] = [
   {
     id: 66,
     title: "Search mandatory-course removal requests",
-    keywords: ["removal", "search", "student id", "course code", "advisor name", "guc email"],
+    keywords: [
+      "removal",
+      "search",
+      "student id",
+      "course code",
+      "advisor name",
+      "university email",
+    ],
     routes: { coordinator: "/mandatory-course-removal-requests" },
   },
   {
@@ -713,7 +722,7 @@ export const requirementFeatures: RequirementFeature[] = [
       [81, "Process an advising schedule", ["process", "finalize", "processed schedule"]],
       [82, "Reopen a processed schedule", ["reopen", "reason", "undo processing"]],
     ] as const
-  ).map(([id, title, keywords]): RequirementFeature => ({
+  ).map(([id, title, keywords]): TaskFeature => ({
     id,
     title,
     keywords: [...keywords, "advising schedule"],
@@ -916,7 +925,7 @@ export const requirementFeatures: RequirementFeature[] = [
   {
     id: 112,
     title: "Search graduation plans",
-    keywords: ["graduation plans", "student id", "advisor name", "guc email"],
+    keywords: ["graduation plans", "student id", "advisor name", "university email"],
     routes: { coordinator: "/graduation-plans" },
   },
   {
@@ -990,7 +999,7 @@ export const requirementFeatures: RequirementFeature[] = [
   {
     id: 125,
     title: "Search schedule activity history",
-    keywords: ["activity", "student id", "staff name", "guc email"],
+    keywords: ["activity", "student id", "staff name", "university email"],
     routes: staff("/schedule-history"),
   },
   {
@@ -1001,10 +1010,7 @@ export const requirementFeatures: RequirementFeature[] = [
   },
 ];
 
-/**
- * Shipped features that are not workbook rows. They have no requirement number, so they
- * must never be listed in `requirementFeatures` or shown as "Req N".
- */
+/** Features that span several tasks. */
 type ExtraFeature = {
   key: string;
   title: string;
@@ -1036,15 +1042,13 @@ export const extraFeatures: ExtraFeature[] = [
 
 export type SearchEntry = {
   key: string;
-  kind: "page" | "requirement" | "feature";
+  kind: "page" | "task" | "feature";
   title: string;
   description: string;
   keywords: readonly string[];
   to: string;
   icon: IconName;
-  requirementId?: number;
-  /** Why the signed-in role cannot open this requirement; set only then. */
-  unavailable?: string;
+  workflowId?: number;
 };
 
 export function isRole(role: string | undefined): role is Role {
@@ -1058,18 +1062,9 @@ export function isRole(role: string | undefined): role is Role {
 }
 
 /**
- * Every page and requirement the role can open. `navigation` is the role's sidebar,
- * so a requirement is listed only when its page is a destination the role can reach.
+ * Every page and task the role can open. `navigation` is the role's sidebar, so a
+ * task is listed only when its page is a destination the role can reach.
  */
-/** Requirements met outside the workspace pages, described instead of linked. */
-const outsideWorkspace: Record<number, string> = {
-  1: "On the sign-in page",
-  2: "On the sign-in page, under Forgot password",
-  3: "Sign out from the account menu",
-  13: "Sent to your university email",
-  118: "Sent to your university email",
-};
-
 export function searchEntries(
   role: string | undefined,
   navigation: PageLink[],
@@ -1089,45 +1084,22 @@ export function searchEntries(
     icon: page.icon,
   }));
   if (!isRole(role)) return entries;
-  const mapped = new Map(requirementFeatures.map((requirement) => [requirement.id, requirement]));
-  for (const workbook of workbookRequirements) {
-    const requirement = mapped.get(workbook.id);
-    const destination = requirement?.routes[role];
-    const to = destination
-      ? typeof destination === "string"
-        ? destination
-        : destination.to
-      : undefined;
-    const page = to ? byPath.get(to) : undefined;
-    const title = requirement?.title ?? workbook.action;
-    const keywords = [...(requirement?.keywords ?? []), workbook.action];
-    if (to && page) {
-      const where = typeof destination === "string" ? "" : ` · ${destination?.where ?? ""}`;
-      entries.push({
-        key: `requirement:${workbook.id}`,
-        kind: "requirement",
-        title,
-        description: `${page.label}${where}`,
-        keywords,
-        to,
-        icon: page.icon,
-        requirementId: workbook.id,
-      });
-      continue;
-    }
-    const note =
-      outsideWorkspace[workbook.id] ??
-      (requirement ? `For ${workbook.who}` : `Not in Chronos yet · ${workbook.who}`);
+  for (const task of taskFeatures) {
+    const destination = task.routes[role];
+    if (!destination) continue;
+    const to = typeof destination === "string" ? destination : destination.to;
+    const page = byPath.get(to);
+    if (!page) continue;
+    const where = typeof destination === "string" ? "" : ` · ${destination.where}`;
     entries.push({
-      key: `requirement:${workbook.id}`,
-      kind: "requirement",
-      title,
-      description: note,
-      keywords,
-      to: "",
-      icon: "file",
-      requirementId: workbook.id,
-      unavailable: note,
+      key: `task:${task.id}`,
+      kind: "task",
+      title: task.title,
+      description: `${page.label}${where}`,
+      keywords: task.keywords,
+      to,
+      icon: page.icon,
+      workflowId: task.id,
     });
   }
   for (const feature of extraFeatures) {

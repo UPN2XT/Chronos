@@ -20,7 +20,7 @@ const demoTerms = demoProbationTermKeys.map((key) => ({
   startsAt: demoTermStarts[key],
 }));
 
-describe("REQ-118: demo probation warning examples", () => {
+describe("Demo probation warning examples", () => {
   it.each(demoProbationScenarios.map((scenario) => [scenario.studentKey, scenario] as const))(
     "%s queues warnings only for the second consecutive probation term",
     (_studentKey, scenario) => {

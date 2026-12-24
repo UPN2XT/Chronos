@@ -29,7 +29,7 @@ import { roomAvailabilityQuerySchema } from "./availability-contract.js";
 const actor = (id: string, role = "normal-student"): ReservationActor => ({
   id,
   role,
-  email: `${id}@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+  email: `${id}@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
   active: true,
 });
 const first = actor("student-1"),

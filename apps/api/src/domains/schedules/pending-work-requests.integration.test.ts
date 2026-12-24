@@ -8,7 +8,7 @@ import { getPendingSlotChangeRequests } from "../requests/activity-service.js";
 import { SlotChangeRequest } from "../requests/model.js";
 
 describe.skipIf(!process.env.MONGODB_TEST_URI)(
-  "REQ-122 pending-work request sources",
+  "Pending-work request sources",
   { timeout: 30000 },
   () => {
     const db = `chronos_pending_work_${randomUUID().replaceAll("-", "")}`;

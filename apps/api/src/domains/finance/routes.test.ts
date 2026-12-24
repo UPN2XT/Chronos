@@ -10,12 +10,12 @@ afterEach(async () => {
   if (server) await new Promise<void>((resolve) => server!.close(() => resolve()));
 });
 
-describe("REQ-89 wallet authorization", () => {
+describe("Wallet authorization", () => {
   it("allows an advising student to view only their own wallet", async () => {
     const user = {
       id: "student-1",
       name: "Advising Student",
-      email: "advising@student.guc.edu.eg",
+      email: "advising@student.chronos.example",
       role: "advising-student" as const,
       active: true,
     };
@@ -65,7 +65,7 @@ describe("REQ-89 wallet authorization", () => {
       const user = {
         id: "user-1",
         name: "Wrong Role",
-        email: `user@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+        email: `user@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
         role,
         active: true,
       };
@@ -98,12 +98,12 @@ describe("REQ-89 wallet authorization", () => {
   });
 });
 
-describe("REQ-92 deferred installment confirmation", () => {
+describe("Deferred installment confirmation", () => {
   it("allows an advising student to list and confirm their approved request", async () => {
     const user = {
       id: "student-92",
       name: "Student",
-      email: "s@student.guc.edu.eg",
+      email: "s@student.chronos.example",
       role: "advising-student" as const,
       active: true,
     };
@@ -147,7 +147,7 @@ describe("REQ-92 deferred installment confirmation", () => {
       const user = {
         id: "user-92",
         name: "Wrong Role",
-        email: `user@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+        email: `user@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
         role,
         active: true,
       };

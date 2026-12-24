@@ -19,7 +19,7 @@ const advisor: CurrentAccount = {
   id: "advisor",
   role: "advisor",
   name: "Fictional Advisor",
-  email: "advisor@guc.edu.eg",
+  email: "advisor@chronos.example",
 };
 const coordinator: CurrentAccount = { ...advisor, role: "coordinator" };
 const dbName = `chronos_builder_test_${randomUUID().replaceAll("-", "")}`;
@@ -165,7 +165,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
       const student = {
         id,
         name: "Fictional Advisee",
-        email: "student@student.guc.edu.eg",
+        email: "student@student.chronos.example",
         role: "advising-student" as const,
       };
       expect((await calendarService.getWeeklySchedule(student, id)).availability).toBe(

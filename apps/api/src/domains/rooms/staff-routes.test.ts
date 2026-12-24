@@ -24,7 +24,7 @@ const booking: StaffReservationView = {
   cancelledBy: null,
   cancellationReason: null,
   timezone: "Africa/Cairo",
-  organizer: { id: "student-a", fullName: "Test Student", email: "test@student.guc.edu.eg" },
+  organizer: { id: "student-a", fullName: "Test Student", email: "test@student.chronos.example" },
   cancelledByName: null,
   cancelledByEmail: null,
   cancelledByRole: null,
@@ -42,7 +42,7 @@ const block: RoomBlockView = {
   createdAt: booking.createdAt,
   createdBy: "staff",
   createdByName: "Test Staff",
-  createdByEmail: "staff@guc.edu.eg",
+  createdByEmail: "staff@chronos.example",
   createdByRole: "coordinator",
   removedAt: null,
   removedBy: null,
@@ -61,7 +61,7 @@ const blockInput = {
 const user = (role: string, active = true) => ({
   id: "staff",
   name: "Test Staff",
-  email: `caller@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+  email: `caller@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
   role,
   active,
 });
@@ -137,7 +137,7 @@ describe("room staff HTTP permissions, privacy and validation", () => {
         const response = await send(method, path, body);
         expect(response.status).toBe(403);
         const json = JSON.stringify(await response.json());
-        expect(json).not.toContain("test@student.guc.edu.eg");
+        expect(json).not.toContain("test@student.chronos.example");
         expect(json).not.toContain("Private project");
       }
       for (const mock of Object.values(roomStaff)) expect(mock).not.toHaveBeenCalled();

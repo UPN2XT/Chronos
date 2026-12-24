@@ -30,7 +30,7 @@ import {
 } from "./service.js";
 
 describe.skipIf(!process.env.MONGODB_TEST_URI)(
-  "duplicate course offerings from a previous term (REQ-24)",
+  "duplicate course offerings from a previous term",
   { timeout: 30000 },
   () => {
     const databaseName = `chronos_offering_test_${randomUUID().replaceAll("-", "")}`;

@@ -602,7 +602,7 @@ export function schedulesRouter(
     },
   );
 
-  // REQ-77: replace assigned course groups while the advising schedule is an open draft.
+  // Replace assigned course groups while the advising schedule is an open draft.
   router.put("/schedules/students/:studentId/draft-courses/:courseCode/slots", async (req, res) => {
     if (res.locals.user.role !== "advisor" && res.locals.user.role !== "coordinator") {
       res.status(403).json({ message: "Advisor or Coordinator access required." });
@@ -636,7 +636,7 @@ export function schedulesRouter(
     }
   });
 
-  // REQ-78: remove one assigned component group while retaining the course and other groups.
+  // Remove one assigned component group while retaining the course and other groups.
   router.delete(
     "/schedules/students/:studentId/draft-courses/:courseCode/slots/:component",
     async (req, res) => {
@@ -769,7 +769,7 @@ export function schedulesRouter(
     res.json(schedule);
   });
 
-  // REQ-60: Add the bachelor project to an eligible advising student's schedule.
+  // Add the bachelor project to an eligible advising student's schedule.
   router.post("/schedules/students/:studentId/bachelor-project", async (req, res) => {
     if (res.locals.user.role !== "advisor" && res.locals.user.role !== "coordinator") {
       res.status(403).json({ message: "Advisor or Coordinator access required." });

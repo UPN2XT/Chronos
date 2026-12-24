@@ -34,12 +34,12 @@ it("lists the account's MCP tools and builds connection settings for this origin
           {
             name: "get_my_schedule",
             title: "Get my schedule",
-            description: "View the schedule (REQ-31, REQ-32).",
+            description: "View the schedule.",
           },
           {
             name: "future_tool",
             title: "Future tool",
-            description: "Read something new (Administrator only) (REQ-99).",
+            description: "Read something new (Administrator only).",
           },
         ],
       },

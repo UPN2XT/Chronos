@@ -26,8 +26,7 @@ export function relatedEntries(entries: SearchEntry[], question: string, limit =
   const scores = new Map<string, { entry: SearchEntry; score: number }>();
   for (const word of words) {
     const result = searchFeatures(entries, word);
-    for (const { entry } of [...result.pages, ...result.requirements]) {
-      if (entry.unavailable) continue;
+    for (const { entry } of [...result.pages, ...result.tasks]) {
       const current = scores.get(entry.key);
       const weight = entry.kind === "page" ? 1.2 : 1;
       scores.set(entry.key, { entry, score: (current?.score ?? 0) + weight });
@@ -48,7 +47,6 @@ export function resolveSuggestedPages(
   suggestedPages: AiSuggestedPage[],
 ): SearchEntry[] {
   if (suggestedPages.length === 0) return [];
-  const available = entries.filter((entry) => !entry.unavailable);
   const seen = new Set<string>();
   const resolved: SearchEntry[] = [];
 
@@ -57,34 +55,34 @@ export function resolveSuggestedPages(
     if (!normalizedTo) continue;
 
     const exactReq =
-      suggested.requirementId !== undefined
-        ? available.find(
-            (entry) => entry.requirementId === suggested.requirementId && entry.to === normalizedTo,
+      suggested.workflowId !== undefined
+        ? entries.find(
+            (entry) => entry.workflowId === suggested.workflowId && entry.to === normalizedTo,
           )
         : undefined;
     const byReqId =
       exactReq ??
-      (suggested.requirementId !== undefined
-        ? available.find((entry) => entry.requirementId === suggested.requirementId)
+      (suggested.workflowId !== undefined
+        ? entries.find((entry) => entry.workflowId === suggested.workflowId)
         : undefined);
     const byPagePath =
       byReqId ??
-      available.find((entry) => entry.kind === "page" && entry.to === normalizedTo) ??
-      available.find((entry) => entry.to === normalizedTo);
+      entries.find((entry) => entry.kind === "page" && entry.to === normalizedTo) ??
+      entries.find((entry) => entry.to === normalizedTo);
 
     if (!byPagePath) continue;
 
-    const dedupeKey = `${byPagePath.to}#${suggested.requirementId ?? byPagePath.requirementId ?? ""}`;
+    const dedupeKey = `${byPagePath.to}#${suggested.workflowId ?? byPagePath.workflowId ?? ""}`;
     if (seen.has(dedupeKey)) continue;
     seen.add(dedupeKey);
 
-    const requirementId = suggested.requirementId ?? byPagePath.requirementId;
+    const workflowId = suggested.workflowId ?? byPagePath.workflowId;
     resolved.push({
       ...byPagePath,
       key: `ai-page:${dedupeKey}`,
       title: suggested.title?.trim() || byPagePath.title,
       description: suggested.description?.trim() || byPagePath.description,
-      ...(requirementId !== undefined ? { requirementId } : {}),
+      ...(workflowId !== undefined ? { workflowId } : {}),
     });
   }
 
@@ -98,7 +96,7 @@ export async function answerQuestion(
   const sources = relatedEntries(entries, question);
   if (sources.length === 0)
     return {
-      text: "I couldn't match that to a page you can open. Try naming the task, such as a swap, extra hours or a graduation plan, or a requirement number.",
+      text: "I couldn't match that to a page you can open. Try naming the task, such as a swap, extra hours or a graduation plan.",
       sources: [],
     };
   const [first] = sources;

@@ -36,7 +36,7 @@ export const createGraduationPlanSchema = z.object({
     )
     .optional()
     .nullable(),
-  // Requirement 106: when true, the plan may be saved as a private draft even if
+  // When true, the plan may be saved as a private draft even if
   // some remaining courses are not yet assigned to a term.
   isDraft: z.boolean().optional(),
 });
@@ -61,7 +61,7 @@ export const updateGraduationPlanSchema = z.object({
     )
     .optional()
     .nullable(),
-  // Requirement 106: when true, the draft may be updated even if some remaining
+  // When true, the draft may be updated even if some remaining
   // courses are not yet assigned to a term.
   isDraft: z.boolean().optional(),
 });
@@ -124,7 +124,7 @@ export const graduationPlanListItemSchema = z.object({
 });
 export type GraduationPlanListItem = z.infer<typeof graduationPlanListItemSchema>;
 
-// Requirement 108: an Advisor requests an exit exam for an advising student who
+// An Advisor requests an exit exam for an advising student who
 // has exactly one remaining failed course that cannot be repeated before
 // graduation. The request identifies the course and explains why it cannot be
 // placed in the next Winter, Spring or Summer term.
@@ -155,7 +155,7 @@ export const createExitExamRequestSchema = z.object({
 });
 export type CreateExitExamRequestInput = z.infer<typeof createExitExamRequestSchema>;
 
-// Requirement 109: a Coordinator approves or rejects a pending exit-exam request
+// A Coordinator approves or rejects a pending exit-exam request
 // and provides a response note for the Advisor. Approval allows the course to be
 // represented by an exit exam in the graduation plan; rejection requires the
 // Advisor to place the course in a valid term before submitting the plan.
@@ -184,7 +184,7 @@ export const exitExamRequestViewSchema = z.object({
 });
 export type ExitExamRequestView = z.infer<typeof exitExamRequestViewSchema>;
 
-// Requirement 113: a Coordinator accepts or rejects a submitted graduation plan
+// A Coordinator accepts or rejects a submitted graduation plan
 // and provides a response note. Acceptance confirms that the student can
 // complete the remaining graduation requirements within one year; rejection
 // returns the plan to its creating Advisor as a private draft that can be
@@ -237,7 +237,7 @@ export const graduationPlanContextSchema = z.object({
       decidedAt: z.string().nullable(),
     })
     .nullable(),
-  // Requirement 108: remaining courses that have a recorded failed attempt, and
+  // Remaining courses that have a recorded failed attempt, and
   // whether the student is eligible for an exit-exam request (exactly one failed
   // remaining course that cannot be placed in the next Winter, Spring or Summer
   // term). `exitExamRequest` is the student's latest exit-exam request.
@@ -263,10 +263,10 @@ export type GraduationPlanContext = z.infer<typeof graduationPlanContextSchema>;
 
 export const graduationPlanStatuses = ["draft", "submitted", "accepted", "rejected"] as const;
 
-// Requirement 111: optional filters for the graduation plan list. A Coordinator
+// Optional filters for the graduation plan list. A Coordinator
 // can narrow the submitted plans by status, Advisor and submission date range.
-// Requirement 112: an optional search term matches a student ID, an Advisor's
-// name or a GUC email. Private drafts are still excluded because they are
+// An optional search term matches a student ID, an Advisor's
+// name or a university email. Private drafts are still excluded because they are
 // visible only to their creating Advisor.
 export const graduationPlansQuerySchema = z.object({
   status: z.enum(graduationPlanStatuses, "Select a valid plan status.").optional(),
@@ -298,9 +298,9 @@ export function registerGraduationOpenApi(registry: OpenAPIRegistry) {
     method: "get",
     path: "/api/graduation/plans",
     summary:
-      "List graduation plans visible to the caller (Requirement 110) with optional filters (Requirement 111) and search (Requirement 112). An Advisor sees the plans they created, including private drafts. A Coordinator sees every submitted, accepted or rejected plan from all advisors and can filter by status, Advisor and submission date, or search by student ID, Advisor name or GUC email. Private drafts remain visible only to their creating Advisor.",
+      "List graduation plans visible to the caller with optional filters and search. An Advisor sees the plans they created, including private drafts. A Coordinator sees every submitted, accepted or rejected plan from all advisors and can filter by status, Advisor and submission date, or search by student ID, Advisor name or university email. Private drafts remain visible only to their creating Advisor.",
     description:
-      "Omitted filters match every plan the caller can already see. Filters are combined with AND semantics. The search term matches a student ID, an Advisor's name or a GUC email (OR semantics within the term).",
+      "Omitted filters match every plan the caller can already see. Filters are combined with AND semantics. The search term matches a student ID, an Advisor's name or a university email (OR semantics within the term).",
     request: { query: graduationPlansQuerySchema },
     responses: {
       200: {
@@ -317,7 +317,7 @@ export function registerGraduationOpenApi(registry: OpenAPIRegistry) {
     method: "post",
     path: "/api/graduation/plans",
     summary:
-      "Create a graduation plan for an advising student (Requirement 103). Pass isDraft=true to save an unfinished plan as a private draft visible only to this advisor (Requirement 106)",
+      "Create a graduation plan for an advising student. Pass isDraft=true to save an unfinished plan as a private draft visible only to this advisor",
     request: { body: { required: true, content: json(createGraduationPlanSchema) } },
     responses: {
       201: {
@@ -336,7 +336,7 @@ export function registerGraduationOpenApi(registry: OpenAPIRegistry) {
     method: "put",
     path: "/api/graduation/plans/{planId}",
     summary:
-      "Update a graduation plan in draft status created by this advisor (Requirement 104). Pass isDraft=true to keep it an unfinished private draft (Requirement 106)",
+      "Update a graduation plan in draft status created by this advisor. Pass isDraft=true to keep it an unfinished private draft",
     parameters: [
       {
         name: "planId",
@@ -366,7 +366,7 @@ export function registerGraduationOpenApi(registry: OpenAPIRegistry) {
     method: "post",
     path: "/api/graduation/plans/{planId}/submit",
     summary:
-      "Submit a finalized graduation plan for the Coordinator's decision (Requirement 107). Allowed only when every remaining course is assigned to the next Winter, Spring or Summer term, or the only unassigned failed course has an approved exit-exam request. The plan becomes read-only while awaiting the decision.",
+      "Submit a finalized graduation plan for the Coordinator's decision. Allowed only when every remaining course is assigned to the next Winter, Spring or Summer term, or the only unassigned failed course has an approved exit-exam request. The plan becomes read-only while awaiting the decision.",
     parameters: [
       {
         name: "planId",
@@ -398,7 +398,7 @@ export function registerGraduationOpenApi(registry: OpenAPIRegistry) {
     method: "post",
     path: "/api/graduation/plans/{planId}/decision",
     summary:
-      "Accept or reject a submitted graduation plan with a response note (Requirement 113). Acceptance confirms that the student can complete the remaining graduation requirements within one year. Rejection returns the plan to its creating Advisor as a private draft that can be corrected and resubmitted.",
+      "Accept or reject a submitted graduation plan with a response note. Acceptance confirms that the student can complete the remaining graduation requirements within one year. Rejection returns the plan to its creating Advisor as a private draft that can be corrected and resubmitted.",
     parameters: [
       {
         name: "planId",
@@ -449,7 +449,7 @@ export function registerGraduationOpenApi(registry: OpenAPIRegistry) {
     method: "get",
     path: "/api/graduation/students/{studentUserId}/plan",
     summary:
-      "Get the graduation plan for an advising student (Requirement 114). An Advisor sees their own plans (private drafts included) and a Coordinator sees every non-draft plan. The advising student themself only sees the plan after Coordinator acceptance; otherwise the response is null.",
+      "Get the graduation plan for an advising student. An Advisor sees their own plans (private drafts included) and a Coordinator sees every non-draft plan. The advising student themself only sees the plan after Coordinator acceptance; otherwise the response is null.",
     parameters: [
       {
         name: "studentUserId",
@@ -477,7 +477,7 @@ export function registerGraduationOpenApi(registry: OpenAPIRegistry) {
     method: "post",
     path: "/api/graduation/students/{studentUserId}/exit-exam-requests",
     summary:
-      "Request an exit exam for an advising student (Requirement 108). Allowed only when the student has exactly one remaining failed course that cannot be placed in the next Winter, Spring or Summer term. The request identifies the course and explains why it cannot be placed; it stays pending until the Coordinator decides.",
+      "Request an exit exam for an advising student. Allowed only when the student has exactly one remaining failed course that cannot be placed in the next Winter, Spring or Summer term. The request identifies the course and explains why it cannot be placed; it stays pending until the Coordinator decides.",
     parameters: [
       {
         name: "studentUserId",
@@ -508,7 +508,7 @@ export function registerGraduationOpenApi(registry: OpenAPIRegistry) {
     method: "post",
     path: "/api/graduation/students/{studentUserId}/exit-exam-requests/{requestId}/decision",
     summary:
-      "Approve or reject a pending exit-exam request with a response note (Requirement 109). Approval allows the course to be represented by an exit exam in the graduation plan. Rejection requires the Advisor to place the course in a valid term before submitting the plan.",
+      "Approve or reject a pending exit-exam request with a response note. Approval allows the course to be represented by an exit exam in the graduation plan. Rejection requires the Advisor to place the course in a valid term before submitting the plan.",
     parameters: [
       {
         name: "studentUserId",
@@ -544,7 +544,7 @@ export function registerGraduationOpenApi(registry: OpenAPIRegistry) {
     method: "get",
     path: "/api/graduation/students/{studentUserId}/exit-exam-requests",
     summary:
-      "List an advising student's exit-exam requests (Requirement 108). Advisors and Coordinators may view any advising student; the student themself may view their own requests.",
+      "List an advising student's exit-exam requests. Advisors and Coordinators may view any advising student; the student themself may view their own requests.",
     parameters: [
       {
         name: "studentUserId",

@@ -1,5 +1,6 @@
 import type { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
+import { hasEmailDomain } from "../../infrastructure/config.js";
 import { json, accountErrorResponses as errors } from "./contract-responses.js";
 
 export const emailSchema = z
@@ -7,7 +8,10 @@ export const emailSchema = z
   .trim()
   .toLowerCase()
   .pipe(z.email())
-  .refine((value) => /^[^@\s]+@(student\.)?guc\.edu\.eg$/.test(value), "Use your GUC email.");
+  .refine(
+    (value) => hasEmailDomain(value, "staff") || hasEmailDomain(value, "student"),
+    "Use your university email.",
+  );
 export const loginSchema = z.object({ email: emailSchema, password: z.string().min(1).max(128) });
 export const resetSchema = z.object({
   email: emailSchema,

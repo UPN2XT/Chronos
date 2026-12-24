@@ -43,7 +43,7 @@ export function ExtraHoursFinancialRecordDetailPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1180px]">
+    <div className="mx-auto w-full max-w-[1280px]">
       <div className={pageIntro}>
         <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
           <h1 className={pageTitle}>Extra-hours financial record</h1>

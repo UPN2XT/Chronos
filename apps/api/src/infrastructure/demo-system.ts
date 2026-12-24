@@ -9,7 +9,7 @@ import {
   provisionDemoMarketplace,
 } from "../domains/requests/demo-marketplace.js";
 import type { Auth } from "./auth.js";
-import { provisionDemoReq117 } from "../domains/notifications/demo-req117.js";
+import { provisionDemoStudentNotice } from "../domains/notifications/demo-student-notifications.js";
 import { getTaggedDemoIdentityIds, provisionDemoUsers } from "./demo-users.js";
 import { demoSeedTag } from "./demo-fixtures.js";
 import { provisionDemoProfiles } from "../domains/accounts/demo-profiles.js";
@@ -20,9 +20,9 @@ import {
   provisionDemoNotifications,
 } from "../domains/notifications/demo-notifications.js";
 import {
-  deleteDemoReq119Notifications,
-  initDemoReq119Notifications,
-} from "../domains/notifications/demo-req119.js";
+  deleteDemoAdvisorNoticeNotifications,
+  initDemoAdvisorNoticeNotifications,
+} from "../domains/notifications/demo-advisor-notifications.js";
 import { provisionDemoReminderTerm, provisionDemoTerm } from "../domains/terms/demo-terms.js";
 import { AcademicTerm } from "../domains/terms/model.js";
 import { deleteRetiredOfferingTermMutations } from "../domains/offerings/mutation.js";
@@ -47,8 +47,8 @@ import {
   getRetainedAdvisingCourseCodes,
   provisionDemoAdvisingRecords,
 } from "../domains/advising/demo-records.js";
-import { provisionDemoReq120 } from "../domains/notifications/demo-req120.js";
-import { provisionCampusExitExamCases } from "../domains/graduation/demo-req120.js";
+import { provisionDemoCoordinatorNotice } from "../domains/notifications/demo-coordinator-notifications.js";
+import { provisionCampusExitExamCases } from "../domains/graduation/demo-coordinator-notifications.js";
 import { provisionDemoLectureHalls } from "../domains/rooms/demo-lecture-halls.js";
 import {
   deletePresentationRoomActivity,
@@ -90,20 +90,20 @@ export async function provisionDemoSystem(
   // Cleanup needs those same identities to locate only our tagged fixtures.
   if (mode === "create") await provisionDemoUsers(auth, mode, password);
   else await deleteDemoTranscriptRecords();
-  if (mode === "delete") await deleteDemoReq119Notifications(auth);
-  // REQ-121 reminder notifications reference the demo reminder schedule, so they go first.
+  if (mode === "delete") await deleteDemoAdvisorNoticeNotifications(auth);
+  // Reminder notifications reference the demo reminder schedule, so they go first.
   if (mode === "delete") await deleteDemoDeadlineReminderNotifications();
-  // REQ-40 samples belong to a demo profile, so they are removed before profiles are deleted.
+  // Samples belong to a demo profile, so they are removed before profiles are deleted.
   if (mode === "delete") await deleteDemoSlotChangeRequests(auth);
   if (mode === "delete" && includeCampusCases) await provisionCampusExitExamCases(auth, mode);
   // Marketplace matches reference demo swap preferences and schedules.
   if (mode === "delete") await provisionDemoMarketplace(auth, mode);
   if (mode === "delete") await provisionPresentationSwapHistory(auth, mode);
   if (mode === "delete") await deletePresentationRoomActivity(fixtureUserIds);
-  // REQ-118 history references demo terms, so it is removed before term cleanup below.
+  // History references demo terms, so it is removed before term cleanup below.
   if (mode === "delete") await provisionDemoProbation(auth, mode);
-  // REQ-117 cleanup reads demo profiles, so it runs before profiles are removed.
-  if (mode === "delete") await provisionDemoReq117(auth, mode);
+  // Cleanup reads demo profiles, so it runs before profiles are removed.
+  if (mode === "delete") await provisionDemoStudentNotice(auth, mode);
   if (mode === "delete" && includeTimetableBuilder) await deleteTimetableBuilderDemoAccounts(auth);
   if (mode === "delete" && includeInsights) await deleteDemoInsights(auth);
   await provisionDemoAdvisingRecords(auth, mode);
@@ -112,7 +112,7 @@ export async function provisionDemoSystem(
   await provisionDemoWallets(auth, mode);
   if (mode === "create") {
     const term = await provisionDemoTerm(mode);
-    // The REQ-121 reminder student's current term must be set before the timetable loop.
+    // The reminder student's current term must be set before the timetable loop.
     await provisionDemoReminderTerm(mode);
     await provisionDemoCourses(mode);
     const initialOfferingIds: string[] = [];
@@ -135,9 +135,9 @@ export async function provisionDemoSystem(
     await provisionDemoProbation(auth, mode);
     await provisionDemoSchedules(auth, mode, term?._id.toString(), offerings);
     await provisionDemoSlotChangeRequests(auth);
-    await initDemoReq119Notifications(auth);
-    await provisionDemoReq117(auth, mode);
-    await provisionDemoReq120(auth, mode);
+    await initDemoAdvisorNoticeNotifications(auth);
+    await provisionDemoStudentNotice(auth, mode);
+    await provisionDemoCoordinatorNotice(auth, mode);
     if (includeCampusCases) {
       await provisionCampusExitExamCases(auth, mode);
       await provisionCampusSlotChangeHistory(auth);
@@ -185,7 +185,7 @@ export async function provisionDemoSystem(
     ]);
   }
   if (mode === "delete") {
-    await provisionDemoReq120(auth, mode);
+    await provisionDemoCoordinatorNotice(auth, mode);
     const owners = { $in: fixtureUserIds };
     await Promise.all([
       Notification.deleteMany({ recipientUserId: owners }),

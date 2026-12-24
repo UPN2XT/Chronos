@@ -110,7 +110,7 @@ function EventsList({ userId }: { userId: string }) {
   const hasEvents = !!query.data && query.data.items.length > 0;
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-[1280px]">
       <header className={pageIntro}>
         <h1 className={pageTitle}>Events</h1>
         <button type="button" className={primaryButton} onClick={() => setCreating(true)}>
@@ -320,7 +320,7 @@ function EventPage({ userId, eventId }: { userId: string; eventId: string }) {
   const query = useQuery({ ...advisorEventQuery(userId, eventId), enabled: validId });
   const event = query.isError ? undefined : query.data;
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-[1280px]">
       <Link to="/events" className={`${textLink} group -mt-1 mb-1 min-h-11`}>
         <Icon name="chevronLeft" className={iconLeanBack} />
         Events

@@ -93,7 +93,7 @@ export function requestsRouter(
 
   router.get("/requests/slot-change-requests/:id/comparison", async (req, res) => {
     const parsed = withdrawSlotChangeRequestParamsSchema.safeParse(req.params);
-    // Service shares the REQ-46 role and assignment checks.
+    // This service shares the role and assignment checks.
     if (res.locals.user.role !== "advisor" && res.locals.user.role !== "coordinator") {
       res
         .status(403)
@@ -123,7 +123,7 @@ export function requestsRouter(
       return;
     }
 
-    // Both names are retained for callers of the public REQ-46/48 service interfaces.
+    // Both names are retained for callers of the public service interfaces.
     const getDetails = service.getSlotChangeRequestDetails ?? service.getStaffSlotChangeRequestById;
     res.set("Cache-Control", "no-store");
     res.json(await getDetails(res.locals.user, parsed.data.id));

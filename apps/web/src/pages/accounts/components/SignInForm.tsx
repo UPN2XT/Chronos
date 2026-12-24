@@ -10,7 +10,7 @@ import {
 } from "./auth-styles";
 import { useAuthTransition } from "./auth-transition";
 import { AuthLayout } from "./AuthLayout";
-import { GucEmailField } from "./GucEmailField";
+import { UniversityEmailField } from "./UniversityEmailField";
 import { useSignIn } from "../auth-mutations";
 import { validateAuthForm } from "../form-validation";
 
@@ -35,7 +35,7 @@ export function SignInForm({
   return (
     <AuthLayout returnTo={returnTo}>
       <form onSubmit={submit} className="grid gap-6" noValidate>
-        <GucEmailField email={email} setEmail={setEmail} disabled={busy} />
+        <UniversityEmailField email={email} setEmail={setEmail} disabled={busy} />
 
         <div className={fieldClasses}>
           <div className="flex items-center justify-between gap-3">

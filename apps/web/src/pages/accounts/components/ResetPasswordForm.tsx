@@ -11,7 +11,7 @@ import {
 } from "./auth-styles";
 import { useAuthTransition } from "./auth-transition";
 import { AuthLayout } from "./AuthLayout";
-import { GucEmailField } from "./GucEmailField";
+import { UniversityEmailField } from "./UniversityEmailField";
 import { useRequestResetCode, useResetPassword } from "../auth-mutations";
 import { validateAuthForm } from "../form-validation";
 
@@ -48,7 +48,7 @@ export function ResetPasswordForm({
   return (
     <AuthLayout reset sent={sent} returnTo={returnTo}>
       <form onSubmit={submit} className="grid gap-6" noValidate>
-        <GucEmailField email={email} setEmail={setEmail} disabled={busy || sent} reset />
+        <UniversityEmailField email={email} setEmail={setEmail} disabled={busy || sent} reset />
         {sent && (
           <div className="grid gap-6 motion-safe:animate-rise">
             <p
@@ -60,7 +60,7 @@ export function ResetPasswordForm({
             </p>
             <div className="grid gap-2">
               <label className="text-sm font-semibold text-ink" htmlFor="auth-otp">
-                6-Digit GUC Verification Code
+                6-digit verification code
               </label>
               <input
                 className={inputClasses + " px-4 text-center font-mono text-xl tracking-[0.45em]"}

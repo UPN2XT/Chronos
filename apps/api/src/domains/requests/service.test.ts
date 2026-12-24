@@ -7,21 +7,21 @@ import { AcademicTerm } from "../terms/model.js";
 const normalCaller: CurrentAccount = {
   id: "student-normal-1",
   name: "Normal Student",
-  email: "normal@student.guc.edu.eg",
+  email: "normal@student.chronos.example",
   role: "normal-student",
 };
 
 const advisingCaller: CurrentAccount = {
   id: "student-advising-1",
   name: "Advising Student",
-  email: "advising@student.guc.edu.eg",
+  email: "advising@student.chronos.example",
   role: "advising-student",
 };
 
 const coordinatorCaller: CurrentAccount = {
   id: "coordinator-1",
   name: "Coordinator",
-  email: "coordinator@guc.edu.eg",
+  email: "coordinator@chronos.example",
   role: "coordinator",
 };
 
@@ -114,7 +114,7 @@ function setup() {
   return { termId, term, normalStudent, deps, service: createRequestsService(deps) };
 }
 
-describe("Requirement 34: requestsService.getSwapDestinations", () => {
+describe("RequestsService.getSwapDestinations", () => {
   it("allows normal student to view eligible destination groups for whole-schedule swap", async () => {
     const { service, deps, termId } = setup();
 

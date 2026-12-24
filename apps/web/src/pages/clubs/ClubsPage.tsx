@@ -73,7 +73,7 @@ export function ClubsPage() {
     );
   }
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-[1280px]">
       <header className={pageIntro}>
         <h1 className={pageTitle}>Clubs</h1>
       </header>

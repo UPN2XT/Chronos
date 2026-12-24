@@ -118,7 +118,7 @@ export function generateTranscriptPdf(transcript: Transcript): Promise<Buffer> {
   const idYearTop = y + 10 + nameLabelHeight + 3 + nameHeight + 9;
   const infoGap = 18;
   const infoColumnWidth = (contentWidth - 24 - infoGap) / 2;
-  const idLabelHeight = measure("STUDENT GUC ID", {
+  const idLabelHeight = measure("STUDENT ID", {
     width: infoColumnWidth,
     size: 7.5,
   });
@@ -150,7 +150,7 @@ export function generateTranscriptPdf(transcript: Transcript): Promise<Buffer> {
     size: 11,
   });
   const cardIdTop = cardNameTop + nameHeight + 9;
-  drawText("STUDENT GUC ID", left + 12, cardIdTop, {
+  drawText("STUDENT ID", left + 12, cardIdTop, {
     width: infoColumnWidth,
     size: 7.5,
     color: colors.muted,

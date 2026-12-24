@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { courseCsvHeaders, courseCsvTemplate, parseCourseCsv } from "./import-service.js";
 
 const header = courseCsvHeaders.join(",");
-const row = "REQ128 A,Algorithms,3,core,MET,CS|DMET,3|4,winter|spring,";
+const row = "IMPT A,Algorithms,3,core,MET,CS|DMET,3|4,winter|spring,";
 
 describe("course CSV format", () => {
   it("keeps the downloadable header-only template synchronized with the parser", () => {
@@ -14,7 +14,7 @@ describe("course CSV format", () => {
   });
 
   it("accepts BOM, CRLF, reordered headers, quoted commas and list cells", () => {
-    const csv = `\uFEFFname,code,creditHours,courseType,faculty,majors,recommendedSemesters,offeringSeasons,prerequisites\r\n"Algorithms, Advanced",REQ128 A,3,core,MET,CS|DMET,3|4,winter|spring,\r\n`;
+    const csv = `\uFEFFname,code,creditHours,courseType,faculty,majors,recommendedSemesters,offeringSeasons,prerequisites\r\n"Algorithms, Advanced",IMPT A,3,core,MET,CS|DMET,3|4,winter|spring,\r\n`;
     const parsed = parseCourseCsv(csv);
     expect(parsed.errors).toEqual([]);
     expect(parsed.rows[0]).toMatchObject({
@@ -50,7 +50,7 @@ describe("course CSV format", () => {
     expect(parseCourseCsv(header.replace("faculty,", "") + "\n" + row).errors).toContainEqual(
       expect.objectContaining({ field: "faculty" }),
     );
-    expect(parseCourseCsv(header + ", CODE \n" + row + ",REQ128 B").errors).toContainEqual(
+    expect(parseCourseCsv(header + ", CODE \n" + row + ",IMPT B").errors).toContainEqual(
       expect.objectContaining({
         field: "code",
         message: 'Column "code" appears more than once. Keep only one.',
@@ -63,7 +63,7 @@ describe("course CSV format", () => {
 
   it("reports physical row and field for invalid values and column counts", () => {
     const parsed = parseCourseCsv(
-      `${header}\n${row}\nREQ128 B,Bad,31,wrong,MET,CS,11,autumn,\nREQ128 C,Incomplete\n`,
+      `${header}\n${row}\nIMPT B,Bad,31,wrong,MET,CS,11,autumn,\nIMPT C,Incomplete\n`,
     );
     expect(parsed.errors).toEqual(
       expect.arrayContaining([
@@ -91,7 +91,7 @@ describe("course CSV format", () => {
   });
 
   it("shows one clear message when several values in a list are invalid", () => {
-    const parsed = parseCourseCsv(`${header}\nREQ128 A,Algorithms,3,core,MET,CS,11|12,winter,\n`);
+    const parsed = parseCourseCsv(`${header}\nIMPT A,Algorithms,3,core,MET,CS,11|12,winter,\n`);
     expect(parsed.errors.filter((issue) => issue.field === "recommendedSemesters")).toEqual([
       {
         row: 2,
@@ -103,7 +103,7 @@ describe("course CSV format", () => {
 
   it("uses the starting physical line for quoted multiline records", () => {
     const parsed = parseCourseCsv(
-      `${header}\nREQ128 A,"Long\nName",3,core,MET,CS,3,winter,\nREQ128 B,Bad,31,core,MET,CS,3,winter,\n`,
+      `${header}\nIMPT A,"Long\nName",3,core,MET,CS,3,winter,\nIMPT B,Bad,31,core,MET,CS,3,winter,\n`,
     );
     expect(parsed.rows[0]?.row).toBe(2);
     expect(parsed.errors).toContainEqual(expect.objectContaining({ row: 4, field: "creditHours" }));
@@ -116,9 +116,7 @@ describe("course CSV format", () => {
   });
 
   it("limits the batch to 500 data rows", () => {
-    const rows = Array.from({ length: 501 }, (_, index) =>
-      row.replace("REQ128 A", `REQ128 ${index}`),
-    );
+    const rows = Array.from({ length: 501 }, (_, index) => row.replace("IMPT A", `IMPT ${index}`));
     const parsed = parseCourseCsv(`${header}\n${rows.join("\n")}\n`);
     expect(parsed.errors).toContainEqual(
       expect.objectContaining({

@@ -1,3 +1,4 @@
+import { emailDomain } from "./config.js";
 import type { roles } from "../domains/accounts/policy.js";
 
 export const demoSeedTag = "chronos-auth-demo-v1";
@@ -9,7 +10,7 @@ export type DemoUser = {
   loginAlias?: string;
   /** Tagged legacy addresses that can be migrated in place to the current login. */
   legacyLoginAliases?: readonly string[];
-  scheduleScenario?: "review-ready" | "draft" | "req76-slot-assignment" | "deadline-reminder";
+  scheduleScenario?: "review-ready" | "draft" | "slot-assignment" | "deadline-reminder";
 };
 
 export const comparisonDemoStudent: DemoUser = {
@@ -118,13 +119,13 @@ export const demoUsers: DemoUser[] = [
     key: "advising-student-14",
     role: "advising-student",
     name: "Rana Nabil",
-    scheduleScenario: "req76-slot-assignment",
+    scheduleScenario: "slot-assignment",
   },
-  // REQ-118 probation warning examples; see accounts/demo-probation.ts.
+  // Probation warning examples; see accounts/demo-probation.ts.
   { key: "advising-student-15", role: "advising-student", name: "Rania Sobhy" },
   { key: "advising-student-16", role: "advising-student", name: "Karim Fawzy" },
   { key: "advising-student-17", role: "advising-student", name: "Dalia Fathy" },
-  // REQ-121 advising deadline reminder example; see provisionDemoDeadlineReminder.
+  // Advising deadline reminder example; see provisionDemoDeadlineReminder.
   {
     key: "advising-student-18",
     role: "advising-student",
@@ -139,10 +140,10 @@ export const demoUsers: DemoUser[] = [
 
 export function demoEmail(fixture: Pick<DemoUser, "key" | "role">) {
   const alias = "loginAlias" in fixture ? fixture.loginAlias : undefined;
-  return `chronos.${alias ?? fixture.key}@${fixture.role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`;
+  return `${alias ?? fixture.key}@${emailDomain(fixture.role.endsWith("student") ? "student" : "staff")}`;
 }
 
 export function legacyDemoEmails(fixture: Pick<DemoUser, "legacyLoginAliases" | "role">) {
-  const domain = fixture.role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg";
-  return (fixture.legacyLoginAliases ?? []).map((alias) => `chronos.${alias}@${domain}`);
+  const domain = emailDomain(fixture.role.endsWith("student") ? "student" : "staff");
+  return (fixture.legacyLoginAliases ?? []).map((alias) => `${alias}@${domain}`);
 }

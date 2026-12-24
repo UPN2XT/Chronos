@@ -2,17 +2,23 @@ import { useEffect, useMemo, useState } from "react";
 import { Navigate } from "react-router";
 import { useAccount } from "../accounts/session";
 import { canCreateTerms } from "../terms/term-form";
+import { relevantTerm } from "../home/home-work";
 import { useTerms } from "../terms/queries";
 import { humanize } from "../../shared/ui/labels";
+import { Icon } from "../../shared/ui/Icon";
 import { QueryState } from "../../shared/ui/QueryState";
 import {
   badge,
   eyebrow,
   fieldInput,
+  glassButton,
   glassPanel,
+  iconLift,
   pageIntro,
+  pageSubtitle,
   pageTitle,
   pressable,
+  primaryButton,
 } from "../../shared/ui/styles";
 import { CreateOfferingForm } from "./components/CreateOfferingForm";
 import { DuplicateOfferingsPanel } from "./components/DuplicateOfferingsPanel";
@@ -36,6 +42,7 @@ export function OfferingsPage() {
   const terms = useTerms(isAdministrator);
   const [selectedTermId, setSelectedTermId] = useState("");
   const offerings = useOfferings(selectedTermId || null);
+  const [tool, setTool] = useState<"create" | "duplicate" | null>(null);
   const [selectedOfferingId, setSelectedOfferingId] = useState<string | null>(null);
   const selectedOffering = useMemo(
     () => offerings.data?.find((offering) => offering.id === selectedOfferingId) ?? null,
@@ -55,7 +62,10 @@ export function OfferingsPage() {
   } | null>(null);
 
   useEffect(() => {
-    if (!selectedTermId && terms.data?.[0]) setSelectedTermId(terms.data[0].id);
+    if (selectedTermId || !terms.data?.[0]) return;
+    // Open on the term in progress; the newest one is usually still empty.
+    const current = relevantTerm(terms.data, new Date())?.term ?? terms.data[0];
+    setSelectedTermId(current.id);
   }, [selectedTermId, terms.data]);
 
   useEffect(() => {
@@ -72,11 +82,37 @@ export function OfferingsPage() {
   if (!isAdministrator) return <Navigate to="/" replace />;
 
   return (
-    <div className="mx-auto w-full max-w-[1180px]">
+    <div className="mx-auto w-full max-w-[1280px]">
       <div className={pageIntro}>
         <div>
           <h1 className={pageTitle}>Course offerings</h1>
+          <p className={pageSubtitle}>
+            An offering runs a catalogue course in one term with its lecture, tutorial and lab
+            groups. Publish it to make it available for scheduling.
+          </p>
         </div>
+        {terms.data && terms.data.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={glassButton}
+              aria-expanded={tool === "duplicate"}
+              onClick={() => setTool((open) => (open === "duplicate" ? null : "duplicate"))}
+            >
+              <Icon name="layers" className={iconLift} />
+              Copy from a previous term
+            </button>
+            <button
+              type="button"
+              className={primaryButton}
+              aria-expanded={tool === "create"}
+              onClick={() => setTool((open) => (open === "create" ? null : "create"))}
+            >
+              <Icon name="plus" className={iconLift} />
+              New offering
+            </button>
+          </div>
+        )}
       </div>
 
       <section
@@ -110,7 +146,18 @@ export function OfferingsPage() {
         )}
       </section>
 
-      {terms.data && terms.data.length > 0 && (
+      {tool === "create" && terms.data && (
+        <CreateOfferingForm
+          terms={terms.data}
+          defaultTermId={selectedTermId}
+          onCreated={(offering) => {
+            setSelectedTermId(offering.academicTermId);
+            setSelectedOfferingId(offering.id);
+            setTool(null);
+          }}
+        />
+      )}
+      {tool === "duplicate" && terms.data && (
         <DuplicateOfferingsPanel
           terms={terms.data}
           onCompleted={(result) => {
@@ -119,7 +166,6 @@ export function OfferingsPage() {
           }}
         />
       )}
-
       <div className="grid gap-6 lg:grid-cols-[minmax(300px,0.85fr)_minmax(0,1.6fr)]">
         <section
           className={`${glassPanel} h-fit p-5 motion-safe:animate-rise`}
@@ -305,17 +351,6 @@ export function OfferingsPage() {
           )}
         </div>
       </div>
-
-      {terms.data && terms.data.length > 0 && (
-        <CreateOfferingForm
-          terms={terms.data}
-          defaultTermId={selectedTermId}
-          onCreated={(offering) => {
-            setSelectedTermId(offering.academicTermId);
-            setSelectedOfferingId(offering.id);
-          }}
-        />
-      )}
     </div>
   );
 }

@@ -52,7 +52,7 @@ const records: DemoRecordSeed[] = [
     attemptedAt: "2026-02-03T09:00:00.000Z",
     fixtureKey: "student3-csen401-approved-removal",
   },
-  // Requirement 108 demo: Dina Hossam has exactly one failed remaining course.
+  // Dina Hossam has exactly one failed remaining course.
   // CSEN 603 is offered only in Spring, so with the demo's single Winter 2026
   // term it cannot be placed in the next Winter, Spring or Summer window and is
   // therefore eligible for an exit-exam request.

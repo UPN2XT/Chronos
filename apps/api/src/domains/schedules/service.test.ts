@@ -63,7 +63,7 @@ describe("current-term schedule summary", () => {
   });
 });
 
-describe("course-code references (REQ-20)", () => {
+describe("course-code references", () => {
   function stubExists(matches: { templates?: string; students?: string }) {
     const answer = (filter: object, model: "templates" | "students") =>
       Promise.resolve(
@@ -109,7 +109,7 @@ describe("course-code references (REQ-20)", () => {
   });
 });
 
-describe("released schedules using a course offering (REQ-27)", () => {
+describe("released schedules using a course offering", () => {
   const chain = (value: unknown) => ({
     select: () => ({
       session: () => ({
@@ -233,7 +233,7 @@ describe("released schedules using a course offering (REQ-27)", () => {
   });
 });
 
-describe("standard schedule group assignment (REQ-30)", () => {
+describe("standard schedule group assignment", () => {
   const normalStudent = {
     id: "student-1",
     fullName: "Normal Student",
@@ -651,7 +651,7 @@ describe("standard schedule group assignment (REQ-30)", () => {
   });
 });
 
-describe("student schedule & registered course details (REQ-33)", () => {
+describe("student schedule & registered course details", () => {
   const mockWeeklySchedule = {
     student: {
       id: "student-1",

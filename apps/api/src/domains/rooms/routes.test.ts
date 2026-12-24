@@ -23,7 +23,7 @@ const policy = { ...defaultBookingPolicy, revision: 0, updatedAt: null, updatedB
 const user = (role: string, active = true) => ({
   id: "staff-1",
   name: "Staff",
-  email: `caller@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+  email: `caller@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
   role,
   active,
 });

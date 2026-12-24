@@ -219,7 +219,7 @@ function setup() {
   return { termId, deps, allTemplates };
 }
 
-describe("Requirement 34: getEligibleDestinationGroups", () => {
+describe("GetEligibleDestinationGroups", () => {
   it("returns eligible destination groups matching the student's exact course-code set", async () => {
     const { termId, deps } = setup();
     const studentCourseCodes = ["CSEN 501", "MATH 501"];

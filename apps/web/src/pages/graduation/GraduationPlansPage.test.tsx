@@ -72,8 +72,8 @@ vi.mock("../accounts/session", () => ({
 }));
 
 vi.mock("./queries", () => ({
-  // Simulate the server-side filtering (Requirement 111) and search
-  // (Requirement 112) that the API performs.
+  // Simulate the server-side filtering and search
+  // that the API performs.
   useGraduationPlans: (
     _enabled: boolean,
     filters: { status?: string; advisorUserId?: string; search?: string } = {},
@@ -95,8 +95,8 @@ vi.mock("./queries", () => ({
   },
   useGraduationAdvisorOptions: () => ({
     data: [
-      { id: "adv1", fullName: "Dr. Karim", email: "karim@guc.edu.eg" },
-      { id: "adv2", fullName: "Dr. Salma", email: "salma@guc.edu.eg" },
+      { id: "adv1", fullName: "Dr. Karim", email: "karim@chronos.example" },
+      { id: "adv2", fullName: "Dr. Salma", email: "salma@chronos.example" },
     ],
     isPending: false,
     isError: false,
@@ -117,7 +117,7 @@ function renderPage() {
   );
 }
 
-describe("GraduationPlansPage - Requirement 110", () => {
+describe("GraduationPlansPage", () => {
   beforeEach(() => {
     cleanup();
     currentRole = "advisor";
@@ -175,7 +175,7 @@ describe("GraduationPlansPage - Requirement 110", () => {
   });
 });
 
-describe("GraduationPlansPage - Requirement 111 (Coordinator filters)", () => {
+describe("GraduationPlansPage - (Coordinator filters)", () => {
   beforeEach(() => {
     cleanup();
     currentRole = "coordinator";
@@ -212,8 +212,8 @@ describe("GraduationPlansPage - Requirement 111 (Coordinator filters)", () => {
   });
 });
 
-describe("GraduationPlansPage - Requirement 112 (Coordinator search)", () => {
-  const searchLabel = "Search graduation plans by student ID, Advisor name or GUC email";
+describe("GraduationPlansPage - (Coordinator search)", () => {
+  const searchLabel = "Search graduation plans by student ID, Advisor name or university email";
 
   beforeEach(() => {
     cleanup();

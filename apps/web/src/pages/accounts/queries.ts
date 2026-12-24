@@ -83,7 +83,8 @@ export function useAdvisorCandidate(email: string, enabled = false) {
       const { data, response } = await apiClient.GET("/api/accounts/advisors/lookup", {
         params: { query: { email: normalizedEmail } },
       });
-      if (!data || !response.ok) throw new Error("Could not find an account with that GUC email.");
+      if (!data || !response.ok)
+        throw new Error("Could not find an account with that university email.");
       return data;
     },
   });

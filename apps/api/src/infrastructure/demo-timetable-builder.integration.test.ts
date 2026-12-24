@@ -22,11 +22,11 @@ import { provisionDemoUsers } from "./demo-users.js";
 const dbName = `chronos_builder_lifecycle_test_${randomUUID().replaceAll("-", "")}`;
 const cliOptions = { includeTimetableBuilder: true };
 const emails = {
-  advisor: "chronos.builder-advisor@guc.edu.eg",
-  coordinator: "chronos.builder-coordinator@guc.edu.eg",
-  mariam: "chronos.builder-mariam@student.guc.edu.eg",
+  advisor: "builder-advisor@chronos.example",
+  coordinator: "builder-coordinator@chronos.example",
+  mariam: "builder-mariam@student.chronos.example",
 };
-const retiredEmail = "chronos.builder-omar@student.guc.edu.eg";
+const retiredEmail = "builder-omar@student.chronos.example";
 
 describe.skipIf(!process.env.MONGODB_TEST_URI)("timetable builder demo lifecycle", () => {
   let auth: Auth;
@@ -58,7 +58,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)("timetable builder demo lifecycle
       signIn(emails.coordinator),
       signIn(emails.mariam),
     ]);
-    expect(await signIn("chronos.advisor@guc.edu.eg")).toMatchObject({
+    expect(await signIn("advisor@chronos.example")).toMatchObject({
       user: { role: "advisor" },
     });
     expect(coordinatorLogin).toMatchObject({ user: { role: "coordinator" } });

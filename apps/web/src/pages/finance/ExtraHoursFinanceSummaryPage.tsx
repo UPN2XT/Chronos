@@ -1,3 +1,4 @@
+import { ExtraHoursNavigation } from "./ExtraHoursNavigation";
 import { useState } from "react";
 import { Link, Navigate } from "react-router";
 import { useAccount } from "../accounts/session";
@@ -132,7 +133,7 @@ export function ExtraHoursFinanceSummaryPage() {
   const hasTerms = Boolean(data && data.terms.length > 0);
 
   return (
-    <div className="mx-auto w-full max-w-[1180px]">
+    <div className="mx-auto w-full max-w-[1280px]">
       <div className={pageIntro}>
         <h1 className={pageTitle}>Extra-hours finance summary</h1>
         {hasTerms ? (
@@ -155,6 +156,7 @@ export function ExtraHoursFinanceSummaryPage() {
           </div>
         ) : null}
       </div>
+      <ExtraHoursNavigation />
 
       {summaryQuery.isPending && (
         <div className={`${glassPanel} p-4`}>

@@ -44,10 +44,10 @@ export function AcademicHistoryPage() {
     return <Navigate to={role === "advisor" ? "/advising" : "/roster"} replace />;
   }
 
-  if (history.isPending) return <p className="mx-auto max-w-7xl">Loading academic history…</p>;
+  if (history.isPending) return <p className="mx-auto max-w-[1280px]">Loading academic history…</p>;
   if (history.isError || !history.data) {
     return (
-      <div className="mx-auto max-w-7xl rounded-xl bg-red-50 p-5 text-sm font-medium text-red-700">
+      <div className="mx-auto max-w-[1280px] rounded-xl bg-red-50 p-5 text-sm font-medium text-red-700">
         {history.error?.message ?? "Academic history is unavailable."}
         <button
           type="button"
@@ -62,7 +62,7 @@ export function AcademicHistoryPage() {
 
   const { student, completedCourses, currentCourses, remainingCourses } = history.data;
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6">
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className={pageTitle}>Academic history</h1>
         {(role === "advisor" || role === "coordinator") && (
@@ -79,7 +79,7 @@ export function AcademicHistoryPage() {
       <section className={`${glassPanel} grid gap-5 p-6 md:grid-cols-[1.5fr_repeat(4,1fr)]`}>
         <div>
           <h2 className="text-xl font-bold text-ink">{student.fullName}</h2>
-          <p className="mt-1 text-sm text-muted">GUC ID: {student.studentId}</p>
+          <p className="mt-1 text-sm text-muted">Student ID: {student.studentId}</p>
           <p className="mt-3 text-sm text-muted">
             Advisor:{" "}
             <span className="font-semibold text-ink">

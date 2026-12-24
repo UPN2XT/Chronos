@@ -18,7 +18,7 @@ const mockContext: GraduationPlanContext = {
     id: "student123",
     fullName: "Mariam Advising",
     studentId: "64-12345",
-    advisor: { id: "adv1", fullName: "Dr. Karim", email: "karim@guc.edu.eg" },
+    advisor: { id: "adv1", fullName: "Dr. Karim", email: "karim@chronos.example" },
     major: "CS",
     gpa: 2.1,
     completedHours: 112,
@@ -71,7 +71,7 @@ const mockContext: GraduationPlanContext = {
 let currentMockContext: GraduationPlanContext = { ...mockContext };
 let currentMockContextPending = false;
 
-// Requirement 109: the signed-in account is role-switchable so coordinator-only
+// The signed-in account is role-switchable so coordinator-only
 // workflows can be exercised.
 let currentMockAccount = { id: "adv1", role: "advisor", fullName: "Dr. Karim" };
 
@@ -120,7 +120,7 @@ vi.mock("./queries", () => ({
   }),
 }));
 
-describe("GraduationPlanPage component - Requirement 103", () => {
+describe("GraduationPlanPage component", () => {
   beforeEach(() => {
     cleanup();
     mockMutate.mockClear();
@@ -143,7 +143,7 @@ describe("GraduationPlanPage component - Requirement 103", () => {
     );
 
     expect(screen.getByText("Mariam Advising")).toBeDefined();
-    expect(screen.getByText(/GUC ID: 64-12345/)).toBeDefined();
+    expect(screen.getByText(/Student ID: 64-12345/)).toBeDefined();
     expect(screen.getByText("Remaining courses")).toBeDefined();
     expect(screen.getByText("CSEN 601")).toBeDefined();
     expect(screen.getByText("Software Engineering")).toBeDefined();
@@ -214,7 +214,7 @@ describe("GraduationPlanPage component - Requirement 103", () => {
     );
   });
 
-  describe("Requirement 106 - Save unfinished plan as private draft", () => {
+  describe("Save unfinished plan as private draft", () => {
     it("saves an unfinished plan with isDraft=true while the complete-plan button stays disabled", () => {
       render(
         <MemoryRouter initialEntries={["/graduation-plan?student=student123"]}>
@@ -256,7 +256,7 @@ describe("GraduationPlanPage component - Requirement 103", () => {
     });
   });
 
-  describe("Requirement 107 - Submit finalized graduation plan", () => {
+  describe("Submit finalized graduation plan", () => {
     const draftPlan = {
       id: "planDraft1",
       studentUserId: "student123",
@@ -394,7 +394,7 @@ describe("GraduationPlanPage component - Requirement 103", () => {
     expect(springOptions).not.toContain("CSEN 601");
   });
 
-  describe("Requirement 104 - Update draft graduation plan", () => {
+  describe("Update draft graduation plan", () => {
     it("updates an existing draft via 'Save as draft' (a complete draft offers to submit)", () => {
       currentMockContext = {
         ...mockContext,
@@ -439,7 +439,7 @@ describe("GraduationPlanPage component - Requirement 103", () => {
       );
 
       // The draft is complete, so the primary action now offers to submit it
-      // (Requirement 107); editing is still available through "Save as draft".
+      //; editing is still available through "Save as draft".
       expect(screen.getByRole("button", { name: "Submit plan" })).toBeDefined();
 
       const saveDraftButton = screen.getByRole("button", { name: "Save as draft" });
@@ -538,7 +538,7 @@ describe("GraduationPlanPage component - Requirement 103", () => {
     });
   });
 
-  describe("Requirement 105 - Delete graduation plan", () => {
+  describe("Delete graduation plan", () => {
     it("renders Delete draft plan button when plan is draft and created by user", () => {
       currentMockContext = {
         ...mockContext,
@@ -640,7 +640,7 @@ describe("GraduationPlanPage component - Requirement 103", () => {
     });
   });
 
-  describe("Exit exam request - Requirement 108", () => {
+  describe("Exit exam request", () => {
     const failedCourse = {
       code: "CSEN 701",
       name: "Distributed Systems",
@@ -874,7 +874,7 @@ describe("GraduationPlanPage component - Requirement 103", () => {
     });
   });
 
-  describe("Exit exam decision - Requirement 109", () => {
+  describe("Exit exam decision", () => {
     const failedCourse = {
       code: "CSEN 701",
       name: "Distributed Systems",
@@ -1006,7 +1006,7 @@ describe("GraduationPlanPage component - Requirement 103", () => {
     });
   });
 
-  describe("Plan decision - Requirement 113", () => {
+  describe("Plan decision", () => {
     function planWithStatus(
       status: "submitted" | "accepted" | "rejected",
       responseNote: string | null = null,

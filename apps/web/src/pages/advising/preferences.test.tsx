@@ -50,7 +50,7 @@ vi.mock("./preferences-queries", () => ({
   }),
   useSaveSchedulingPreferences: () => ({ mutate: vi.fn(), isPending: false, reset: vi.fn() }),
 }));
-describe("REQ-57 preferences UI", () => {
+describe("Preferences UI", () => {
   it("renders saved variants, ranked controls, published groups and Cairo deadline", () => {
     state.canEdit = true;
     state.pending = false;

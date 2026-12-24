@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Navigate, useSearchParams } from "react-router";
 import { useAccount } from "../accounts/session";
 import { Dialog } from "../../shared/ui/Dialog";
+import { FilterBar } from "../../shared/ui/FilterBar";
+import { RequestNavigation } from "../requests/components/RequestNavigation";
+import { Pagination, usePagedList } from "../../shared/ui/Pagination";
 import { Icon } from "../../shared/ui/Icon";
 import { QueryState } from "../../shared/ui/QueryState";
 import {
@@ -16,7 +19,6 @@ import {
   cellSecondary,
   detailLabel,
   fieldInput,
-  filterGrid,
   glassButton,
   glassPanel,
   inputIcon,
@@ -49,7 +51,7 @@ const statusIcon: Record<MandatoryRemovalStatus, "clock" | "check" | "close"> = 
   rejected: "close",
 };
 
-// Reason codes match the backend's removal eligibility rules (REQ-64).
+// Reason codes match the backend's removal eligibility rules.
 const reasonLabels: Record<string, string> = {
   "first-makeup": "First-makeup eligibility",
   "second-makeup": "Second-makeup eligibility",
@@ -352,6 +354,8 @@ export function MandatoryCourseRemovalRequestsPage() {
     search || advisorUserId || submittedFrom || submittedTo || status !== "pending",
   );
 
+  const { page, pagination } = usePagedList(requests.data ?? [], 20, JSON.stringify(filters));
+
   function setSelectedRequestId(requestId: string | null) {
     setSearchParams(
       (current) => {
@@ -385,24 +389,23 @@ export function MandatoryCourseRemovalRequestsPage() {
   const count = requests.data?.length ?? 0;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5">
+    <div className="mx-auto w-full max-w-[1280px] space-y-5">
       <header className={pageIntro}>
         <div>
-          <h1 className={pageTitle}>Mandatory-course removal requests</h1>
+          <h1 className={pageTitle}>Course-removal requests</h1>
           <p className="mt-2 text-sm text-muted">
             Approve or reject Advisors&apos; requests to remove a course from a student&apos;s
             mandatory list.
           </p>
         </div>
       </header>
+      <RequestNavigation />
 
-      <section
-        className={`${glassPanel} space-y-4 p-5 sm:p-6`}
-        aria-label="Search and filter removal requests"
-      >
-        <div className={filterGrid}>
+      <FilterBar
+        label="Search and filter removal requests"
+        search={
           <div>
-            <label className={detailLabel} htmlFor="removal-search">
+            <label className="sr-only" htmlFor="removal-search">
               Search student ID, student name, course code, or Advisor
             </label>
             <div className="group relative flex items-center">
@@ -413,90 +416,88 @@ export function MandatoryCourseRemovalRequestsPage() {
                 type="search"
                 value={searchText}
                 onChange={(event) => setSearchText(event.target.value)}
-                placeholder="e.g. 64-12345, Omar, CSEN 301"
+                placeholder="Student, course code or Advisor"
               />
             </div>
           </div>
-          <div>
-            <label className={detailLabel} htmlFor="removal-status">
-              Request status
-            </label>
-            <select
-              id="removal-status"
-              className={fieldInput}
-              value={status}
-              onChange={(event) => setStatus(event.target.value as MandatoryRemovalStatus | "")}
-            >
-              <option value="pending">Pending requests</option>
-              <option value="approved">Approved requests</option>
-              <option value="rejected">Rejected requests</option>
-              <option value="">All statuses</option>
-            </select>
-          </div>
-          <div>
-            <label className={detailLabel} htmlFor="removal-advisor">
-              Advisor
-            </label>
-            <select
-              id="removal-advisor"
-              className={fieldInput}
-              value={advisorUserId}
-              onChange={(event) => setAdvisorUserId(event.target.value)}
-              disabled={advisors.isPending || advisors.isError}
-            >
-              <option value="">{advisors.isPending ? "Loading Advisors…" : "All Advisors"}</option>
-              {advisors.data?.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.fullName}
-                </option>
-              ))}
-            </select>
-            {advisors.isError && (
-              <p role="alert" className="mt-2 text-xs text-rose-700">
-                {advisors.error.message}
-              </p>
-            )}
-          </div>
-          <div>
-            <label className={detailLabel} htmlFor="removal-submitted-from">
-              Submitted from
-            </label>
-            <input
-              id="removal-submitted-from"
-              className={fieldInput}
-              type="date"
-              value={submittedFrom}
-              max={submittedTo || undefined}
-              onChange={(event) => setSubmittedFrom(event.target.value)}
-            />
-          </div>
-          <div>
-            <label className={detailLabel} htmlFor="removal-submitted-to">
-              Submitted through
-            </label>
-            <input
-              id="removal-submitted-to"
-              className={fieldInput}
-              type="date"
-              value={submittedTo}
-              min={submittedFrom || undefined}
-              onChange={(event) => setSubmittedTo(event.target.value)}
-            />
-          </div>
+        }
+        activeCount={
+          [status !== "pending", advisorUserId, submittedFrom, submittedTo].filter(Boolean).length
+        }
+        onClear={clearFilters}
+        status={
+          requests.data
+            ? `${count} ${count === 1 ? "request" : "requests"} shown`
+            : "Loading removal requests…"
+        }
+      >
+        <div>
+          <label className={detailLabel} htmlFor="removal-status">
+            Request status
+          </label>
+          <select
+            id="removal-status"
+            className={fieldInput}
+            value={status}
+            onChange={(event) => setStatus(event.target.value as MandatoryRemovalStatus | "")}
+          >
+            <option value="pending">Pending requests</option>
+            <option value="approved">Approved requests</option>
+            <option value="rejected">Rejected requests</option>
+            <option value="">All statuses</option>
+          </select>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-muted" aria-live="polite">
-            {requests.data
-              ? `${count} ${count === 1 ? "request" : "requests"} shown`
-              : "Loading removal requests…"}
-          </p>
-          {hasCustomFilters && (
-            <button type="button" className={glassButton} onClick={clearFilters}>
-              Clear filters
-            </button>
+        <div>
+          <label className={detailLabel} htmlFor="removal-advisor">
+            Advisor
+          </label>
+          <select
+            id="removal-advisor"
+            className={fieldInput}
+            value={advisorUserId}
+            onChange={(event) => setAdvisorUserId(event.target.value)}
+            disabled={advisors.isPending || advisors.isError}
+          >
+            <option value="">{advisors.isPending ? "Loading Advisors…" : "All Advisors"}</option>
+            {advisors.data?.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.fullName}
+              </option>
+            ))}
+          </select>
+          {advisors.isError && (
+            <p role="alert" className="mt-2 text-xs text-rose-700">
+              {advisors.error.message}
+            </p>
           )}
         </div>
-      </section>
+        <div>
+          <label className={detailLabel} htmlFor="removal-submitted-from">
+            Submitted from
+          </label>
+          <input
+            id="removal-submitted-from"
+            className={fieldInput}
+            type="date"
+            value={submittedFrom}
+            max={submittedTo || undefined}
+            onChange={(event) => setSubmittedFrom(event.target.value)}
+          />
+        </div>
+        <div>
+          <label className={detailLabel} htmlFor="removal-submitted-to">
+            Submitted through
+          </label>
+          <input
+            id="removal-submitted-to"
+            className={fieldInput}
+            type="date"
+            value={submittedTo}
+            min={submittedFrom || undefined}
+            onChange={(event) => setSubmittedTo(event.target.value)}
+          />
+        </div>
+      </FilterBar>
 
       <QueryState
         pending={requests.isPending}
@@ -525,7 +526,7 @@ export function MandatoryCourseRemovalRequestsPage() {
           aria-label="Mandatory-course removal request list"
         >
           <div className="divide-y divide-line/70">
-            {requests.data.map((request) => (
+            {page.map((request) => (
               <RemovalRequestRow
                 key={request.id}
                 request={request}
@@ -533,6 +534,11 @@ export function MandatoryCourseRemovalRequestsPage() {
               />
             ))}
           </div>
+          <Pagination
+            label="Request pages"
+            className="border-t border-line px-4 py-3"
+            {...pagination}
+          />
         </section>
       )}
 

@@ -9,7 +9,7 @@ const entry = {
   action: "processed" as const,
   revision: 2,
   staffName: "Sara Ahmed",
-  staffEmail: "sara@guc.edu.eg",
+  staffEmail: "sara@chronos.example",
   staffRole: "advisor" as const,
   occurredAt: "2026-10-24T21:30:00.000Z",
   reason: null,

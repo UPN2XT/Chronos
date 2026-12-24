@@ -1,3 +1,4 @@
+import { hasEmailDomain } from "../../infrastructure/config.js";
 import { AcademicStandingHistory } from "./probation-model.js";
 import { AcademicTerm } from "../terms/model.js";
 import { probationWarningTermIds } from "./probation-policy.js";
@@ -56,7 +57,7 @@ async function queueProbationWarnings(studentUserId: string): Promise<boolean> {
     !student ||
     student.role !== "advising-student" ||
     !student.email ||
-    !student.email.toLowerCase().endsWith("@student.guc.edu.eg")
+    !hasEmailDomain(student.email, "student")
   ) {
     return false;
   }

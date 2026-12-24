@@ -80,7 +80,7 @@ export function configureAuth(
           const parsed = (schema ?? emailSchema).safeParse(schema ? ctx.body : ctx.body?.email);
           if (!parsed.success)
             throw new APIError("BAD_REQUEST", {
-              message: "Invalid request. Use your GUC email and valid credentials.",
+              message: "Invalid request. Use your university email and valid credentials.",
             });
           if (schema) ctx.body = parsed.data;
           else ctx.body.email = parsed.data;

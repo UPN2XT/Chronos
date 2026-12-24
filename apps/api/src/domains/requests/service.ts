@@ -26,8 +26,8 @@ import { getCoursesByCodes } from "../courses/service.js";
 import { getCourseCodeById } from "../courses/service.js";
 import { SlotChangeRequest, SwapRequest } from "./model.js";
 import { slotChangeReviewService } from "./slot-change-review-service.js";
-import { notifyAssignedAdvisorOfSlotChange } from "./req119-notifications.js";
-import { notifySwapRequestCompleted, notifySwapRequestOpened } from "./req117-notifications.js";
+import { notifyAssignedAdvisorOfSlotChange } from "./advisor-notifications.js";
+import { notifySwapRequestCompleted, notifySwapRequestOpened } from "./student-notifications.js";
 import { marketplaceMatchService } from "./match-service.js";
 import { enqueueMarketplaceRematch } from "./match-rematch.js";
 import {
@@ -358,7 +358,7 @@ const defaultDependencies = {
     session: ClientSession,
   ) => marketplaceMatchService.invalidateMatchesForStudentUserIds(userIds, reason, session),
   createSwapRequest: async (input: CreateSwapRequestRecord): Promise<SwapRequestView> => {
-    // REQ-117: the Open request and the requester's notification commit together.
+    // The Open request and the requester's notification commit together.
     const request = await SwapRequest.db.transaction(async (session) => {
       const [created] = await SwapRequest.create([input], { session });
       if (!created) throw new Error("Could not create the swap request.");
@@ -539,7 +539,7 @@ const defaultDependencies = {
     id: Types.ObjectId,
     requester: Types.ObjectId,
   ): Promise<WithdrawnSlotChangeRequestRecord> =>
-    // REQ-119: the conditional withdrawal and the advisor notice commit together.
+    // The conditional withdrawal and the advisor notice commit together.
     SlotChangeRequest.db.transaction(async (session) => {
       const request = await SlotChangeRequest.findOneAndUpdate(
         { _id: id, requester, status: "Pending" },
@@ -1109,7 +1109,7 @@ export function createRequestsService(overrides: Partial<typeof defaultDependenc
           [viewerProfile._id, requesterProfile._id],
           session,
         );
-        // REQ-117: notify both participants in this transaction; cleanup withdrawals are silent.
+        // Notify both participants in this transaction; cleanup withdrawals are silent.
         await notifySwapRequestCompleted(
           {
             requestId: objectId.toString(),
@@ -1852,7 +1852,7 @@ export function createRequestsService(overrides: Partial<typeof defaultDependenc
 
       let requests: StaffSlotChangeRequestRecord[];
       if (!hasFilters) {
-        // Keep the unfiltered REQ-43 path stable for existing callers.
+        // Keep the unfiltered path stable for existing callers.
         requests = await deps.findStaffSlotChangeRequests(requesterIds);
       } else {
         let courseCode: string | undefined;

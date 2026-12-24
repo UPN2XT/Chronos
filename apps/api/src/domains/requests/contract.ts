@@ -466,7 +466,7 @@ export function registerRequestsOpenApi(registry: OpenAPIRegistry) {
   registry.registerPath({
     method: "get",
     path: "/api/requests/slot-change-requests/{id}/comparison",
-    summary: "Compare complete replacement component groups without reserving seats (REQ-47)",
+    summary: "Compare complete replacement component groups without reserving seats",
     request: { params: withdrawSlotChangeRequestParamsSchema },
     responses: {
       200: {

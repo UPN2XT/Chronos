@@ -130,7 +130,7 @@ function renderPage() {
   );
 }
 
-describe("REQ-98/99 extra-hours financial record list and search page", () => {
+describe("Extra-hours financial record list and search page", () => {
   it.each(["coordinator", "administrator"])(
     "shows the full record list to %s by default",
     (role) => {
@@ -263,7 +263,7 @@ describe("REQ-98/99 extra-hours financial record list and search page", () => {
   });
 });
 
-describe("REQ-100 extra-hours financial record filters", () => {
+describe("Extra-hours financial record filters", () => {
   it.each(["coordinator", "administrator"])("lets %s submit date and status filters", (role) => {
     mocks.role = role;
     mocks.phase = "results";
@@ -343,7 +343,7 @@ describe("REQ-100 extra-hours financial record filters", () => {
   });
 });
 
-describe("REQ-101 select financial record from search or filter results", () => {
+describe("Select financial record from search or filter results", () => {
   it.each(["coordinator", "administrator"])(
     "lets %s open details from displayed paid and deferred results",
     (role) => {
@@ -379,7 +379,7 @@ describe("REQ-101 select financial record from search or filter results", () => 
   });
 });
 
-describe("REQ-127 export filtered extra-hours financial records", () => {
+describe("Export filtered extra-hours financial records", () => {
   it.each(["coordinator", "administrator"])(
     "lets %s export the current submitted paid and deferred result set",
     (role) => {

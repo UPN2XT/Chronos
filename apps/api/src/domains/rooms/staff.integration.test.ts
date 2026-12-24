@@ -23,7 +23,7 @@ const actor = (id: string, role = "normal-student"): ReservationActor => ({
   role,
   active: true,
   name: `${id} Test`,
-  email: `${id}@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+  email: `${id}@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
 });
 const student = actor("student-a"),
   other = actor("student-b", "advising-student"),
@@ -582,7 +582,7 @@ describe("room staff oversight, closures and transactional notifications", () =>
     const room = await makeRoom();
     const identity = await AccountIdentity.create({
       name: "Legacy Student",
-      email: "legacy@student.guc.edu.eg",
+      email: "legacy@student.chronos.example",
       role: "normal-student",
       active: false,
     });
@@ -595,7 +595,7 @@ describe("room staff oversight, closures and transactional notifications", () =>
     expect((await staff.listReservations(coordinator, search())).items[0]!.organizer).toEqual({
       id: identity.id,
       fullName: "Legacy Student",
-      email: "legacy@student.guc.edu.eg",
+      email: "legacy@student.chronos.example",
     });
   });
 

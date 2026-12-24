@@ -18,13 +18,13 @@ const validPreview = {
   rows: [
     {
       row: 2,
-      code: "REQ128 A",
+      code: "IMPT A",
       action: "create",
       changes: [{ field: "name", before: null, after: "First" }],
     },
     {
       row: 3,
-      code: "REQ128 B",
+      code: "IMPT B",
       action: "update",
       changes: [{ field: "name", before: "Old", after: "New" }],
     },
@@ -53,7 +53,7 @@ describe("CourseImportPanel", () => {
     );
   }
 
-  async function selectFile(content = "code,name\nREQ128 A,First\n") {
+  async function selectFile(content = "code,name\nIMPT A,First\n") {
     const file = new File([content], "courses.csv", { type: "text/csv" });
     Object.defineProperty(file, "text", { value: async () => content });
     fireEvent.change(screen.getByLabelText("CSV file"), { target: { files: [file] } });
@@ -107,7 +107,7 @@ describe("CourseImportPanel", () => {
     expect(screen.getByText(/"Old" → "New"/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Confirm import" }));
     await screen.findByText("Imported 1 new and 1 updated courses.");
-    expect(importCourseCsv).toHaveBeenCalledWith("code,name\nREQ128 A,First\n", "signed-token");
+    expect(importCourseCsv).toHaveBeenCalledWith("code,name\nIMPT A,First\n", "signed-token");
     expect(invalidation).toHaveBeenCalledWith({ queryKey: ["courses"] });
   });
 

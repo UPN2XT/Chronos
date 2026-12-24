@@ -41,7 +41,7 @@ describe("transcript HTTP boundary", () => {
     const user = {
       id: "self",
       name: "Student",
-      email: "student@student.guc.edu.eg",
+      email: "student@student.chronos.example",
       role: "advising-student",
       active: true,
     };
@@ -56,7 +56,7 @@ describe("transcript HTTP boundary", () => {
     const user = {
       id: "staff",
       name: "Staff",
-      email: "staff@guc.edu.eg",
+      email: "staff@chronos.example",
       role: "coordinator",
       active: true,
     };
@@ -71,7 +71,7 @@ describe("transcript HTTP boundary", () => {
     const user = {
       id: "self",
       name: "Student",
-      email: "student@student.guc.edu.eg",
+      email: "student@student.chronos.example",
       role: "advising-student",
       active: true,
     };

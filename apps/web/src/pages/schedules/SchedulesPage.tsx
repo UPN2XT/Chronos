@@ -151,7 +151,7 @@ export function SchedulesPage() {
     );
   }
   return (
-    <div className={`mx-auto w-full min-w-0 ${studentId || own ? "max-w-6xl" : "max-w-[1600px]"}`}>
+    <div className="mx-auto w-full max-w-[1280px] min-w-0">
       <div className={pageIntro}>
         <div>
           <h1 className={pageTitle}>Timetable</h1>

@@ -229,7 +229,7 @@ describe("insightsRouter", () => {
       const server = await startTestServer(
         createMockAuth({
           id: "stu-1",
-          email: "student@student.guc.edu.eg",
+          email: "student@student.chronos.example",
           name: "Test Student",
           role,
           active: true,
@@ -275,7 +275,7 @@ describe("insightsRouter", () => {
       const server = await startTestServer(
         createMockAuth({
           id: "staff-1",
-          email: "staff@guc.edu.eg",
+          email: "staff@chronos.example",
           name: "Staff Member",
           role,
           active: true,
@@ -295,7 +295,7 @@ describe("insightsRouter", () => {
     const server = await startTestServer(
       createMockAuth({
         id: "coord-1",
-        email: "coord@guc.edu.eg",
+        email: "coord@chronos.example",
         name: "Coordinator",
         role: "coordinator",
         active: true,
@@ -329,7 +329,7 @@ describe("insightsRouter", () => {
     const server = await startTestServer(
       createMockAuth({
         id: "coord-1",
-        email: "coord@guc.edu.eg",
+        email: "coord@chronos.example",
         name: "Coordinator",
         role: "coordinator",
         active: true,
@@ -413,7 +413,7 @@ describe("insightsRouter", () => {
     const server = await startTestServer(
       createMockAuth({
         id: "advisor-1",
-        email: "advisor@guc.edu.eg",
+        email: "advisor@chronos.example",
         name: "Dr. Advisor",
         role: "advisor",
         active: true,

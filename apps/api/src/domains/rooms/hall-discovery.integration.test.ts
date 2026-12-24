@@ -54,14 +54,14 @@ it("discovers permitted halls without exposing halls through ordinary-room searc
   await Room.create({ ...fields, code: "Fictional C1", aliases: ["C1"], aliasKeys: ["c1"] });
   const advisor = await AccountIdentity.create({
     name: "Fictional Advisor",
-    email: "fictional@guc.edu.eg",
+    email: "fictional@chronos.example",
     role: "advisor",
     active: true,
   });
   const actor = { id: advisor.id, email: advisor.email!, role: "advisor", active: true };
   const staff = await AccountIdentity.create({
     name: "Fictional Coordinator",
-    email: "staff@guc.edu.eg",
+    email: "staff@chronos.example",
     role: "coordinator",
     active: true,
   });
@@ -101,7 +101,7 @@ it("discovers permitted halls without exposing halls through ordinary-room searc
   const own = await service.list(actor, target);
   expect(own.items[0]).toMatchObject({
     organizerName: "Fictional Advisor",
-    organizerEmail: "fictional@guc.edu.eg",
+    organizerEmail: "fictional@chronos.example",
   });
   expect((await Notification.findOne({ recipientUserId: staff.id }).lean())!.actionUrl).toBe(
     `/room-management/hall-requests?request=${submitted.request.id}`,
@@ -118,7 +118,9 @@ it("protects hall discovery by role at the HTTP boundary", async () => {
           id: "fictional",
           role,
           active: true,
-          email: role.endsWith("student") ? "fictional@student.guc.edu.eg" : "fictional@guc.edu.eg",
+          email: role.endsWith("student")
+            ? "fictional@student.chronos.example"
+            : "fictional@chronos.example",
         },
       }),
     },

@@ -162,7 +162,7 @@ function renderPage() {
   );
 }
 
-describe("MyGraduationPlanPage - Requirement 114", () => {
+describe("MyGraduationPlanPage", () => {
   beforeEach(() => {
     cleanup();
     currentRole = "advising-student";
@@ -245,7 +245,7 @@ describe("MyGraduationPlanPage - Requirement 114", () => {
   });
 });
 
-describe("MyGraduationPlanPage - Requirement 115", () => {
+describe("MyGraduationPlanPage", () => {
   beforeEach(() => {
     cleanup();
     currentRole = "advising-student";

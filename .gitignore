@@ -36,14 +36,6 @@ logs/
 *.seed
 report.[0-9]*.[0-9]*.[0-9]*.json
 
-# Local Postman workspace metadata; actual API test collections may be tracked
-/.postman/
-/postman/globals/workspace.globals.yaml
-
-# Retired Sprint 1 prototype/export directories
-/.agent/prototypes/
-/.agent/stitch_chronos_university_schedule_system/
-
 # OS files and editor backup files
 .DS_Store
 Thumbs.db
@@ -52,5 +44,5 @@ Desktop.ini
 *.swo
 *~
 
-# Local git worktrees created by coding agents
-/.claude/worktrees/
+# Local coding-agent state
+/.claude/

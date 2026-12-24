@@ -8,10 +8,10 @@ serve several pages, and a page may read from more than one domain.
 apps/
   api/src/
     app.ts                    Express setup and domain route mounting
-    server.ts                 Process startup
+    server.ts                 Process startup, workers and graceful shutdown
     openapi.ts                Collects each domain's OpenAPI declarations
     domains/
-      system/                 Technical health endpoint (current example)
+      system/                 Health and readiness endpoints
       <area>/
         routes.ts             HTTP handlers and authorization boundary
         contract.ts           Zod schemas and OpenAPI declarations
@@ -60,7 +60,7 @@ the code they verify.
 
 ## Planned matching areas
 
-Create these as requirements are implemented, rather than as empty folders:
+The areas are:
 
 | API domain      | Client page area | Ownership                                                     |
 | --------------- | ---------------- | ------------------------------------------------------------- |
@@ -89,10 +89,6 @@ used across page areas live in `shared/ui/styles.ts`. Keep class names complete
 and statically discoverable, including conditional states, so the compiler can
 generate them.
 
-The approved 28 October 2026 UI uses warm paper surfaces, ink text, teal actions,
-Jakarta body text and system Georgia headings. Shared utilities define solid panels,
-buttons and fields; use these inside page subcomponents as well as page shells.
-See [design decisions](ui-improvements.md). Current screenshots are in `docs/screenshots/`.
 Custom CSS is limited to font declarations, base styles and animations that
 utilities cannot express directly. Application entry HTML, CSS and font assets
 remain required source files.

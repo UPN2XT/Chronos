@@ -31,7 +31,7 @@ import {
 } from "./demo-insights.js";
 import { InsightAnalysisCache, TermStudentRecommendation } from "./model.js";
 
-const GUC_GRADE_POINTS: Record<string, number> = {
+const GRADE_POINTS: Record<string, number> = {
   "A+": 0.7,
   A: 1.0,
   "A-": 1.3,
@@ -68,7 +68,7 @@ function computeWeightedTermGpa(
     const course = courseByCode.get(attempt.courseCode);
     const hours = course?.creditHours ?? 0;
     const finalGrade = effectiveAttemptGrade(attempt as never);
-    const points = GUC_GRADE_POINTS[finalGrade];
+    const points = GRADE_POINTS[finalGrade];
     if (points === undefined || hours <= 0) continue;
     weightedSum += points * hours;
     totalHours += hours;
@@ -324,8 +324,10 @@ describe("deleteDemoInsights cleanup unit checks", () => {
   it("removes insights caches, term recommendations, notifications, academic records, profiles, and users for tagged demo accounts only", async () => {
     const fakeUsersByEmail = new Map<string, { id: string; email: string; seedTag: string }>();
     insightsDemoUsers.forEach((fixture, idx) => {
-      const domain = fixture.role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg";
-      const email = `chronos.${fixture.key}@${domain}`;
+      const domain = fixture.role.endsWith("student")
+        ? "student.chronos.example"
+        : "chronos.example";
+      const email = `${fixture.key}@${domain}`;
       fakeUsersByEmail.set(email, {
         id: `507f1f77bcf86cd7994390${String(idx + 10).padStart(2, "0")}`,
         email,

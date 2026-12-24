@@ -29,7 +29,7 @@ import { getPendingWork, getScheduleHistory } from "./activity-service.js";
 const student = {
   id: "student",
   fullName: "Nour",
-  email: "n@student.guc.edu.eg",
+  email: "n@student.chronos.example",
   studentId: "64-1234",
   studentType: "advising-student",
   assignedAdvisor: null,
@@ -63,7 +63,7 @@ it("returns stored history with snapshot staff identity even when account is una
             actorUserId: "old",
             actorRole: "advisor",
             actorName: "Sara",
-            actorEmail: "sara@guc.edu.eg",
+            actorEmail: "sara@chronos.example",
             occurredAt: new Date("2026-10-28T00:00:00Z"),
             revision: 2,
             reason: "Correction",
@@ -75,7 +75,7 @@ it("returns stored history with snapshot staff identity even when account is una
   const [record] = await getScheduleHistory("student");
   expect(record).toMatchObject({
     staffName: "Sara",
-    staffEmail: "sara@guc.edu.eg",
+    staffEmail: "sara@chronos.example",
     reason: "Correction",
     revision: 2,
   });

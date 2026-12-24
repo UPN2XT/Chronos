@@ -10,11 +10,11 @@ import { createRoomReservationService } from "./reservation-service.js";
 const advisor = {
   id: "fictional-advisor",
   role: "advisor",
-  email: "fictional@guc.edu.eg",
+  email: "fictional@chronos.example",
   active: true,
   name: "Fictional Advisor",
 };
-const other = { ...advisor, id: "other-advisor", email: "other@guc.edu.eg" };
+const other = { ...advisor, id: "other-advisor", email: "other@chronos.example" };
 const now = new Date("2030-01-01T06:00:00Z");
 const service = createRoomReservationService({ now: () => now });
 let mongo: MongoMemoryReplSet, roomId: string;

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "curriculum-overview",
+    "title": "Credit & Slot Conventions",
+    "content": "Note that 2 hours = 1 lecture or 1 tutorial or 1 lab. E.g. MATH 103 has 4 lecture hours and 4 tutorial hours which means it has 2 lectures and 2 tutorials. The 8th semester is by default for the bachelor projects for non-Advising students."
+  },
+  {
+    "id": "curriculum-1-1st-semester-shared",
+    "title": "1st Semester (Shared)",
+    "content": "1st Semester — Shared\nCSEN 102 — Introduction to Computer Science (6h total, 2L/2T/2Lab; prereqs: none)\nMATH 103 — Maths (8h total, 4L/4T/0Lab; prereqs: none)\nCHEMp 102 — Chemistry (2h total, 0L/0T/2Lab; prereqs: none)\nCHEMt 102 — Chemistry (4h total, 2L/2T/0Lab; prereqs: none)\nPHYS 101 — Physics (5h total, 3L/2T/0Lab; prereqs: none)\nEDPT 201 — Production Technology (3h total, 1L/2T/0Lab; prereqs: none)"
+  },
+  {
+    "id": "curriculum-2-2nd-semester-shared",
+    "title": "2nd Semester (Shared)",
+    "content": "2nd Semester — Shared\nMATH 203 — Mathematics I (8h total, 4L/4T/0Lab; prereqs: MATH 103)\nPHYS 202 — Physics II (5h total, 3L/2T/0Lab; prereqs: PHYS 101)\nCSEN 202 — Introduction to Computer Programming (6h total, 2L/2T/2Lab; prereqs: CSEN 102)\nENGD 301 — Engineering Drawing &amp; Design (3h total, 1L/2T/0Lab; prereqs: none)\nELCT 201 — Digital Logic Design (4h total, 2L/2T/0Lab; prereqs: none)"
+  },
+  {
+    "id": "curriculum-3-3rd-semester-shared",
+    "title": "3rd Semester (Shared)",
+    "content": "3rd Semester — Shared\nMATH 301 — Mathematics III (8h total, 4L/4T/0Lab; prereqs: MATH 103, MATH 203)\nPHYSp 301 — Physics III (p) (2h total, 0L/0T/2Lab; prereqs: none)\nPHYSt 301 — Physics III (t) (5h total, 3L/2T/0Lab; prereqs: PHYS 101, PHYS 202)\nELCT 301 — Electric Circuits I (6h total, 2L/2T/2Lab; prereqs: none)\nCSEN 301 — Data Structures and Algorithms (6h total, 2L/2T/2Lab; prereqs: CSEN 102, CSEN 202)"
+  },
+  {
+    "id": "curriculum-4-4th-semester-shared",
+    "title": "4th Semester (Shared)",
+    "content": "4th Semester — Shared\nMATH 401 — Mathematics IV Probability and Statistics (4h total, 2L/2T/0Lab; prereqs: MATH 103, MATH 203, MATH 301)\nCSEN 403 — Concepts of Programming Languages (4h total, 2L/2T/0Lab; prereqs: CSEN 202)\nCSIS 402 — Computer Organization and System Programming (4h total, 2L/2T/0Lab; prereqs: ELCT 201)\nCSEN 401 — Computer Programming Lab (4h total, 2L/0T/2Lab; prereqs: CSEN 202, CSEN 301)\nELCT 401 — Electric Circuits II (6h total, 2L/2T/2Lab; prereqs: ELCT 301)\nCOMM 401 — Signal and System Theory (6h total, 2L/2T/2Lab; prereqs: MATH 103)"
+  },
+  {
+    "id": "curriculum-5-5th-semester-shared",
+    "title": "5th Semester (Shared)",
+    "content": "5th Semester — Shared\nMATH 501 — Mathematics V (Discrete Math) (4h total, 2L/2T/0Lab; prereqs: none)\nDMET 501 — Introduction to Media Engineering (4h total, 2L/2T/0Lab; prereqs: CSEN 202)\nCSEN 501 — Data Base I (6h total, 2L/2T/2Lab; prereqs: none)\nCSEN 503 — Introduction to Communication Networks (4h total, 2L/2T/0Lab; prereqs: CSEN 301)\nCSEN 605 — Digital System Design (4h total, 2L/2T/0Lab; prereqs: none)"
+  },
+  {
+    "id": "curriculum-6-5th-semester-csen-major",
+    "title": "5th Semester (CSEN Major)",
+    "content": "5th Semester — CSEN Major\nCSEN 502 — Theory of Computation (6h total, 4L/2T/0Lab; prereqs: CSEN 202)"
+  },
+  {
+    "id": "curriculum-7-5th-semester-dmet-major",
+    "title": "5th Semester (DMET Major)",
+    "content": "5th Semester — DMET Major\nDMET 502 — Computer Graphics (0h total, 2L/2T/2Lab; prereqs: CSEN 202, CSEN 301)"
+  },
+  {
+    "id": "curriculum-8-6th-semester-shared",
+    "title": "6th Semester (Shared)",
+    "content": "6th Semester — Shared\nCSEN 601 — Computer System Architecture (6h total, 2L/2T/2Lab; prereqs: ELCT 201, CSIS 402)\nCSEN 602 — Operating Systems (4h total, 2L/2T/0Lab; prereqs: CSEN 301)\nMNGT 601 — Introduction to Management (2h total, 2L/0T/0Lab; prereqs: none)\nDMET 602 — Network and Media lab (4h total, 2L/0T/2Lab; prereqs: CSEN 503)"
+  },
+  {
+    "id": "curriculum-9-6th-semester-csen-major",
+    "title": "6th Semester (CSEN Major)",
+    "content": "6th Semester — CSEN Major\nCSEN 603 — Software Engineering (4h total, 2L/0T/2Lab; prereqs: none)\nCSEN 604 — Data Bases II (4h total, 2L/0T/2Lab; prereqs: CSEN 501)"
+  },
+  {
+    "id": "curriculum-10-6th-semester-dmet-major",
+    "title": "6th Semester (DMET Major)",
+    "content": "6th Semester — DMET Major\nDMET 601 — Web Technologies and Usability (4h total, 2L/0T/2Lab; prereqs: CSEN 202)\nDMET 603 — Digital Signal Processing (4h total, 2L/2T/0Lab; prereqs: COMM 401)"
+  },
+  {
+    "id": "curriculum-11-7th-semester-shared",
+    "title": "7th Semester (Shared)",
+    "content": "7th Semester — Shared\nCSEN 701 — Embedded System Architecture (5h total, 3L/2T/0Lab; prereqs: none)"
+  },
+  {
+    "id": "curriculum-12-7th-semester-csen-major",
+    "title": "7th Semester (CSEN Major)",
+    "content": "7th Semester — CSEN Major\nDMET 502 — Computer Graphics (6h total, 2L/2T/2Lab; prereqs: CSEN 202, CSEN 301)\nCSEN 703 — Analysis and Design of Algorithms (4h total, 2L/2T/0Lab; prereqs: none)\nCSEN 702 — Microprocessors (5h total, 3L/2T/0Lab; prereqs: CSEN 601)\nCSEN 704 — Advanced Computer Lab (4h total, 0L/0T/4Lab; prereqs: none)"
+  },
+  {
+    "id": "curriculum-13-7th-semester-dmet-major",
+    "title": "7th Semester (DMET Major)",
+    "content": "7th Semester — DMET Major\nDMET 702 — Visualization and Animation (7h total, 3L/2T/2Lab; prereqs: CSEN 202, CSEN 301, DMET 502)\nDMET 703 — Video and Audio Technology (4h total, 2L/2T/0Lab; prereqs: DMET603)\nDMET 704 — Multimedia &amp; Networking (4h total, 2L/2T/0Lab; prereqs: CSEN 503)\nDMET 706 — Advanced Media Lab (4h total, 0L/0T/4Lab; prereqs: none)"
+  },
+  {
+    "id": "curriculum-14-9th-semester-shared",
+    "title": "9th Semester (Shared)",
+    "content": "9th Semester — Shared\nDMET 901 — Computer Vision (4h total, 2L/2T/0Lab; prereqs: DMET 502)"
+  },
+  {
+    "id": "curriculum-15-9th-semester-csen-major",
+    "title": "9th Semester (CSEN Major)",
+    "content": "9th Semester — CSEN Major\nCSEN 901 — Artificial Intelligence (4h total, 2L/2T/0Lab; prereqs: CSEN 301)\nCSEN 903 — Advanced Computer Lab (4h total, 0L/0T/4Lab; prereqs: none)\nCSEN/ DMET xxxx — Elective I (4h total, 2L/2T/0Lab; prereqs: none)\nCSEN/ DMET xxxx — Elective II (4h total, 2L/2T/0Lab; prereqs: none)"
+  },
+  {
+    "id": "curriculum-16-9th-semester-dmet-major",
+    "title": "9th Semester (DMET Major)",
+    "content": "9th Semester — DMET Major\nDMET 902 — Advanced Video Processing (4h total, 2L/2T/0Lab; prereqs: DMET 603, DMET 703)\nDMET 904 — Advanced Media Lab (4h total, 0L/0T/4Lab; prereqs: none)\nCSEN/ DMET xxxx — Elective I (4h total, 2L/2T/0Lab; prereqs: none)\nCSEN/ DMET xxxx — Elective II (4h total, 2L/2T/0Lab; prereqs: none)"
+  },
+  {
+    "id": "curriculum-17-10th-semester-shared",
+    "title": "10th Semester (Shared)",
+    "content": "10th Semester — Shared\nHUMA 1001 — Project Management (4h total, 2L/2T/0Lab; prereqs: none)\nCSEN/ DMET xxxx — Seminar (2h total, 2L/0T/0Lab; prereqs: none)"
+  },
+  {
+    "id": "curriculum-18-10th-semester-csen-major",
+    "title": "10th Semester (CSEN Major)",
+    "content": "10th Semester — CSEN Major\nCSEN 1001 — Computer and Network Security (4h total, 2L/2T/0Lab; prereqs: none)\nCSEN 1002 — Advanced Computer Lab (4h total, 0L/0T/4Lab; prereqs: none)\nCSEN 1003 — Compiler (4h total, 2L/2T/0Lab; prereqs: CSEN 502)\nDMET/ CSEN xxxx — Elective I (4h total, 2L/2T/0Lab; prereqs: none)\nDMET/ CSEN xxxx — Elective II (4h total, 2L/2T/0Lab; prereqs: none)"
+  },
+  {
+    "id": "curriculum-19-10th-semester-dmet-major",
+    "title": "10th Semester (DMET Major)",
+    "content": "10th Semester — DMET Major\nDMET 1001 — Image Processing (4h total, 2L/2T/0Lab; prereqs: DMET 603)\nDMET 1002 — Advanced Media Lab (4h total, 0L/0T/4Lab; prereqs: none)\nDMET 1003 — Audio and Acoustics (4h total, 2L/2T/0Lab; prereqs: DMET 603, COMM 401)\nDMET/ CSEN xxxx — Elective I (4h total, 2L/2T/0Lab; prereqs: none)\nDMET/ CSEN xxxx — Elective II (4h total, 2L/2T/0Lab; prereqs: none)"
+  },
+  {
+    "id": "curriculum-20-english-courses-usually-assigned-from-semesters-1-4--shared",
+    "title": "English courses (usually assigned from semesters 1-4) (Shared)",
+    "content": "English courses (usually assigned from semesters 1-4) — Shared\nAS 102 — English for Academic Pruposes (2 HoursL/0T/0Lab; prereqs: none)\nSM 101 — Scientific Methods (2 HoursL/0T/0Lab; prereqs: none)\nCPS 402 — Communication and Presentation Skills (2 HoursL/0T/0Lab; prereqs: none)\nRPW 401 — Research Paper Writing (2 HoursL/0T/0Lab; prereqs: none)"
+  },
+  {
+    "id": "curriculum-21-german-courses-usually-assigned-from-semesters-1-4--shared",
+    "title": "German courses (usually assigned from semesters 1-4) (Shared)",
+    "content": "German courses (usually assigned from semesters 1-4) — Shared\nDE 101 — German 1 (4 HoursL/0T/0Lab; prereqs: none)\nDE 202 — German 2 (4 HoursL/0T/0Lab; prereqs: none)\nDE 303 — German 3 (4 HoursL/0T/0Lab; prereqs: none)\nDE 404 — German 4 (4 HoursL/0T/0Lab; prereqs: none)"
+  }
+]

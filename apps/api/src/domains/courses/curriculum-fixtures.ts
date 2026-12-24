@@ -1,4 +1,4 @@
-// Extracted from the MET and DMET Curriculum workbook sheet; sourceRows preserve traceability.
+// Demo curriculum for the computer science (CSEN) and digital media (DMET) majors.
 // Hours are summed from the component columns (the cached DMET 502 total is stale).
 // Language rows do not specify component types; their requiredSessions remain null.
 // Placeholder xxxx electives and Seminar have no real catalogue codes and are excluded.

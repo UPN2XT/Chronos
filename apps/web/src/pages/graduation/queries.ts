@@ -19,7 +19,7 @@ export function graduationPlanQueryKey(studentUserId: string | null) {
 export type GraduationPlanListItem =
   paths["/api/graduation/plans"]["get"]["responses"][200]["content"]["application/json"][number];
 
-// Requirement 111: optional filters for the graduation plan list. A Coordinator
+// Optional filters for the graduation plan list. A Coordinator
 // can narrow the submitted plans by status, Advisor and submission date range.
 export type GraduationPlanFilters = NonNullable<
   paths["/api/graduation/plans"]["get"]["parameters"]["query"]
@@ -29,9 +29,9 @@ export function graduationPlansQueryKey(filters: GraduationPlanFilters = {}) {
   return ["graduation-plans", filters] as const;
 }
 
-// Requirement 110: Advisors see the plans they created (private drafts included);
+// Advisors see the plans they created (private drafts included);
 // Coordinators see every submitted, accepted or rejected plan from all advisors.
-// Requirement 111: the optional `filters` are applied server-side.
+// The optional `filters` are applied server-side.
 export function useGraduationPlans(enabled = true, filters: GraduationPlanFilters = {}) {
   const hasFilters = Object.values(filters).some((value) => value !== undefined && value !== "");
   return useQuery({
@@ -59,7 +59,7 @@ export function useGraduationPlans(enabled = true, filters: GraduationPlanFilter
   });
 }
 
-// Requirement 111: Advisors a Coordinator can filter submitted plans by.
+// Advisors a Coordinator can filter submitted plans by.
 export function useGraduationAdvisorOptions(enabled = true) {
   return useQuery({
     queryKey: ["graduation-advisor-options"],
@@ -229,7 +229,7 @@ export function useSubmitGraduationPlan() {
   });
 }
 
-// Requirement 113: a Coordinator accepts or rejects a submitted graduation
+// A Coordinator accepts or rejects a submitted graduation
 // plan and provides a response note. Acceptance confirms that the student can
 // complete the remaining graduation requirements within one year; rejection
 // returns the plan to its creating Advisor as a private draft that can be
@@ -267,7 +267,7 @@ export function useDecideGraduationPlan() {
   });
 }
 
-// Requirement 108: an Advisor requests an exit exam for the student's single
+// An Advisor requests an exit exam for the student's single
 // failed remaining course that cannot be placed in the next Winter, Spring or
 // Summer term. The request stays pending until the Coordinator decides.
 export type ExitExamRequestView =
@@ -333,7 +333,7 @@ export function useRequestExitExam() {
   });
 }
 
-// Requirement 109: a Coordinator approves or rejects a pending exit-exam request
+// A Coordinator approves or rejects a pending exit-exam request
 // and provides a response note for the Advisor. Approval allows the course to be
 // represented by an exit exam in the graduation plan; rejection requires the
 // Advisor to place the course in a valid term before submitting the plan.

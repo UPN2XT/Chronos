@@ -113,7 +113,9 @@ export function StudentRosterTable({
                   </td>
                   <td className={tableCell}>
                     <span className="text-ink">{student.studentId || <Dash />}</span>
-                    <span className={cellSecondary}>{humanize(student.studentType)}</span>
+                    <span className={`${cellSecondary} whitespace-nowrap`}>
+                      {humanize(student.studentType)}
+                    </span>
                   </td>
                   <td className={tableCell}>
                     <span className="text-ink">{student.major || "Undeclared"}</span>

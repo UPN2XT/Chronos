@@ -9,12 +9,12 @@ afterEach(async () => {
   if (server) await new Promise<void>((resolve) => server!.close(() => resolve()));
 });
 
-describe("REQ-50 advising student list", () => {
+describe("Advising student list", () => {
   const mockStudents = [
     {
       id: "student-1",
       fullName: "Mariam El-Sayed",
-      email: "mariam.elsayed@student.guc.edu.eg",
+      email: "mariam.elsayed@student.chronos.example",
       studentType: "advising-student" as const,
       studentId: "64-12345",
       major: "CS",
@@ -23,7 +23,7 @@ describe("REQ-50 advising student list", () => {
       assignedAdvisor: {
         id: "advisor-2",
         fullName: "Dr. Salma Adel",
-        email: "salma.adel@guc.edu.eg",
+        email: "salma.adel@chronos.example",
       },
       accountStatus: "active" as const,
       schedule: {
@@ -38,7 +38,7 @@ describe("REQ-50 advising student list", () => {
     const user = {
       id: "advisor-1",
       name: "Dr. Ayman Mostafa",
-      email: "ayman.mostafa@guc.edu.eg",
+      email: "ayman.mostafa@chronos.example",
       role: "advisor" as const,
       active: true,
     };
@@ -63,7 +63,7 @@ describe("REQ-50 advising student list", () => {
       const user = {
         id: "user-1",
         name: "Non Advisor",
-        email: `user@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+        email: `user@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
         role,
         active: true,
       };

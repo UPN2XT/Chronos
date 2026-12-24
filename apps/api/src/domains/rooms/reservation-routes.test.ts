@@ -37,7 +37,7 @@ const reservation: ReservationView = {
 const user = (role: string, active = true) => ({
   id: "caller",
   name: "Caller",
-  email: `caller@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+  email: `caller@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
   role,
   active,
 });

@@ -14,7 +14,7 @@ import { updateStandardScheduleTemplate } from "./standard-template-service.js";
 import { initializeScheduleSeatAccounting } from "../offerings/initialize-seat-accounting.js";
 
 describe.skipIf(!process.env.MONGODB_TEST_URI)(
-  "REQ-30 standard group assignment transactions",
+  "Standard group assignment transactions",
   { timeout: 30000 },
   () => {
     const databaseName = `chronos_assignment_test_${randomUUID().replaceAll("-", "")}`;
@@ -55,7 +55,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
     async function createStudent(academicTermId: string) {
       const user = await AccountIdentity.create({
         name: "Normal Student",
-        email: `student-${nextStudent}@student.guc.edu.eg`,
+        email: `student-${nextStudent}@student.chronos.example`,
         role: "normal-student",
         active: true,
       });
@@ -161,7 +161,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
         {
           id: studentUserId,
           name: "Normal Student",
-          email: "student@student.guc.edu.eg",
+          email: "student@student.chronos.example",
           role: "normal-student",
         },
         studentUserId,
@@ -184,7 +184,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
         {
           id: studentUserId,
           name: "Normal Student",
-          email: "student@student.guc.edu.eg",
+          email: "student@student.chronos.example",
           role: "normal-student",
         },
         studentUserId,

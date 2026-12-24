@@ -49,14 +49,13 @@ export function AuthShell() {
               University timetables, advising and academic records.
             </p>
             <p className="mt-4 text-sm leading-relaxed text-muted motion-safe:animate-rise motion-safe:[animation-delay:450ms]">
-              Sign in with your German University in Cairo account to view your schedule, course
-              groups and academic workflow.
+              Sign in with your university account to view your schedule, course groups and academic
+              workflow.
             </p>
           </div>
         </div>
         <p className="relative text-xs text-muted motion-safe:animate-fade-in motion-safe:[animation-delay:600ms]">
-          German University in Cairo<span className="mx-2 text-line">·</span>All schedule times in
-          Cairo
+          All schedule times in Cairo
         </p>
       </aside>
       <div className="flex min-h-svh min-w-0 flex-col justify-between px-5 py-7 motion-safe:animate-page-enter sm:px-10 sm:py-10 lg:px-16 xl:px-24">
@@ -70,8 +69,7 @@ export function AuthShell() {
           <Outlet />
         </div>
         <p className="mx-auto w-full max-w-[440px] text-xs text-muted lg:hidden">
-          German University in Cairo<span className="mx-2 text-line">·</span>All schedule times in
-          Cairo
+          All schedule times in Cairo
         </p>
       </div>
     </main>
@@ -106,8 +104,8 @@ export function AuthLayout({
           {reset
             ? sent
               ? "Enter the verification code and choose a new password."
-              : "We’ll send a verification code to your GUC email."
-            : "Use your GUC email and password."}
+              : "We’ll send a verification code to your university email."
+            : "Use your university email and password."}
         </p>
       </div>
       {children}

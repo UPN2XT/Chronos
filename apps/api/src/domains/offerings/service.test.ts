@@ -138,7 +138,7 @@ function mockOfferingDependencies({
   vi.spyOn(CourseOffering, "deleteOne").mockResolvedValue({ deletedCount: 1 } as never);
 }
 
-describe("course-code references (REQ-20)", () => {
+describe("course-code references", () => {
   it.each([
     [{ _id: "offering" }, true],
     [null, false],
@@ -149,8 +149,8 @@ describe("course-code references (REQ-20)", () => {
   });
 });
 
-describe("offering views (REQ-23)", () => {
-  it("returns only published choices for the selected template term and eligible major/semester (REQ-28)", async () => {
+describe("offering views", () => {
+  it("returns only published choices for the selected template term and eligible major/semester", async () => {
     const current = persistedOffering();
     mockOfferingDependencies();
     const sort = vi.fn(() => query([current]));
@@ -201,7 +201,7 @@ describe("offering views (REQ-23)", () => {
   });
 });
 
-describe("course offering creation (REQ-22)", () => {
+describe("course offering creation", () => {
   const termId = new Types.ObjectId();
   const course = {
     code: "CSEN 501",
@@ -462,7 +462,7 @@ describe("course offering creation (REQ-22)", () => {
   });
 });
 
-describe("offering slot construction (REQ-22)", () => {
+describe("offering slot construction", () => {
   it("numbers sessions within each type and group in submission order", () => {
     const slot = { day: 0, startTime: "08:30", endTime: "10:00", room: "R", maximumCapacity: 5 };
     const built = buildOfferingSlots([
@@ -481,7 +481,7 @@ describe("offering slot construction (REQ-22)", () => {
   });
 });
 
-describe("course offering updates (REQ-25)", () => {
+describe("course offering updates", () => {
   it.each(["student", "template"])(
     "checks %s conflicts even when the offering revision is already stale",
     async (source) => {
@@ -871,7 +871,7 @@ describe("course offering updates (REQ-25)", () => {
   });
 });
 
-describe("course offering deletion (REQ-26)", () => {
+describe("course offering deletion", () => {
   it("deletes an offering only when no assigned students or schedule assignments remain", async () => {
     const current = persistedOffering({
       slots: [
@@ -1201,7 +1201,7 @@ describe("course offering deletion (REQ-26)", () => {
   });
 });
 
-describe("course offering publication (REQ-27)", () => {
+describe("course offering publication", () => {
   function arrange(currentPublished: boolean, releasedStage: "review-ready" | "processed" | null) {
     const current = persistedOffering({ published: currentPublished });
     vi.spyOn(CourseOffering, "findById").mockReturnValue(query(current) as never);

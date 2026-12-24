@@ -28,7 +28,7 @@ function record(
     organizer: {
       id: `organizer-${i}`,
       fullName: `Fictional organizer ${i}`,
-      email: `fiction-${i}@student.guc.edu.eg`,
+      email: `fiction-${i}@student.chronos.example`,
     },
   };
 }

@@ -26,8 +26,8 @@ const sampleEntries: SearchEntry[] = [
   },
   {
     key: "req:40",
-    kind: "requirement",
-    requirementId: 40,
+    kind: "task",
+    workflowId: 40,
     title: "Request a slot change",
     description: "My schedule",
     keywords: ["slot change"],
@@ -200,7 +200,7 @@ describe("AssistantPanel", () => {
                 to: "/schedule",
                 title: "Request a slot change",
                 description: "Open My schedule to manage slot-change requests.",
-                requirementId: 40,
+                workflowId: 40,
               },
             ],
             mutated: false,
@@ -224,7 +224,7 @@ describe("AssistantPanel", () => {
     expect(onOpen).toHaveBeenCalledWith(
       expect.objectContaining({
         to: "/schedule",
-        requirementId: 40,
+        workflowId: 40,
         icon: "book",
       }),
     );

@@ -182,7 +182,7 @@ export async function provisionDemoSchedules(
         );
       } else if (termId && coordinator) {
         await acquireOfferingTermMutation(termId, session);
-        // REQ-121 reminder setup: its profile term must be set before the timetable loop.
+        // Reminder setup: its profile term must be set before the timetable loop.
         await provisionDemoDeadlineReminderInSession(entries, session);
         // Read revisions under the same lock/transaction as assignments and seat accounting.
         const currentOfferings = await getTermOfferings(
@@ -268,7 +268,7 @@ export async function provisionDemoSchedules(
             slotIds: o!.slots.filter((s) => s.groupNumber === "3").map((s) => s.id),
           }));
           const assignments =
-            fixture.scheduleScenario === "req76-slot-assignment"
+            fixture.scheduleScenario === "slot-assignment"
               ? selected.map((offering) => ({
                   courseCode: offering!.courseCode,
                   offeringRevision: offering!.revision,
@@ -411,7 +411,7 @@ export async function provisionDemoSchedules(
             : scenario === "incomplete" ||
                 scenario === "private" ||
                 scenario === "draft" ||
-                scenario === "req76-slot-assignment"
+                scenario === "slot-assignment"
               ? ["draft"]
               : scenario === "reopened"
                 ? ["draft", "ready-for-student-review", "processed", "reopened"]
@@ -457,7 +457,7 @@ export async function provisionDemoSchedules(
 }
 
 /**
- * REQ-121 demo: one fictional advising student in the reminder term with an open advising
+ * One fictional advising student in the reminder term with an open advising
  * schedule, assigned to the demo Advisor. The reminder worker notifies that Advisor and the
  * Coordinator once the server runs inside the term's 24-hour window. It runs before the
  * timetable loop, which skips students whose current term is not the main demo term. It runs

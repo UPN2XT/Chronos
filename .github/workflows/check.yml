@@ -1,8 +1,16 @@
 name: Check
 
 on:
+  push:
+    branches: [main]
   pull_request:
-    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   check:
@@ -73,6 +81,8 @@ jobs:
           MONGOMS_RUNTIME_DOWNLOAD: "false"
           MONGODB_TEST_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true
       - run: docker compose config --quiet
+      - name: Build the production image
+        run: docker build --tag chronos .
       - name: Show failed MongoDB startup diagnostics
         if: failure()
         run: |

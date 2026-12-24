@@ -60,15 +60,13 @@ function renderAt(entry: string) {
   );
 }
 
-describe("REQ-69 mandatory-course removal decision page", () => {
+describe("Mandatory-course removal decision page", () => {
   it("lists pending requests and opens the request named in the notification link", async () => {
     const get = mockRemovalApi();
 
     renderAt(`/mandatory-course-removal-requests?request=${requestId}`);
 
-    expect(
-      await screen.findByRole("heading", { name: "Mandatory-course removal requests" }),
-    ).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Course-removal requests" })).toBeTruthy();
     const dialog = within(await screen.findByRole("dialog"));
     expect(await dialog.findByText("64-20011")).toBeTruthy();
     expect(get).toHaveBeenCalledWith("/api/advising/mandatory-course-removal-requests", {

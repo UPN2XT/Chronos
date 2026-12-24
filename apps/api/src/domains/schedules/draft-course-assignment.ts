@@ -195,7 +195,7 @@ export async function assignAdvisingDraftCourseSlots(
   );
 }
 
-/** REQ-77: replace one chosen course's complete slot-group selection in an open draft. */
+/** Replace one chosen course's complete slot-group selection in an open draft. */
 export function changeAdvisingDraftCourseSlots(
   actor: { id: string; role: string },
   studentUserId: string,
@@ -206,7 +206,7 @@ export function changeAdvisingDraftCourseSlots(
   return assignAdvisingDraftCourseSlots(actor, studentUserId, courseCode, input, deps, true);
 }
 
-/** REQ-78: remove every meeting in one assigned component group from an open draft. */
+/** Remove every meeting in one assigned component group from an open draft. */
 export async function removeAdvisingDraftCourseSlot(
   actor: { id: string; role: string },
   studentUserId: string,

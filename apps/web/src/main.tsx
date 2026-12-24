@@ -9,6 +9,8 @@ import "./style.css";
 import "./shared/assets/fonts.css";
 
 const queryClient = new QueryClient({
+  // One quick retry covers a dropped request; more only delays the error and its Retry button.
+  defaultOptions: { queries: { retry: 1, retryDelay: 500 } },
   queryCache: new QueryCache({ onError: (error) => notify.error(error.message) }),
 });
 

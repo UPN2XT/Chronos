@@ -12,14 +12,14 @@ const actor = {
   id: "fictional-staff",
   role: "coordinator",
   active: true,
-  email: "staff@guc.edu.eg",
+  email: "staff@chronos.example",
   name: "Fictional Staff",
 };
 const student = {
   id: "fictional-owner",
   role: "normal-student",
   active: true,
-  email: "owner@student.guc.edu.eg",
+  email: "owner@student.chronos.example",
 };
 let mongo: MongoMemoryReplSet, roomId: string, now: Date;
 const staff = createRoomStaffService({ now: () => now });
@@ -84,7 +84,7 @@ it("cancels multiple future bookings, retaining actor/reason and notifying stude
     ...student,
     id: "advisor",
     role: "advisor",
-    email: "advisor@guc.edu.eg",
+    email: "advisor@chronos.example",
   });
   const result = await staff.createBlock(actor, block());
   expect(result.cancelledReservationCount).toBe(2);

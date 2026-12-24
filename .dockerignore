@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log
+**/*.test.ts
+**/*.test.tsx
+.git
+.github
+.cache
+.pnpm-store
+docs/screenshots

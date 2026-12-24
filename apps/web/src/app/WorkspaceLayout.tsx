@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { LogoutButton } from "../pages/accounts/LogoutButton";
 import { useAccount } from "../pages/accounts/session";
 import { humanize } from "../shared/ui/labels";
@@ -8,6 +8,7 @@ import { useUnreadNotificationCount } from "../shared/api/notifications";
 import { Dialog, DialogClose } from "../shared/ui/Dialog";
 import { useCairoClock } from "../shared/ui/useCairoClock";
 import { usePageEntrance } from "./usePageEntrance";
+import { HelpPanel } from "./HelpPanel";
 import { FeatureSearch, SearchBar, SearchTrigger } from "./search/FeatureSearch";
 
 /** The current Cairo time in the header; schedule times across the app are in Cairo. */
@@ -33,107 +34,124 @@ type NavigationItem = {
   icon: Parameters<typeof Icon>[0]["name"];
   group: string;
 };
+/**
+ * Destinations grouped by what the role is trying to do. Pages that belong together
+ * (rooms, slot changes and course removals, extra hours) share one entry and link to
+ * each other with tabs, so the sidebar stays short enough to scan.
+ */
 export function workspaceNavigation(role?: string, clubHead = false): NavigationItem[] {
-  const items: NavigationItem[] = [{ to: "/", label: "Home", icon: "home", group: "Workspace" }];
-  const student = role === "normal-student" || role === "advising-student";
-  items.push({
-    to: "/timetable",
-    label: "Timetable",
-    icon: "calendar",
-    group: student ? "My studies" : "Academic work",
-  });
-  if (student || role === "advisor" || clubHead)
-    items.push({ to: "/rooms", label: "Room booking", icon: "location", group: "Campus" });
-  if (role === "advisor" || clubHead)
-    items.push({ to: "/events", label: "Events", icon: "calendar", group: "Campus" });
-  if (student)
-    items.push({
-      to: "/schedule",
-      label: "Registered schedule",
-      icon: "list",
-      group: "My studies",
-    });
-  if (role === "normal-student" || role === "coordinator" || role === "administrator")
-    items.push({
-      to: "/requests",
-      label: "Swaps",
-      icon: "swap",
-      group: student ? "My studies" : "Academic work",
-    });
-  if (role === "advising-student")
-    items.push(
-      { to: "/academic-history", label: "Academic history", icon: "book", group: "My studies" },
-      // Requirement 114: the student's accepted graduation plan.
-      { to: "/my-graduation-plan", label: "Graduation plan", icon: "file", group: "My studies" },
-      { to: "/transcript", label: "Transcript", icon: "file", group: "My studies" },
-      { to: "/scheduling-preferences", label: "Preferences", icon: "sliders", group: "My studies" },
-      { to: "/wallet", label: "Wallet", icon: "wallet", group: "My account" },
-    );
-  if (["advisor", "coordinator", "administrator"].includes(role ?? ""))
-    items.push(
-      { to: "/roster", label: "Students", icon: "users", group: "Academic work" },
-      { to: "/insights", label: "Academic insights", icon: "sparkles", group: "Academic work" },
-    );
-  if (role === "coordinator")
-    items.push({
-      to: "/pending-work",
-      label: "Pending work",
-      icon: "list",
-      group: "Academic work",
-    });
-  if (role === "coordinator" || role === "administrator")
-    items.push({
-      to: "/room-management",
-      label: "Manage rooms",
-      icon: "location",
-      group: "Campus",
-    });
-  if (role === "coordinator" || role === "administrator")
-    items.push({
-      to: "/schedule-history",
-      label: "Schedule history",
-      icon: "file",
-      group: "Academic work",
-    });
-  if (role === "advisor")
-    items.push({ to: "/advising", label: "Advisees", icon: "person", group: "Academic work" });
-  if (role === "advisor" || role === "coordinator")
-    items.push({
-      to: "/graduation-plans",
-      label: "Graduation plans",
-      icon: "file",
-      group: "Academic work",
-    });
-  if (role === "administrator")
-    items.push(
-      { to: "/clubs", label: "Clubs", icon: "users", group: "Administration" },
-      { to: "/courses", label: "Courses", icon: "book", group: "Administration" },
-      { to: "/offerings", label: "Offerings", icon: "layers", group: "Administration" },
-      { to: "/terms", label: "Terms", icon: "calendar", group: "Administration" },
-    );
-  if (role === "coordinator")
-    items.push(
-      { to: "/schedule-templates", label: "Templates", icon: "layers", group: "Administration" },
-      { to: "/accounts/advisors", label: "Advisors", icon: "person", group: "Administration" },
-      { to: "/extra-hours", label: "Extra hours", icon: "search", group: "Academic work" },
-    );
-  if (role === "coordinator" || role === "administrator")
-    items.push(
-      {
-        to: "/extra-hours/financial-records",
-        label: "Extra-hours records",
-        icon: "wallet",
-        group: "Academic work",
-      },
-      {
-        to: "/extra-hours/finance-summary",
-        label: "Extra-hours finance summary",
-        icon: "list",
-        group: "Academic work",
-      },
-    );
+  const group = (name: string, items: Omit<NavigationItem, "group">[]) =>
+    items.map((item) => ({ ...item, group: name }));
+  const home = group("Workspace", [{ to: "/", label: "Home", icon: "home" }]);
+  const timetable = { to: "/timetable", label: "Timetable", icon: "calendar" } as const;
+  const booking = { to: "/rooms", label: "Room booking", icon: "location" } as const;
+  const events = { to: "/events", label: "Events", icon: "calendar" } as const;
+  const rooms = { to: "/room-management", label: "Manage rooms", icon: "location" } as const;
+  const insights = { to: "/insights", label: "Academic insights", icon: "sparkles" } as const;
+  const history = { to: "/schedule-history", label: "Schedule history", icon: "clock" } as const;
+
   // The profile is reached from the account menu in the top bar, not the sidebar.
-  return items;
+  switch (role) {
+    case "normal-student":
+      return [
+        ...home,
+        ...group("My studies", [
+          timetable,
+          { to: "/schedule", label: "Registered schedule", icon: "list" },
+          { to: "/requests", label: "Group swaps", icon: "swap" },
+        ]),
+        ...group("Campus", [booking, ...(clubHead ? [events] : [])]),
+      ];
+    case "advising-student":
+      return [
+        ...home,
+        ...group("My schedule", [
+          timetable,
+          { to: "/schedule", label: "Registered schedule", icon: "list" },
+          { to: "/scheduling-preferences", label: "Preferences", icon: "sliders" },
+          { to: "/wallet", label: "Wallet", icon: "wallet" },
+        ]),
+        ...group("My record", [
+          { to: "/academic-history", label: "Academic history", icon: "book" },
+          { to: "/transcript", label: "Transcript", icon: "file" },
+          { to: "/my-graduation-plan", label: "Graduation plan", icon: "check" },
+        ]),
+        ...group("Campus", [booking, ...(clubHead ? [events] : [])]),
+      ];
+    case "advisor":
+      return [
+        ...home,
+        ...group("Students", [
+          { to: "/advising", label: "Advising students", icon: "users" },
+          { ...timetable, label: "Timetables" },
+          insights,
+        ]),
+        ...group("Requests and plans", [
+          { to: "/slot-change-requests", label: "Slot changes", icon: "swap" },
+          { to: "/graduation-plans", label: "Graduation plans", icon: "file" },
+        ]),
+        ...group("Campus", [booking, events]),
+      ];
+    case "coordinator":
+      return [
+        ...home,
+        ...group("Students", [
+          { to: "/roster", label: "Students", icon: "users" },
+          { ...timetable, label: "Timetables" },
+          { to: "/pending-work", label: "Pending work", icon: "list" },
+          insights,
+          history,
+        ]),
+        ...group("Decisions", [
+          { to: "/slot-change-requests", label: "Slot changes", icon: "swap" },
+          { to: "/extra-hours", label: "Extra hours", icon: "wallet" },
+          { to: "/graduation-plans", label: "Graduation plans", icon: "file" },
+          { to: "/requests", label: "Group swaps", icon: "refresh" },
+        ]),
+        ...group("Setup", [
+          { to: "/schedule-templates", label: "Schedule templates", icon: "layers" },
+          { to: "/accounts/advisors", label: "Advisors", icon: "person" },
+          rooms,
+        ]),
+      ];
+    case "administrator":
+      return [
+        ...home,
+        ...group("Term setup", [
+          { to: "/terms", label: "Terms", icon: "calendar" },
+          { to: "/courses", label: "Courses", icon: "book" },
+          { to: "/offerings", label: "Offerings", icon: "layers" },
+        ]),
+        ...group("Students", [
+          { to: "/roster", label: "Students", icon: "users" },
+          { ...timetable, label: "Timetables" },
+          insights,
+          history,
+          { to: "/requests", label: "Group swaps", icon: "swap" },
+          { to: "/extra-hours/financial-records", label: "Extra hours", icon: "wallet" },
+        ]),
+        ...group("Campus", [rooms, { to: "/clubs", label: "Clubs", icon: "users" }]),
+      ];
+    default:
+      return home;
+  }
+}
+
+/** Pages reached through a sidebar entry's tabs, so that entry stays marked as current. */
+const sectionOf: Record<string, string> = {
+  "/mandatory-course-removal-requests": "/slot-change-requests",
+  "/graduation-plan": "/graduation-plans",
+};
+
+function isCurrent(to: string, pathname: string, items: NavigationItem[]) {
+  if (to === "/") return pathname === "/";
+  if (sectionOf[pathname] === to) return true;
+  const area = to.startsWith("/extra-hours") ? "/extra-hours" : to;
+  if (pathname !== area && !pathname.startsWith(`${area}/`)) return false;
+  // A more specific sidebar entry wins.
+  return !items.some(
+    (other) => other.to !== to && other.to.startsWith(`${area}/`) && pathname.startsWith(other.to),
+  );
 }
 
 function Navigation({
@@ -145,8 +163,9 @@ function Navigation({
   onNavigate?: () => void;
   collapsed?: boolean;
 }) {
+  const { pathname } = useLocation();
   return (
-    <nav aria-label="Main navigation" className="space-y-6">
+    <nav aria-label="Main navigation" className="space-y-4">
       {[...new Set(items.map((item) => item.group))].map((group) => (
         <div key={group}>
           <p
@@ -164,22 +183,18 @@ function Navigation({
               {group}
             </span>
           </p>
-          <ul className="space-y-1">
+          <ul className="space-y-0.5">
             {items
               .filter((item) => item.group === group)
               .map((item) => (
                 <li key={item.to}>
-                  <NavLink
+                  <Link
                     to={item.to}
-                    // Match exactly when another destination lives under this path,
-                    // so /extra-hours stays inactive on /extra-hours/financial-records.
-                    end={
-                      item.to === "/" || items.some((other) => other.to.startsWith(`${item.to}/`))
-                    }
+                    aria-current={isCurrent(item.to, pathname, items) ? "page" : undefined}
                     onClick={onNavigate}
                     title={collapsed ? item.label : undefined}
                     className={
-                      "flex h-11 w-full items-center rounded-lg px-3 text-sm font-medium text-muted transition-[gap,background-color,color,transform] duration-200 ease-out active:scale-[0.98] motion-reduce:transition-none [&_svg]:shrink-0 hover:bg-wash hover:text-ink aria-[current=page]:bg-accent aria-[current=page]:text-white aria-[current=page]:hover:bg-secondary aria-[current=page]:hover:text-white " +
+                      "flex h-11 w-full items-center rounded-lg px-3 text-sm lg:h-10 font-medium text-muted transition-[gap,background-color,color,transform] duration-200 ease-out active:scale-[0.98] motion-reduce:transition-none [&_svg]:shrink-0 hover:bg-wash hover:text-ink aria-[current=page]:bg-accent aria-[current=page]:text-white aria-[current=page]:hover:bg-secondary aria-[current=page]:hover:text-white " +
                       (collapsed ? "gap-0" : "gap-3")
                     }
                   >
@@ -192,7 +207,7 @@ function Navigation({
                     >
                       {item.label}
                     </span>
-                  </NavLink>
+                  </Link>
                 </li>
               ))}
           </ul>
@@ -291,6 +306,7 @@ export function WorkspaceLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchInitialMode, setSearchInitialMode] = useState<"search" | "ai">("search");
+  const [helpOpen, setHelpOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const content = useRef<HTMLElement>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -301,6 +317,7 @@ export function WorkspaceLayout() {
   const current = items.find((item) => item.to === location.pathname);
   useEffect(() => {
     setMenuOpen(false);
+    setHelpOpen(false);
   }, [location.pathname, location.search]);
   useEffect(() => {
     if (firstLoad.current) {
@@ -435,6 +452,17 @@ export function WorkspaceLayout() {
             >
               <Icon name="sparkles" />
             </button>
+            <button
+              type="button"
+              aria-label="How this page works"
+              title="How this page works"
+              aria-haspopup="dialog"
+              aria-expanded={helpOpen}
+              onClick={() => setHelpOpen(true)}
+              className="hidden size-11 place-items-center rounded-lg border border-line bg-white text-muted transition-[color,background-color,border-color,transform] duration-150 hover:border-accent/50 hover:bg-wash hover:text-secondary active:scale-[0.94] sm:grid"
+            >
+              <Icon name="help" />
+            </button>
             <NavLink
               to="/notifications"
               className="group relative grid size-11 place-items-center rounded-lg border border-line bg-white text-muted transition-[color,background-color,border-color,transform] duration-150 hover:border-accent/50 hover:bg-wash hover:text-secondary active:scale-[0.94] aria-[current=page]:border-accent aria-[current=page]:text-secondary"
@@ -478,9 +506,17 @@ export function WorkspaceLayout() {
             <Outlet />
           </div>
         </main>
-        <footer className="mx-4 border-t border-line py-5 text-xs text-muted sm:mx-7 lg:mx-10">
-          Chronos · German University in Cairo<span className="mx-2 text-line">/</span>All schedule
-          times in Cairo
+        <footer className="mx-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line py-5 text-xs text-muted sm:mx-7 lg:mx-10">
+          <p>
+            Chronos<span className="mx-2 text-line">/</span>All schedule times in Cairo
+          </p>
+          <button
+            type="button"
+            onClick={() => setHelpOpen(true)}
+            className="min-h-11 font-semibold text-secondary underline decoration-accent/30 underline-offset-4 sm:hidden"
+          >
+            How this page works
+          </button>
         </footer>
       </div>
       {menuOpen && (
@@ -523,6 +559,17 @@ export function WorkspaceLayout() {
             <LogoutButton />
           </div>
         </Dialog>
+      )}
+      {helpOpen && (
+        <HelpPanel
+          pathname={location.pathname}
+          onClose={() => setHelpOpen(false)}
+          onAsk={() => {
+            setHelpOpen(false);
+            setSearchInitialMode("ai");
+            setSearchOpen(true);
+          }}
+        />
       )}
       <FeatureSearch
         role={account.data?.role}

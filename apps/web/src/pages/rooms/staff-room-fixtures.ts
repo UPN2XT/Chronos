@@ -51,7 +51,7 @@ export const fictionalReservation: StaffReservation = {
   organizer: {
     id: "fictional-student",
     fullName: "Fictional Student",
-    email: "fiction@student.guc.edu.eg",
+    email: "fiction@student.chronos.example",
   },
   timezone: "Africa/Cairo",
 };
@@ -68,7 +68,7 @@ export const fictionalBlock: RoomBlock = {
   createdAt: "2026-12-08T06:00:00.000Z",
   createdBy: "fictional-staff",
   createdByName: "Fictional Coordinator",
-  createdByEmail: "staff@guc.edu.eg",
+  createdByEmail: "staff@chronos.example",
   createdByRole: "coordinator",
   removedAt: null,
   removedBy: null,

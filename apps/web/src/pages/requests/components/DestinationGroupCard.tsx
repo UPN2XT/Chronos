@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { DestinationGroupSchedule } from "../../../shared/api/requests";
 import { calendarDays } from "../../schedules/calendar";
 import { CalendarGrid } from "../../schedules/components/CalendarGrid";
 import { DayList } from "../../schedules/components/DayList";
 import { Icon } from "../../../shared/ui/Icon";
-import { interactivePanel, pressable } from "../../../shared/ui/styles";
+import { interactivePanel, pressable, textLink } from "../../../shared/ui/styles";
 
 export function DestinationGroupCard({
   group,
@@ -17,7 +17,9 @@ export function DestinationGroupCard({
   onSelectionChange?: (selected: boolean) => void;
   selectionDisabled?: boolean;
 }) {
-  const [viewMode, setViewMode] = useState<"components" | "calendar" | "dayList">("components");
+  const [viewMode, setViewMode] = useState<"components" | "calendar" | "dayList">("calendar");
+  const [open, setOpen] = useState(false);
+  const scheduleId = useId();
   const daysOff =
     group.daysOff
       .map((day) => calendarDays.find((entry) => entry.day === day)?.name)
@@ -61,67 +63,82 @@ export function DestinationGroupCard({
           </label>
         )}
       </header>
-      <div
-        role="group"
-        aria-label="Display mode"
-        className="my-4 inline-flex flex-wrap gap-1 rounded-lg bg-surface p-1"
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={scheduleId}
+        onClick={() => setOpen((value) => !value)}
+        className={`${textLink} group/toggle mt-3 min-h-11`}
       >
-        {(
-          [
-            ["components", "By component"],
-            ["dayList", "Day list"],
-            ["calendar", "Weekly grid"],
-          ] as const
-        ).map(([mode, label]) => (
-          <button
-            key={mode}
-            type="button"
-            aria-pressed={viewMode === mode}
-            onClick={() => setViewMode(mode)}
-            className={`${pressable} inline-flex min-h-11 cursor-pointer items-center rounded-md px-4 py-2 text-sm font-semibold transition-colors duration-150 ${viewMode === mode ? "bg-white text-ink shadow-glass" : "text-muted hover:text-ink"}`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {viewMode === "components" && (
-        <div className="space-y-4">
-          {(["lecture", "tutorial", "lab"] as const).map((component) => {
-            const sessions = group.sessions.filter((session) => session.component === component);
-            return (
-              <section key={component} aria-label={`${component} sessions`}>
-                <h3 className="text-sm font-semibold capitalize">
-                  {component}s ({sessions.length})
-                </h3>
-                {sessions.length === 0 ? (
-                  <p className="mt-2 text-sm text-muted">No {component} sessions scheduled.</p>
-                ) : (
-                  <ul className="mt-2 divide-y divide-line/70">
-                    {sessions.map((session) => (
-                      <li key={session.id} className="py-3 text-sm">
-                        <p className="font-semibold">
-                          {session.courseCode} · {session.courseName}
-                        </p>
-                        <p className="mt-1 text-muted">
-                          {calendarDays.find((day) => day.day === session.day)?.name ??
-                            `Day ${session.day}`}{" "}
-                          · {session.startTime}–{session.endTime} · {session.room} · Group{" "}
-                          {session.groupNumber} · Session {session.sessionNumber}
-                        </p>
-                        {session.instructor && (
-                          <p className="mt-1 text-xs text-muted">{session.instructor}</p>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            );
-          })}
+        {open ? "Hide weekly schedule" : "View weekly schedule"}
+        <Icon
+          name="chevronDown"
+          className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      <div id={scheduleId} hidden={!open}>
+        <div
+          role="group"
+          aria-label="Display mode"
+          className="my-4 inline-flex flex-wrap gap-1 rounded-lg bg-surface p-1"
+        >
+          {(
+            [
+              ["calendar", "Weekly grid"],
+              ["dayList", "Day list"],
+              ["components", "By component"],
+            ] as const
+          ).map(([mode, label]) => (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={viewMode === mode}
+              onClick={() => setViewMode(mode)}
+              className={`${pressable} inline-flex min-h-11 cursor-pointer items-center rounded-md px-4 py-2 text-sm font-semibold transition-colors duration-150 ${viewMode === mode ? "bg-white text-ink shadow-glass" : "text-muted hover:text-ink"}`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
-      )}
-      {viewMode === "dayList" && <DayList sessions={group.sessions} embedded />}
-      {viewMode === "calendar" && <CalendarGrid sessions={group.sessions} embedded />}
+        {viewMode === "components" && (
+          <div className="space-y-4">
+            {(["lecture", "tutorial", "lab"] as const).map((component) => {
+              const sessions = group.sessions.filter((session) => session.component === component);
+              return (
+                <section key={component} aria-label={`${component} sessions`}>
+                  <h3 className="text-sm font-semibold capitalize">
+                    {component}s ({sessions.length})
+                  </h3>
+                  {sessions.length === 0 ? (
+                    <p className="mt-2 text-sm text-muted">No {component} sessions scheduled.</p>
+                  ) : (
+                    <ul className="mt-2 grid gap-x-8 md:grid-cols-2 [&>li]:border-t [&>li]:border-line/70">
+                      {sessions.map((session) => (
+                        <li key={session.id} className="py-3 text-sm">
+                          <p className="font-semibold">
+                            {session.courseCode} · {session.courseName}
+                          </p>
+                          <p className="mt-1 text-muted">
+                            {calendarDays.find((day) => day.day === session.day)?.name ??
+                              `Day ${session.day}`}{" "}
+                            · {session.startTime}–{session.endTime} · {session.room} · Group{" "}
+                            {session.groupNumber} · Session {session.sessionNumber}
+                          </p>
+                          {session.instructor && (
+                            <p className="mt-1 text-xs text-muted">{session.instructor}</p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        )}
+        {viewMode === "dayList" && <DayList sessions={group.sessions} embedded />}
+        {viewMode === "calendar" && <CalendarGrid sessions={group.sessions} embedded />}
+      </div>
     </article>
   );
 }

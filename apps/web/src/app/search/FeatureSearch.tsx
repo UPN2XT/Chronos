@@ -2,7 +2,6 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import { useNavigate } from "react-router";
 import { Dialog, DialogClose } from "../../shared/ui/Dialog";
 import { Icon } from "../../shared/ui/Icon";
-import { badge } from "../../shared/ui/styles";
 import { searchEntries, type PageLink, type SearchEntry } from "./feature-index";
 import { highlightParts, searchFeatures, type SearchResult } from "./match";
 import { AssistantPanel } from "./AssistantPanel";
@@ -70,7 +69,7 @@ function SearchDialog({
         key: aiKey,
         kind: "page",
         title: "Open Chronos AI assistant",
-        description: "Ask questions or execute any requirement for your role",
+        description: "Ask a question or hand over a task",
         keywords: [],
         to: "",
         icon: "sparkles",
@@ -79,11 +78,8 @@ function SearchDialog({
     { label: "Chronos AI", items: [{ entry: askEntry, score: 0 }] },
     { label: "Pages", items: results.pages },
     {
-      label: "Requirements",
-      // Requirements this role can open first; the rest stay findable but muted.
-      items: [...results.requirements].sort(
-        (a, b) => Number(Boolean(a.entry.unavailable)) - Number(Boolean(b.entry.unavailable)),
-      ),
+      label: "Tasks",
+      items: results.tasks,
     },
   ].filter((group) => group.items.length > 0);
   const options: SearchResult[] = groups.flatMap((group) => group.items);
@@ -124,7 +120,6 @@ function SearchDialog({
   }
 
   function choose(entry: SearchEntry) {
-    if (entry.unavailable) return;
     if (entry.key === aiKey) {
       setViewTransition("to-ai");
       setQuestion(ask);
@@ -132,7 +127,7 @@ function SearchDialog({
   }
 
   let index = -1;
-  const count = results.pages.length + results.requirements.length;
+  const count = results.pages.length + results.tasks.length;
   return (
     <Dialog
       labelledBy={`${id}-title`}
@@ -141,7 +136,7 @@ function SearchDialog({
       className="mt-3 max-w-2xl overflow-hidden sm:mt-[10svh]"
     >
       <h2 id={`${id}-title`} className="sr-only">
-        Search pages and requirements
+        Search pages and tasks
       </h2>
       {question !== null ? (
         <div
@@ -166,7 +161,7 @@ function SearchDialog({
           <div className="flex items-center gap-3 border-b border-line px-4 sm:px-5">
             <Icon name="search" className="size-5 shrink-0 text-secondary" />
             <label htmlFor={`${id}-input`} className="sr-only">
-              Search pages and requirements
+              Search pages and tasks
             </label>
             <input
               id={`${id}-input`}
@@ -238,13 +233,12 @@ function SearchDialog({
                       id={optionId(position)}
                       role="option"
                       aria-selected={selected}
-                      aria-disabled={entry.unavailable ? true : undefined}
                       onPointerMove={() => {
                         if (!selected) setActive(position);
                       }}
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => choose(entry)}
-                      className="group flex min-h-14 cursor-pointer items-center aria-disabled:cursor-default aria-disabled:[&>*]:opacity-60 gap-3.5 rounded-xl px-3 py-2.5 transition-[background-color,box-shadow] duration-150 ease-out motion-reduce:transition-none aria-selected:bg-wash aria-selected:shadow-[inset_3px_0_0_0_var(--color-accent)]"
+                      className="group flex min-h-14 cursor-pointer items-center gap-3.5 rounded-xl px-3 py-2.5 transition-[background-color,box-shadow] duration-150 ease-out motion-reduce:transition-none aria-selected:bg-wash aria-selected:shadow-[inset_3px_0_0_0_var(--color-accent)]"
                     >
                       <span
                         aria-hidden="true"
@@ -262,22 +256,9 @@ function SearchDialog({
                           </span>
                         )}
                       </span>
-                      {entry.requirementId !== undefined && (
-                        <span
-                          className={`shrink-0 tabular-nums ${
-                            results.terms.includes(String(entry.requirementId))
-                              ? badge.accent
-                              : badge.neutral
-                          }`}
-                        >
-                          <span className="sr-only">Requirement </span>
-                          <span aria-hidden="true">Req </span>
-                          {entry.requirementId}
-                        </span>
-                      )}
                       <Icon
                         name="arrow"
-                        className="size-4 shrink-0 -translate-x-1 text-secondary opacity-0 transition-[opacity,transform] duration-150 ease-out group-aria-selected:translate-x-0 group-aria-selected:opacity-100 group-aria-disabled:invisible motion-reduce:transition-none"
+                        className="size-4 shrink-0 -translate-x-1 text-secondary opacity-0 transition-[opacity,transform] duration-150 ease-out group-aria-selected:translate-x-0 group-aria-selected:opacity-100 motion-reduce:transition-none"
                       />
                     </div>
                   );
@@ -289,9 +270,7 @@ function SearchDialog({
                 <span className="mx-auto mb-3 grid size-11 place-items-center rounded-full bg-surface text-secondary">
                   <Icon name="search" />
                 </span>
-                <p className="font-semibold text-ink">
-                  No page or requirement is named “{query.trim()}”.
-                </p>
+                <p className="font-semibold text-ink">No page or task matches “{query.trim()}”.</p>
                 <p className="mt-1">
                   Ask Chronos AI above for an answer
                   {suggestions.length > 0 ? ", or go to:" : "."}
@@ -346,7 +325,7 @@ export function SearchTrigger({
   return (
     <button
       type="button"
-      aria-label="Search pages and requirements"
+      aria-label="Search pages and tasks"
       aria-haspopup="dialog"
       aria-expanded={open}
       aria-keyshortcuts={appleDevice ? "Meta+K /" : "Control+K /"}
@@ -444,7 +423,7 @@ function shortcutEvent(event: globalThis.KeyboardEvent) {
 }
 
 /**
- * Search over the pages the role can open and the workbook requirements they implement.
+ * Search over the pages the role can open and the tasks done on them.
  * The owner keeps `open` so triggers in the sidebar and the mobile menu share it. Also
  * opens with Ctrl+K / Cmd+K, or "/" outside a text field.
  */

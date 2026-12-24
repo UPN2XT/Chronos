@@ -19,7 +19,7 @@ const result: RoomAvailabilityView = {
 const user = (role: string, active = true) => ({
   id: "student-1",
   name: "Student",
-  email: `caller@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+  email: `caller@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
   role,
   active,
 });

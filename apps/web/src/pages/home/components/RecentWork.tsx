@@ -102,76 +102,70 @@ function when(value: string, now: Date) {
 export function RecentWork({ role, userId, now }: { role: HomeRole; userId: string; now: Date }) {
   const places = useRecentPlaces(userId);
   const students = new Map(useRecentStudents(userId).map((student) => [student.id, student]));
-  const entries = places.slice(0, 6).map((place) => ({
+  const entries = places.slice(0, 5).map((place) => ({
     place,
     ...describePlace(place, role, students),
   }));
+  if (entries.length === 0) return null;
   return (
     <section className={`${glassPanel} p-5 sm:p-6`} aria-labelledby="recent-work-title">
       <h2 id="recent-work-title" className="text-lg font-semibold">
         Pick up where you left off
       </h2>
-      {entries.length === 0 ? (
-        <p className="mt-3 border-t border-line pt-4 text-sm text-muted">
-          Pages you open appear here with their filters and selected student, so you can return to
-          them in one step.
-        </p>
-      ) : (
-        <ul className="mt-3 divide-y divide-line border-t border-line">
-          {entries.map(({ place, title, details, to, icon, student }) => {
-            const records = student
-              ? studentDestinations(student, role).filter((destination) => destination.to !== to)
-              : [];
-            return (
-              <li key={`${place.kind ?? "page"}|${place.path}|${place.viewedAt}`} className="py-1">
-                <Link
-                  to={to}
-                  className="group -mx-2 flex min-h-14 items-center gap-3 rounded-lg px-2 py-2 transition-[background-color] duration-150 ease-out hover:bg-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
-                >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-wash text-secondary transition-colors duration-150 group-hover:bg-white">
-                    <Icon name={icon} className="size-4" />
+      <ul className="mt-3 divide-y divide-line border-t border-line">
+        {entries.map(({ place, title, details, to, icon, student }) => {
+          const records = student
+            ? studentDestinations(student, role).filter((destination) => destination.to !== to)
+            : [];
+          return (
+            <li key={`${place.kind ?? "page"}|${place.path}|${place.viewedAt}`} className="py-1">
+              <Link
+                to={to}
+                className="group -mx-2 flex min-h-14 items-center gap-3 rounded-lg px-2 py-2 transition-[background-color] duration-150 ease-out hover:bg-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+              >
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-wash text-secondary transition-colors duration-150 group-hover:bg-white">
+                  <Icon name={icon} className="size-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-ink wrap-anywhere">
+                    {title}
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-ink wrap-anywhere">
-                      {title}
+                  {details.length > 0 && (
+                    <span className="mt-0.5 block text-xs text-muted wrap-anywhere">
+                      {details.join(" · ")}
                     </span>
-                    {details.length > 0 && (
-                      <span className="mt-0.5 block text-xs text-muted wrap-anywhere">
-                        {details.join(" · ")}
-                      </span>
-                    )}
-                  </span>
-                  <time
-                    dateTime={place.viewedAt}
-                    className="shrink-0 text-xs text-muted tabular-nums"
-                  >
-                    {when(place.viewedAt, now)}
-                  </time>
-                  <Icon name="arrow" className={`${iconLean} size-4 shrink-0 text-muted`} />
-                </Link>
-                {records.length > 0 && (
-                  <ul
-                    className="mb-2 ml-12 flex flex-wrap gap-1.5"
-                    aria-label={`Other records for ${student?.fullName ?? "this student"}`}
-                  >
-                    {records.map((destination) => (
-                      <li key={destination.to}>
-                        <Link
-                          to={destination.to}
-                          className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-line bg-white px-2.5 text-xs font-semibold text-ink transition-[background-color,border-color,color,transform] duration-150 ease-out hover:border-accent/50 hover:bg-wash hover:text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97] motion-reduce:transition-none pointer-coarse:min-h-11"
-                        >
-                          <Icon name={destination.icon} className="size-3.5 text-secondary" />
-                          {destination.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                  )}
+                </span>
+                <time
+                  dateTime={place.viewedAt}
+                  className="shrink-0 text-xs text-muted tabular-nums"
+                >
+                  {when(place.viewedAt, now)}
+                </time>
+                <Icon name="arrow" className={`${iconLean} size-4 shrink-0 text-muted`} />
+              </Link>
+              {records.length > 0 && (
+                <ul
+                  className="mb-2 ml-12 flex flex-wrap gap-1.5"
+                  aria-label={`Other records for ${student?.fullName ?? "this student"}`}
+                >
+                  {records.map((destination) => (
+                    <li key={destination.to}>
+                      <Link
+                        to={destination.to}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-line bg-white px-2.5 text-xs font-semibold text-ink transition-[background-color,border-color,color,transform] duration-150 ease-out hover:border-accent/50 hover:bg-wash hover:text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97] motion-reduce:transition-none pointer-coarse:min-h-11"
+                      >
+                        <Icon name={destination.icon} className="size-3.5 text-secondary" />
+                        {destination.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

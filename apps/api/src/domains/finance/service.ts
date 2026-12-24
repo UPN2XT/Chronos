@@ -39,7 +39,7 @@ import {
   notifyGatewayPaymentFailed,
   notifyDeferredChargeCancelled,
   notifyExtraHoursRefunded,
-} from "./req117-notifications.js";
+} from "./student-notifications.js";
 
 type ExtraHoursFinancialRecord = z.infer<typeof extraHoursFinancialRecordSchema>;
 type ExtraHoursFinancialRecordDetail = z.infer<typeof extraHoursFinancialRecordDetailSchema>;
@@ -167,7 +167,7 @@ export async function reverseExtraHoursRequest(
       resultingBalance = wallet.balance;
       await notifyExtraHoursRefunded(
         {
-          request: req117Record(request),
+          request: studentNoticeRecord(request),
           refundTransactionId: refund._id.toString(),
           amount: request.totalCost,
           refundedAt: now,
@@ -208,7 +208,7 @@ export async function reverseExtraHoursRequest(
       reversalType = "deferred-charge-cancellation";
       await notifyDeferredChargeCancelled(
         {
-          request: req117Record(request),
+          request: studentNoticeRecord(request),
           chargeId: charge._id.toString(),
           cancelledAt: now,
         },
@@ -246,7 +246,7 @@ export async function reverseExtraHoursRequest(
   });
 }
 
-function req117Record(request: {
+function studentNoticeRecord(request: {
   _id: Types.ObjectId;
   studentUserId: string;
   courses: readonly { courseCode: string; creditHours: number }[];
@@ -635,10 +635,10 @@ export async function confirmPaidExtraHours(
       );
       if (updated.modifiedCount !== 1)
         throw new ExtraHoursSettlementError(409, "This request is no longer awaiting settlement.");
-      // REQ-117: publish in the transaction that records the successful payment.
+      // Publish in the transaction that records the successful payment.
       await notifyExtraHoursPaid(
         {
-          request: req117Record(request),
+          request: studentNoticeRecord(request),
           method: "wallet",
           paymentReference: paymentTransactionId?.toString() ?? "",
           paidAt,
@@ -737,7 +737,7 @@ async function recordStripeCheckoutOutcome(
       if (update.modifiedCount !== 1)
         throw new Error("The extra-hours payment was already handled.");
       await notifyExtraHoursPaid(
-        { request: req117Record(request), method: "gateway", paymentReference, paidAt: now },
+        { request: studentNoticeRecord(request), method: "gateway", paymentReference, paidAt: now },
         session,
       );
       return;
@@ -760,7 +760,7 @@ async function recordStripeCheckoutOutcome(
     if (update.modifiedCount !== 1) return;
     await notifyGatewayPaymentFailed(
       {
-        request: req117Record(request),
+        request: studentNoticeRecord(request),
         status,
         attempt: request.gatewayPaymentAttempts ?? 1,
         occurredAt: now,
@@ -991,10 +991,10 @@ export async function confirmDeferredExtraHours(
       );
       if (updated.modifiedCount !== 1)
         throw new ExtraHoursSettlementError(409, "This request is no longer awaiting settlement.");
-      // REQ-117: the deferred charge and the student's notification commit together.
+      // The deferred charge and the student's notification commit together.
       await notifyExtraHoursDeferred(
         {
-          request: req117Record(request),
+          request: studentNoticeRecord(request),
           chargeId: charge._id.toString(),
           installmentDueAt: installment.dueAt,
           confirmedAt,
@@ -1038,7 +1038,7 @@ async function resolveFinancialRecordStudent(userId: string) {
   };
 }
 
-/** Exact wallet payment-debit ownership for one ExtraHoursRequest (REQ-99 / REQ-101). */
+/** Exact wallet payment-debit ownership for one ExtraHoursRequest. */
 export function isExactExtraHoursPaymentLineage(
   payment:
     | {
@@ -1062,7 +1062,7 @@ export function isExactExtraHoursPaymentLineage(
   );
 }
 
-/** Exact deferred-charge ownership for one ExtraHoursRequest (REQ-99 / REQ-101). */
+/** Exact deferred-charge ownership for one ExtraHoursRequest. */
 export function isExactExtraHoursDeferredChargeLineage(
   charge:
     | {
@@ -1086,7 +1086,7 @@ export function isExactExtraHoursDeferredChargeLineage(
 /**
  * Build the canonical financial records for settled (paid/deferred/cancelled) extra-hours
  * requests, applying exact wallet-payment and deferred-charge lineage checks. Shared by the
- * REQ-99 search and the per-term finance summary so both always agree on what a record is.
+ * Search and the per-term finance summary so both always agree on what a record is.
  */
 export async function mapExtraHoursFinancialRecords(
   requests: SettledExtraHoursRequest[],

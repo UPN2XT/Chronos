@@ -101,9 +101,12 @@ it("shows coordinator counts from the API, each linked to where it is handled", 
       .getByRole("link", { name: /Submitted graduation plans/ })
       .getAttribute("href"),
   ).toBe("/graduation-plans");
-  const recent = screen.getByRole("region", { name: "Pick up where you left off" });
-  expect(within(recent).queryByRole("link", { name: /^Pending work$/ })).toBeNull();
-  expect(within(recent).getByText(/Pages you open appear here/)).toBeTruthy();
+  // Nothing visited yet: shortcuts are offered instead of an empty history panel.
+  expect(screen.queryByRole("region", { name: "Pick up where you left off" })).toBeNull();
+  const tasks = screen.getByRole("navigation", { name: "Common tasks" });
+  expect(within(tasks).getByRole("link", { name: "Decide extra hours" }).getAttribute("href")).toBe(
+    "/extra-hours",
+  );
   expect(screen.queryByText("Fictional Person")).toBeNull();
 });
 

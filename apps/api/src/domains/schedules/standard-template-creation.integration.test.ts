@@ -8,7 +8,7 @@ import { StandardScheduleTemplate, StudentSchedule } from "./model.js";
 import { createStandardScheduleTemplate } from "./standard-template-creation.js";
 
 describe.skipIf(!process.env.MONGODB_TEST_URI)(
-  "REQ-28 template creation MongoDB transactions",
+  "Template creation MongoDB transactions",
   { timeout: 30000 },
   () => {
     const databaseName = `chronos_creation_test_${randomUUID().replaceAll("-", "")}`;

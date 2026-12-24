@@ -133,7 +133,7 @@ export function TrendsCharts({ trends }: { trends: InsightsTrendsResponse }) {
           }
         >
           <p className="text-sm text-muted">
-            Lower is better on the GUC scale (0.70 best, 5.00 worst). Probation begins at 3.70.
+            Lower is better on the German scale (0.70 best, 5.00 worst). Probation begins at 3.70.
             Averages are weighted by credit hours.
           </p>
           {trends.gpaTrend.length === 0 ? (
@@ -154,7 +154,7 @@ export function TrendsCharts({ trends }: { trends: InsightsTrendsResponse }) {
                 <div className={tableWrap} role="region" aria-label="GPA data" tabIndex={0}>
                   <table className={table}>
                     <caption className="sr-only">
-                      Term GPA trend table (GUC scale: lower GPA is better; probation starts at
+                      Term GPA trend table (German scale: lower GPA is better; probation starts at
                       3.70)
                     </caption>
                     <thead className={tableHead}>

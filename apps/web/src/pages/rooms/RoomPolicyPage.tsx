@@ -25,7 +25,7 @@ export function RoomPolicyPage() {
 function PolicyContent() {
   const query = useStaffRoomPolicy();
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-[1280px]">
       <header className={pageIntro}>
         <h1 className={pageTitle}>Room booking limits</h1>
       </header>

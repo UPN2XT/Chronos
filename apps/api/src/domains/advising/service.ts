@@ -19,7 +19,7 @@ import {
 import { getCoursesByCodes } from "../courses/service.js";
 import { AccountIdentity, StudentProfile } from "../accounts/model.js";
 import { AcademicCourseRecord, MandatoryCourseRemovalRequest } from "./model.js";
-import { notifyCoordinatorsOfMandatoryRemovalRequest } from "./req120-notifications.js";
+import { notifyCoordinatorsOfMandatoryRemovalRequest } from "./coordinator-notifications.js";
 import { StudentSchedule, ScheduleWorkflow } from "../schedules/model.js";
 import { scheduleStage } from "../schedules/visibility.js";
 import { moveScheduleGroupSeats, withOfferingMutation } from "../offerings/service.js";
@@ -295,7 +295,7 @@ export function validateMandatoryCourseRemovalEligibility(
   }
 }
 
-// REQ-64: Submit a mandatory-course removal request.
+// Submit a mandatory-course removal request.
 export async function submitMandatoryCourseRemovalRequest(
   studentUserId: string,
   courseCode: string,
@@ -362,7 +362,7 @@ export async function submitMandatoryCourseRemovalRequest(
 
   const reasonType = normalizedReason as MandatoryCourseRemovalReason;
 
-  // Specific restricted course pairs are not listed in the source requirements.
+  // Specific restricted course pairs are not modelled.
   // Requests for this reason remain pending for coordinator review.
   const hasRestrictedCoursePair = false;
 
@@ -377,7 +377,7 @@ export async function submitMandatoryCourseRemovalRequest(
     throw new Error("The student does not meet the eligibility rules for this removal reason.");
   }
 
-  // REQ-120: the pending request and its Coordinator notifications commit together.
+  // The pending request and its Coordinator notifications commit together.
   const request = await mongoose.connection.transaction(async (session) => {
     const existingRequest = await MandatoryCourseRemovalRequest.findOne({
       studentUserId,
@@ -414,7 +414,7 @@ export async function submitMandatoryCourseRemovalRequest(
   };
 }
 
-// REQ-65: Coordinator views pending mandatory-course removal requests.
+// Coordinator views pending mandatory-course removal requests.
 export async function getPendingMandatoryCourseRemovalRequests() {
   const requests = await MandatoryCourseRemovalRequest.find({
     status: "pending",
@@ -442,7 +442,7 @@ export type MandatoryCourseRemovalRequestFilters = {
 export type MandatoryCourseRemovalStudent = { fullName: string; studentId: string | null };
 
 /**
- * Readable student names and GUC student IDs for removal requests, loaded in one batch.
+ * Readable student names and student IDs for removal requests, loaded in one batch.
  * Students without a recorded name or profile get neutral labels instead of raw IDs.
  */
 async function findRemovalStudents(studentUserIds: string[]) {
@@ -466,7 +466,7 @@ async function findRemovalStudents(studentUserIds: string[]) {
   });
 }
 
-// REQ-66 and REQ-67: Search and filter mandatory-course removal requests.
+// Search and filter mandatory-course removal requests.
 export async function searchMandatoryCourseRemovalRequests(
   filters: MandatoryCourseRemovalRequestFilters = {},
 ) {
@@ -548,7 +548,7 @@ export async function searchMandatoryCourseRemovalRequests(
 }
 
 /**
- * REQ-68: Retrieve the details of a mandatory-course removal request.
+ * Retrieve the details of a mandatory-course removal request.
  */
 export async function getMandatoryCourseRemovalRequestDetails(requestId: string) {
   if (!mongoose.isValidObjectId(requestId)) {

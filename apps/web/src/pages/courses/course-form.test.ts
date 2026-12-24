@@ -129,7 +129,7 @@ describe("createCourseErrorMessage", () => {
   });
 });
 
-describe("updating an existing course (REQ-20)", () => {
+describe("updating an existing course", () => {
   const existing: CourseCatalogueEntry = {
     id: "c31000000000000000000001",
     code: "CSEN 102",

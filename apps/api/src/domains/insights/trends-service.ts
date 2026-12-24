@@ -1397,7 +1397,7 @@ export function createInsightsTrendsService(
         category: "gpa-probation",
         title: `${probationCurrentStudents.length} ${plural(probationCurrentStudents.length, "student")} currently on academic probation`,
         description:
-          "Students whose academic standing is probation (GUC GPA 3.70 or above, where lower GPA is better).",
+          "Students whose academic standing is probation (GPA 3.70 or above, where lower GPA is better).",
         severity: "critical",
         students: sortStudents(probationCurrentStudents),
       },

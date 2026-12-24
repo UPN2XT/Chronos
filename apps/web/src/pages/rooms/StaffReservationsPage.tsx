@@ -26,7 +26,7 @@ import { RoomMonthCalendar } from "./components/RoomMonthCalendar";
 import { calendarDateLabel, monthCells, reservationsOnDate } from "./month";
 import { StaffRoomPicker } from "./components/StaffRoomPicker";
 import { StaffReasonDialog } from "./components/StaffReasonDialog";
-import { RoomPagination } from "./components/RoomPagination";
+import { Pagination } from "../../shared/ui/Pagination";
 import {
   cairoDate,
   validDate,
@@ -120,7 +120,7 @@ function ReservationsContent() {
     });
   }
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-[1280px]">
       <header className={pageIntro}>
         <h1 className={pageTitle} ref={heading} tabIndex={-1}>
           Room reservations
@@ -401,7 +401,7 @@ function ReservationsContent() {
                 </EmptyState>
               )}
               {!validTarget && (
-                <RoomPagination
+                <Pagination
                   offset={pageOffset}
                   count={items.length}
                   total={dayRecords.length}

@@ -26,7 +26,9 @@ it.each(["advisor", "normal-student", "advising-student"])(
           user: {
             id: "1",
             role,
-            email: role.includes("student") ? "user@student.guc.edu.eg" : "user@guc.edu.eg",
+            email: role.includes("student")
+              ? "user@student.chronos.example"
+              : "user@chronos.example",
             name: "User",
             active: true,
           },
@@ -47,7 +49,7 @@ it("does not allow administrators to view coordinator pending work", async () =>
         user: {
           id: "1",
           role: "administrator",
-          email: "admin@guc.edu.eg",
+          email: "admin@chronos.example",
           name: "Admin",
           active: true,
         },
@@ -69,7 +71,7 @@ async function activityServer(role: string, active = true) {
   const auth = {
     api: {
       getSession: async () => ({
-        user: { id: "1", role, email: "staff@guc.edu.eg", name: "Staff", active },
+        user: { id: "1", role, email: "staff@chronos.example", name: "Staff", active },
       }),
     },
   } as unknown as Auth;
@@ -88,7 +90,7 @@ it.each(["coordinator", "administrator"])(
         action: "processed",
         revision: 1,
         staffName: "=danger",
-        staffEmail: "staff@guc.edu.eg",
+        staffEmail: "staff@chronos.example",
         staffRole: "advisor",
         occurredAt: "2026-10-28T00:00:00.000Z",
         reason: null,

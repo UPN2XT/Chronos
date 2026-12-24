@@ -26,7 +26,7 @@ async function start(role: string | null, sessionId: string | null = "stable-ses
     id: "self",
     role,
     name: "Fictional Student",
-    email: role?.endsWith("student") ? "demo@student.guc.edu.eg" : "demo@guc.edu.eg",
+    email: role?.endsWith("student") ? "demo@student.chronos.example" : "demo@chronos.example",
     active: true,
   };
   const auth = {
@@ -43,7 +43,7 @@ async function start(role: string | null, sessionId: string | null = "stable-ses
     url: `http://127.0.0.1:${(server.address() as { port: number }).port}/api/calendar/google`,
   };
 }
-describe("REQ-116 student-only HTTP boundary", () => {
+describe("Student-only HTTP boundary", () => {
   it.each([null, "advisor", "coordinator", "administrator"])(
     "denies %s on every calendar endpoint",
     async (role) => {

@@ -1,4 +1,4 @@
-# Weekly schedules (requirement 31)
+# Weekly schedules
 
 `/timetable` displays the current academic term's recurring weekly schedule,
 with course code/name, lecture/tutorial/lab groups, start/end times, locations,
@@ -101,11 +101,11 @@ that catalogue coordination when introducing course-code references.
 Run `pnpm demo:init` with `SEED_USER_PASSWORD` configured. It provides 19 accounts:
 two Normal Students, ten Advising Students, five Advisors, one Coordinator and one
 Administrator. Existing primary login emails remain compatible. The second Normal
-Student (`chronos.normal-student-2@student.guc.edu.eg`, student ID `64-10099`) has
+Student (`normal-student-2@student.chronos.example`, student ID `64-10099`) has
 a processed Group 2 schedule for whole-schedule swap testing. Additional
-advising logins are `chronos.advising-student-2@student.guc.edu.eg` through
-`chronos.advising-student-10@student.guc.edu.eg`; additional advisors use
-`chronos.advisor-2@guc.edu.eg` through `chronos.advisor-5@guc.edu.eg`.
+advising logins are `advising-student-2@student.chronos.example` through
+`advising-student-10@student.chronos.example`; additional advisors use
+`advisor-2@chronos.example` through `advisor-5@chronos.example`.
 
 | Advising login suffix | Example schedule                                 |
 | --------------------- | ------------------------------------------------ |
@@ -120,35 +120,4 @@ advising logins are `chronos.advising-student-2@student.guc.edu.eg` through
 | `advising-student-9`  | Completed, Ready for Student Review              |
 | `advising-student-10` | Processed                                        |
 
-Both Normal Students have processed CS semester-five schedules with 14 weekly
-sessions. The first uses Group 1 and the second uses Group 2. Demo times, rooms, instructors and calendar dates are fictional;
-course names and required components come from the workbook, not prototype
-samples. Fixtures include 65 distinct catalogue courses from the curriculum
-sheet, ten clearly labeled `DEMO-E01`–`DEMO-E10` electives, and seven published
-Winter 2026 offerings. Source row numbers are retained in
-`courses/curriculum-fixtures.ts`. Duplicate curriculum codes are merged across
-majors/semesters. Credit hours use the sum of the workbook's component-hour
-columns, correcting the stale cached zero total for DMET 502. Weekly meeting
-counts use two-hour sessions, rounding up odd component-hour totals. Language
-rows do not specify component types, so their session requirements remain
-unknown and they cannot pass timetable completeness validation. `xxxx`
-elective/Seminar placeholders are not treated as real catalogue codes.
-
-Initialization preserves passwords, existing academic records, schedules,
-workflow history and notification read state. Tagged fixture names are refreshed;
-a missing current-term reference on a tagged profile can be initialized. Actual
-schedule, workflow, template, term assignment and assigned-count changes occur
-together in a transaction. Counts are recomputed from persisted assignments,
-including incomplete drafts. Cleanup removes tagged fixtures and preserves
-unrelated records and demo catalogue/term/offering records they still reference.
-Demo commands refuse production execution. Full transcripts, approval records,
-payments and graduation histories remain separate requirements.
-
-## Verification
-
-`pnpm check` runs the formatter, lint, generated contract/type checks, API/web
-tests and builds. Set `MONGODB_TEST_URI` to a local replica set to include isolated
-demo lifecycle and transaction checks. Tests cover all roles, hidden drafts,
-stale releases/validation, repeated component sessions, offering revisions,
-clashes, exact-boundary times, calendar lanes, readonly HTTP routes,
-initialization reruns, cleanup preservation and transaction rollback.
+Demo times, rooms, instructors and calendar dates are fictional.

@@ -26,7 +26,7 @@ async function start(session: unknown, marketplace: Record<string, unknown>) {
 const student = {
   id: "student-1",
   name: "Normal Student",
-  email: "normal@student.guc.edu.eg",
+  email: "normal@student.chronos.example",
   role: "normal-student",
   active: true,
 };
@@ -134,7 +134,7 @@ describe("marketplace match HTTP boundary", () => {
           user: {
             id: `${role}-1`,
             name: role,
-            email: `${role}@guc.edu.eg`,
+            email: `${role}@chronos.example`,
             role,
             active: true,
           },
@@ -177,7 +177,7 @@ describe("marketplace match HTTP boundary", () => {
         user: {
           id: "advisor-1",
           name: "Advisor",
-          email: "advisor@guc.edu.eg",
+          email: "advisor@chronos.example",
           role: "advisor",
           active: true,
         },
@@ -192,7 +192,7 @@ describe("marketplace match HTTP boundary", () => {
     const coordinator = {
       id: "coord-1",
       name: "Coordinator",
-      email: "coord@guc.edu.eg",
+      email: "coord@chronos.example",
       role: "coordinator",
       active: true,
     };

@@ -10,23 +10,23 @@ import { roomReservationService } from "../src/domains/rooms/reservation-service
 import { randomUUID } from "node:crypto";
 
 export const roomDemoAccounts = [
-  { role: "administrator", email: "rooms.admin@guc.edu.eg", name: "Nadine Samir" },
+  { role: "administrator", email: "rooms.admin@chronos.example", name: "Nadine Samir" },
   {
     role: "coordinator",
-    email: "rooms.coordinator@guc.edu.eg",
+    email: "rooms.coordinator@chronos.example",
     name: "Omar Fathy",
   },
   {
     role: "normal-student",
-    email: "rooms.normal@student.guc.edu.eg",
+    email: "rooms.normal@student.chronos.example",
     name: "Ahmed Hassan",
   },
   {
     role: "advising-student",
-    email: "rooms.advising@student.guc.edu.eg",
+    email: "rooms.advising@student.chronos.example",
     name: "Hala Mahmoud",
   },
-  { role: "advisor", email: "rooms.advisor@guc.edu.eg", name: "Dr. Karim Nabil" },
+  { role: "advisor", email: "rooms.advisor@chronos.example", name: "Dr. Karim Nabil" },
 ] as const;
 
 /** One fresh, isolated database per invocation. Never adopts existing identities or fixtures. */

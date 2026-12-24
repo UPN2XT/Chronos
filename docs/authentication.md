@@ -1,8 +1,8 @@
-# Authentication (requirements 1 and 2)
+# Authentication
 
 The university provisions accounts; public signup is disabled. The five categories
 are `normal-student`, `advising-student`, `advisor`, `coordinator`, and
-`administrator`. Students use `@student.guc.edu.eg`; staff use `@guc.edu.eg`.
+`administrator`. Students use `@student.chronos.example`; staff use `@chronos.example`.
 Only active accounts with a matching email domain can sign in. The backend
 rechecks activity when creating and using a session.
 
@@ -16,7 +16,7 @@ Start Docker Desktop, then run `docker compose up -d` and `pnpm dev`.
 The API reads `apps/api/.env` automatically. MongoDB runs on port 27017.
 Mailpit receives SMTP on port 1025 and displays captured emails at
 <http://localhost:8025>. It captures local messages rather than delivering them
-to real GUC inboxes. Both Mailpit ports are bound to localhost.
+to real university inboxes. Both Mailpit ports are bound to localhost.
 
 For a real SMTP server, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`,
 `SMTP_FROM`, and (if required) `SMTP_USER` and `SMTP_PASSWORD`.
@@ -34,9 +34,7 @@ pnpm demo:init
 Remove-Item Env:SEED_USER_PASSWORD
 ```
 
-Use the [account reference](account-reference.md) to choose a role or prepared case.
-For a local reset, follow the [walkthrough](feature-walkthrough.md#reset-the-local-data).
-`users:create` and `users:delete` remain compatible aliases for these commands.
+The README lists one demo account per role.
 
 The entry scripts are `scripts/create-users.ts` and `scripts/delete-users.ts`.
 Initialization uses the configured password for new accounts and populates
@@ -48,7 +46,7 @@ and reject production execution. Supply an 8–128 character
 
 ## Routes and recovery
 
-- `POST /api/auth/sign-in/email`: GUC email and password; sets a session cookie.
+- `POST /api/auth/sign-in/email`: university email and password; sets a session cookie.
 - `GET /api/accounts/session`: protected current-account endpoint; returns 401
   when unauthenticated or inactive. Future API routes should use `requireAuth`.
 - `POST /api/auth/email-otp/request-password-reset`: requests a reset code;

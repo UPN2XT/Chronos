@@ -11,14 +11,14 @@ import { AiSecurityError, type AiCaller, type AiToolDefinition } from "./types.j
 const studentCaller: AiCaller = {
   id: "stu-1",
   role: "normal-student",
-  email: "sara@student.guc.edu.eg",
+  email: "sara@student.chronos.example",
   name: "Sara Ali",
 };
 
 const adminCaller: AiCaller = {
   id: "adm-1",
   role: "administrator",
-  email: "admin@guc.edu.eg",
+  email: "admin@chronos.example",
   name: "System Admin",
 };
 
@@ -69,7 +69,7 @@ describe("analyzePromptSecurity", () => {
   it("allows legitimate academic and RBAC questions without false positives", () => {
     const legitimatePrompts = [
       "What can an administrator do in Chronos?",
-      "Why can't I access requirement 10 as a normal student?",
+      "Why can't I access account activation as a normal student?",
       "How do advisors approve course drop requests?",
       "What permissions does a coordinator have?",
       "Can you explain the difference between normal-student and advising-student?",

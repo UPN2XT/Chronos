@@ -171,7 +171,7 @@ export function StudentDetailsDrawer({
         meta={
           student ? (
             <span id="drawerStudentId" className="tabular-nums">
-              GUC ID: {student.studentId || "Unassigned"} · {student.major || "Undeclared"}
+              Student ID: {student.studentId || "Unassigned"} · {student.major || "Undeclared"}
               {student.currentSemester ? ` · Semester ${student.currentSemester}` : ""}
             </span>
           ) : details.isPending ? (

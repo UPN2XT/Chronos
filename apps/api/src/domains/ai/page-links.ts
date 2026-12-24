@@ -7,7 +7,7 @@ type PageDescriptor = {
   description: string;
   roles: readonly ChronosRole[];
   keywords: readonly string[];
-  requirements?: readonly number[];
+  workflows?: readonly number[];
 };
 
 const pages: readonly PageDescriptor[] = [
@@ -17,7 +17,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Your account details, role, and academic standing.",
     roles: ["normal-student", "advising-student", "advisor", "coordinator", "administrator"],
     keywords: ["profile", "account", "standing", "probation", "advisor"],
-    requirements: [4, 15],
+    workflows: [4, 15],
   },
   {
     to: "/notifications",
@@ -25,7 +25,7 @@ const pages: readonly PageDescriptor[] = [
     description: "In-app notifications and read status.",
     roles: ["normal-student", "advising-student", "advisor", "coordinator", "administrator"],
     keywords: ["notification", "notifications", "inbox", "unread", "alert"],
-    requirements: [5, 117, 119, 120, 121],
+    workflows: [5, 117, 119, 120, 121],
   },
   {
     to: "/timetable",
@@ -33,7 +33,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Weekly lectures, tutorials, and labs with times and locations.",
     roles: ["normal-student", "advising-student", "advisor", "coordinator", "administrator"],
     keywords: ["timetable", "weekly", "schedule", "classes", "sessions", "draft"],
-    requirements: [32, 34, 35, 62, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82],
+    workflows: [32, 34, 35, 62, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82],
   },
   {
     to: "/schedule",
@@ -42,7 +42,7 @@ const pages: readonly PageDescriptor[] = [
       "Registered courses, credit hours, slot-change requests, and Google Calendar sync.",
     roles: ["normal-student", "advising-student"],
     keywords: ["schedule", "course", "slot", "slot-change", "google calendar", "export", "pdf"],
-    requirements: [32, 33, 34, 35, 40, 41, 42, 49, 116],
+    workflows: [32, 33, 34, 35, 40, 41, 42, 49, 116],
   },
   {
     to: "/requests",
@@ -50,7 +50,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Whole-schedule group swap requests for normal students.",
     roles: ["normal-student", "coordinator", "administrator"],
     keywords: ["swap", "swaps", "group swap", "exchange"],
-    requirements: [36, 37, 38, 39],
+    workflows: [36, 37, 38, 39],
   },
   {
     to: "/academic-history",
@@ -58,7 +58,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Completed courses with grades, current courses, and remaining courses.",
     roles: ["advising-student"],
     keywords: ["academic history", "completed", "remaining", "failed", "grades"],
-    requirements: [51, 52, 53, 54],
+    workflows: [51, 52, 53, 54],
   },
   {
     to: "/transcript",
@@ -66,7 +66,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Transcript by attended academic year with PDF download.",
     roles: ["advising-student"],
     keywords: ["transcript", "gpa", "academic year", "grades"],
-    requirements: [55, 56],
+    workflows: [55, 56],
   },
   {
     to: "/scheduling-preferences",
@@ -74,7 +74,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Preferences your advisor sees while building your schedule.",
     roles: ["advising-student"],
     keywords: ["preference", "preferences", "days off", "morning", "afternoon"],
-    requirements: [57],
+    workflows: [57],
   },
   {
     to: "/wallet",
@@ -82,7 +82,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Wallet balance, extra-hours payments, installments, and receipts.",
     roles: ["advising-student"],
     keywords: ["wallet", "payment", "pay", "receipt", "extra hours", "installment", "defer"],
-    requirements: [89, 90, 91, 92, 93, 94, 95],
+    workflows: [89, 90, 91, 92, 93, 94, 95],
   },
   {
     to: "/my-graduation-plan",
@@ -90,7 +90,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Your accepted graduation plan and exit-exam status.",
     roles: ["advising-student"],
     keywords: ["graduation", "plan", "exit exam"],
-    requirements: [108, 114],
+    workflows: [108, 114],
   },
   {
     to: "/roster",
@@ -98,7 +98,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Student roster with workflow status, search, and filters.",
     roles: ["advisor", "coordinator", "administrator"],
     keywords: ["roster", "student", "students", "workflow", "account", "activate", "deactivate"],
-    requirements: [6, 7, 8, 9, 10, 14, 50],
+    workflows: [6, 7, 8, 9, 10, 14, 50],
   },
   {
     to: "/advising",
@@ -106,7 +106,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Your assigned advising students, details, and requests.",
     roles: ["advisor"],
     keywords: ["advisee", "advisees", "advising", "slot-change", "extra hours"],
-    requirements: [43, 44, 45, 46, 47, 48, 58, 61, 83, 84, 96],
+    workflows: [43, 44, 45, 46, 47, 48, 58, 61, 83, 84, 96],
   },
   {
     to: "/pending-work",
@@ -114,7 +114,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Students and requests waiting on a workflow step.",
     roles: ["coordinator"],
     keywords: ["pending", "pending work", "blocking", "queue"],
-    requirements: [69, 122],
+    workflows: [69, 122],
   },
   {
     to: "/schedule-history",
@@ -122,7 +122,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Recorded schedule processing and reopening actions.",
     roles: ["coordinator", "administrator"],
     keywords: ["history", "activity", "audit", "processed", "reopened"],
-    requirements: [123, 124, 125, 126],
+    workflows: [123, 124, 125, 126],
   },
   {
     to: "/graduation-plans",
@@ -130,7 +130,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Graduation plans and exit-exam requests.",
     roles: ["advisor", "coordinator"],
     keywords: ["graduation", "plan", "plans", "exit exam"],
-    requirements: [103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113],
+    workflows: [103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113],
   },
   {
     to: "/courses",
@@ -138,7 +138,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Course catalogue: create, update, delete, and import courses.",
     roles: ["administrator"],
     keywords: ["course", "courses", "catalogue", "catalog", "import", "csv"],
-    requirements: [18, 19, 20, 21],
+    workflows: [18, 19, 20, 21],
   },
   {
     to: "/offerings",
@@ -146,7 +146,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Course offerings and their lecture, tutorial, and lab slots.",
     roles: ["administrator"],
     keywords: ["offering", "offerings", "slots", "publish", "duplicate"],
-    requirements: [22, 23, 24, 25, 26, 27],
+    workflows: [22, 23, 24, 25, 26, 27],
   },
   {
     to: "/terms",
@@ -154,7 +154,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Academic terms with registration and advising-season dates.",
     roles: ["administrator"],
     keywords: ["term", "terms", "semester", "deadline", "dates"],
-    requirements: [16, 17],
+    workflows: [16, 17],
   },
   {
     to: "/schedule-templates",
@@ -162,15 +162,15 @@ const pages: readonly PageDescriptor[] = [
     description: "Standard schedules for normal students by major, semester, and group.",
     roles: ["coordinator"],
     keywords: ["template", "templates", "standard schedule", "study group"],
-    requirements: [28, 29, 30, 31],
+    workflows: [28, 29, 30, 31],
   },
   {
     to: "/accounts/advisors",
     title: "Advisors",
-    description: "Add or remove advisors by GUC email.",
+    description: "Add or remove advisors by university email.",
     roles: ["coordinator"],
     keywords: ["advisor", "advisors", "add advisor", "remove advisor"],
-    requirements: [11, 12],
+    workflows: [11, 12],
   },
   {
     to: "/extra-hours",
@@ -178,7 +178,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Extra-hours requests with search, filters, and decisions.",
     roles: ["coordinator"],
     keywords: ["extra hours", "extra credit", "approve", "reject"],
-    requirements: [85, 86, 87, 88],
+    workflows: [85, 86, 87, 88],
   },
   {
     to: "/extra-hours/financial-records",
@@ -186,7 +186,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Extra-hours payments, deferred charges, and reversals.",
     roles: ["coordinator", "administrator"],
     keywords: ["financial", "records", "refund", "reversal", "payment", "export"],
-    requirements: [97, 98, 99, 100, 101, 102],
+    workflows: [97, 98, 99, 100, 101, 102],
   },
   {
     to: "/rooms",
@@ -258,7 +258,7 @@ const pages: readonly PageDescriptor[] = [
     description: "Review, search, and decide advisors' mandatory-course removal requests.",
     roles: ["coordinator"],
     keywords: ["mandatory", "removal", "mandatory_course_removal"],
-    requirements: [65, 66, 67, 68, 69],
+    workflows: [65, 66, 67, 68, 69],
   },
   {
     to: "/insights",
@@ -291,24 +291,24 @@ const pages: readonly PageDescriptor[] = [
 export function selectSuggestedPages(options: {
   role: ChronosRole;
   query: string;
-  requirementIds: readonly number[];
+  workflowIds: readonly number[];
   toolNames: readonly string[];
   limit?: number;
 }): AiSuggestedPage[] {
-  const { role, query, requirementIds, toolNames, limit = 3 } = options;
-  const reqSet = new Set(requirementIds);
+  const { role, query, workflowIds, toolNames, limit = 3 } = options;
+  const workflowSet = new Set(workflowIds);
   const haystack = `${query} ${toolNames.join(" ")}`.toLowerCase();
 
-  const scored: { page: PageDescriptor; score: number; matchedReq: number | undefined }[] = [];
+  const scored: { page: PageDescriptor; score: number; matchedWorkflow: number | undefined }[] = [];
   for (const page of pages) {
     if (!page.roles.includes(role)) continue;
     let score = 0;
-    let matchedReq: number | undefined;
+    let matchedWorkflow: number | undefined;
 
-    for (const reqId of page.requirements ?? []) {
-      if (reqSet.has(reqId)) {
+    for (const workflowId of page.workflows ?? []) {
+      if (workflowSet.has(workflowId)) {
         score += 10;
-        if (matchedReq === undefined) matchedReq = reqId;
+        if (matchedWorkflow === undefined) matchedWorkflow = workflowId;
       }
     }
     for (const kw of page.keywords) {
@@ -318,17 +318,17 @@ export function selectSuggestedPages(options: {
     }
 
     if (score > 0) {
-      scored.push({ page, score, matchedReq });
+      scored.push({ page, score, matchedWorkflow });
     }
   }
 
   return scored
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
-    .map(({ page, matchedReq }) => ({
+    .map(({ page, matchedWorkflow }) => ({
       to: page.to,
       title: page.title,
       description: page.description,
-      ...(matchedReq !== undefined ? { requirementId: matchedReq } : {}),
+      ...(matchedWorkflow !== undefined ? { workflowId: matchedWorkflow } : {}),
     }));
 }

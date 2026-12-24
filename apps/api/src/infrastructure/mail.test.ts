@@ -57,11 +57,11 @@ it("delivers a reset code through the configured SMTP transport", async () => {
   vi.stubEnv("SMTP_USER", "account");
   vi.stubEnv("SMTP_PASSWORD", "secret");
   vi.stubEnv("SMTP_REQUIRE_TLS", "false");
-  vi.stubEnv("SMTP_FROM", "Chronos <no-reply@guc.edu.eg>");
+  vi.stubEnv("SMTP_FROM", "Chronos <no-reply@chronos.example>");
   try {
-    await createMailer()("advisor@guc.edu.eg", "123456");
+    await createMailer()("advisor@chronos.example", "123456");
     expect(authenticated).toBe(true);
-    expect(recipient).toBe("RCPT TO:<advisor@guc.edu.eg>");
+    expect(recipient).toBe("RCPT TO:<advisor@chronos.example>");
     expect(message).toContain("Subject: Reset your Chronos password");
     expect(message).toContain("123456");
     expect(message).toContain("5 minutes");
@@ -101,24 +101,24 @@ it("rejects a server without STARTTLS when TLS is required", async () => {
   vi.stubEnv("SMTP_USER", "");
   vi.stubEnv("SMTP_PASSWORD", "");
   try {
-    await expect(createMailer()("advisor@guc.edu.eg", "123456")).rejects.toThrow();
+    await expect(createMailer()("advisor@chronos.example", "123456")).rejects.toThrow();
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 });
 
-it("sends the probation warning to the GUC address with the required text", async () => {
+it("sends the probation warning to the university address with the required text", async () => {
   const sendMail = vi.fn().mockResolvedValue({});
   const sendEmail = createProbationWarningMailer({ sendMail } as unknown as Pick<
     Transporter,
     "sendMail"
   >);
 
-  await sendEmail("chronos.test-student@student.guc.edu.eg", "Test Student");
+  await sendEmail("test-student@student.chronos.example", "Test Student");
 
   expect(sendMail).toHaveBeenCalledTimes(1);
   const message = sendMail.mock.calls[0]![0] as { to: string; subject: string; text: string };
-  expect(message.to).toBe("chronos.test-student@student.guc.edu.eg");
+  expect(message.to).toBe("test-student@student.chronos.example");
   expect(message.subject).toMatch(/probation/i);
   expect(message.text).toContain("Dear Test Student");
   expect(message.text).toMatch(/academic probation for two consecutive semesters/);

@@ -9,8 +9,8 @@ export const KNOWN_DEMO_ELIGIBILITY_HOURS: Readonly<Record<string, number>> = {
   "approved-installment-choice": 4,
   "history-paid": 5,
   "history-deferred": 6,
-  "req91-gateway-choice": 6,
-  "req120-pending-extra-hours": 3,
+  "gateway-gateway-choice": 6,
+  "coordinator-notice-pending-extra-hours": 3,
 };
 
 export function fixtureEligibilitySnapshot(requestedHours: number) {

@@ -151,7 +151,7 @@ function chooseGroups() {
   });
 }
 
-describe("REQ-28 standard template creation flow", () => {
+describe("Standard template creation flow", () => {
   it("includes every session of a teaching group while preserving other components", () => {
     expect(
       templateOfferingGroups(offering, "lecture").map(([group, slots]) => [group, slots.length]),

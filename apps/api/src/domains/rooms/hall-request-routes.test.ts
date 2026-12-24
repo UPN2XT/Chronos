@@ -34,14 +34,19 @@ it("sends student hall requests through club-head authorization while rejecting 
     );
   try {
     expect((await send()).status).toBe(401);
-    user = { id: "fictional-user", role: "advisor", active: false, email: "fictional@guc.edu.eg" };
+    user = {
+      id: "fictional-user",
+      role: "advisor",
+      active: false,
+      email: "fictional@chronos.example",
+    };
     expect((await send()).status).toBe(401);
     for (const role of ["normal-student", "advising-student"]) {
-      user = { ...user, role, active: true, email: "fictional@student.guc.edu.eg" };
+      user = { ...user, role, active: true, email: "fictional@student.chronos.example" };
       expect((await send()).status).toBe(403);
     }
     expect(submit).toHaveBeenCalledTimes(2);
-    user = { ...user, role: "advisor", active: true, email: "fictional@guc.edu.eg" };
+    user = { ...user, role: "advisor", active: true, email: "fictional@chronos.example" };
     expect((await send("https://untrusted.invalid")).status).toBe(403);
     expect(submit).toHaveBeenCalledTimes(2);
   } finally {

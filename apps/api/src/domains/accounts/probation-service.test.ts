@@ -89,7 +89,7 @@ vi.mock("./model.js", () => ({
       select: () => ({
         lean: async () => ({
           role: "advising-student",
-          email: "student@student.guc.edu.eg",
+          email: "student@student.chronos.example",
           name: "Test Student",
         }),
       }),
@@ -125,7 +125,7 @@ beforeEach(() => {
   mocks.warnings = [];
 });
 
-describe("REQ-118: Semester academic-standing recording", () => {
+describe("Semester academic-standing recording", () => {
   it("does not warn after the first probation semester", async () => {
     const queued = await recordSemesterAcademicStanding("student-1", "winter-2025", "probation");
 

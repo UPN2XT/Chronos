@@ -45,8 +45,8 @@ const { advisingStudentsQueryKey, fetchAdvisingStudents } = await import("./quer
 
 const options: AdvisingStudentFilterOptions = {
   advisors: [
-    { id: otherId, fullName: "Dr. Salma Adel", email: "salma@guc.edu.eg" },
-    { id: myId, fullName: "Dr. Ayman Mostafa", email: "ayman@guc.edu.eg" },
+    { id: otherId, fullName: "Dr. Salma Adel", email: "salma@chronos.example" },
+    { id: myId, fullName: "Dr. Ayman Mostafa", email: "ayman@chronos.example" },
   ],
   majors: ["CS", "DMET"],
   advisingReasons: ["probation", "failed-courses"],
@@ -57,13 +57,13 @@ const options: AdvisingStudentFilterOptions = {
 const mariam = {
   id: "student-1",
   fullName: "Mariam El-Sayed",
-  email: "mariam.elsayed@student.guc.edu.eg",
+  email: "mariam.elsayed@student.chronos.example",
   studentType: "advising-student",
   studentId: "64-12345",
   major: "CS",
   currentSemester: 6,
   academicStanding: "probation",
-  assignedAdvisor: { id: myId, fullName: "Dr. Ayman Mostafa", email: "ayman@guc.edu.eg" },
+  assignedAdvisor: { id: myId, fullName: "Dr. Ayman Mostafa", email: "ayman@chronos.example" },
   accountStatus: "active",
   schedule: { status: "draft", blockingStep: null, updatedAt: null },
 };
@@ -87,7 +87,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("REQ-52 advising student filter helpers", () => {
+describe("Advising student filter helpers", () => {
   it("sends only selected filters, together with the search", () => {
     expect(advisingStudentsQuery("", {})).toEqual({});
     expect(
@@ -152,7 +152,7 @@ describe("REQ-52 advising student filter helpers", () => {
   });
 });
 
-describe("REQ-52 advising students page filters", () => {
+describe("Advising students page filters", () => {
   it("opens details in a modal without replacing results and restores focus on close", () => {
     renderPage();
     const table = screen.getByRole("table");
@@ -169,7 +169,7 @@ describe("REQ-52 advising students page filters", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  it("shows the five labelled filters and the unfiltered REQ-50 list", () => {
+  it("shows the five labelled filters and the unfiltered list", () => {
     renderPage();
     for (const label of [
       "Advisor",
@@ -188,6 +188,7 @@ describe("REQ-52 advising students page filters", () => {
 
   it("lists My assigned students for the signed-in Advisor and other Advisors by name", () => {
     renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /^Filters/ }));
     const advisorOptions = within(select("Advisor"))
       .getAllByRole("option")
       .map((option) => [(option as HTMLOptionElement).value, option.textContent]);

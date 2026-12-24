@@ -85,7 +85,7 @@ function harness() {
   return { deps, run: createStandardTemplateCreator(deps) };
 }
 
-describe("REQ-28 standard template creation", () => {
+describe("Standard template creation", () => {
   it("validates term/course/offering snapshots and inserts inside the offering transaction", async () => {
     const { deps, run } = harness();
     expect(await run(input)).toEqual(created);

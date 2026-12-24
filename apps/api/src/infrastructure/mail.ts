@@ -1,3 +1,4 @@
+import { emailDomain } from "./config.js";
 import nodemailer, { type Transporter } from "nodemailer";
 
 function smtpBoolean(name: string, defaultValue = false) {
@@ -7,6 +8,8 @@ function smtpBoolean(name: string, defaultValue = false) {
   if (value === "false") return false;
   throw new Error(`${name} must be true or false.`);
 }
+
+const sender = () => process.env.SMTP_FROM ?? `Chronos <no-reply@${emailDomain("staff")}>`;
 
 function createTransport() {
   const port = Number(process.env.SMTP_PORT ?? 1025);
@@ -36,7 +39,7 @@ export function createMailer() {
   const transport = createTransport();
   return async (email: string, otp: string) => {
     await transport.sendMail({
-      from: process.env.SMTP_FROM ?? "Chronos <no-reply@guc.edu.eg>",
+      from: sender(),
       to: email,
       subject: "Reset your Chronos password",
       text: `Your Chronos password reset code is ${otp}. It expires in 5 minutes and can be used once. If you did not request this, ignore this email.`,
@@ -54,11 +57,11 @@ export function createAdvisorSystemChangeMailer() {
       ? "Added to System: Chronos Advisor Access"
       : "Removed from System: Chronos Advisor Access";
     const text = added
-      ? `Hello ${fullName},\n\nYou have been added to the Chronos advising system as an advisor. Sign in with your GUC email (${email}) to access advising workflows.\n\nChronos Academic Operations`
+      ? `Hello ${fullName},\n\nYou have been added to the Chronos advising system as an advisor. Sign in with your university email (${email}) to access advising workflows.\n\nChronos Academic Operations`
       : `Hello ${fullName},\n\nYou have been removed from the Chronos advising system. Your advisor access has been deactivated. If you believe this is a mistake, please contact your coordinator.\n\nChronos Academic Operations`;
 
     await transport.sendMail({
-      from: process.env.SMTP_FROM ?? "Chronos <no-reply@guc.edu.eg>",
+      from: sender(),
       to: email,
       subject,
       text,
@@ -85,7 +88,7 @@ Kind regards,
 Chronos Academic Operations`;
 
     await transport.sendMail({
-      from: process.env.SMTP_FROM ?? "Chronos <no-reply@guc.edu.eg>",
+      from: sender(),
       to: email,
       subject,
       text,

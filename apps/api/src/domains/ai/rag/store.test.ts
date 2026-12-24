@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { loadChronosKnowledgeBase } from "./parser.js";
+import { loadChronosKnowledgeBase } from "./knowledge-base.js";
 import { ChronosRagRetriever } from "./retriever.js";
 import { computeChunkHash, type RagVectorStore } from "./store.js";
 

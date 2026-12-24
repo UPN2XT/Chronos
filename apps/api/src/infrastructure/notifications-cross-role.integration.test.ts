@@ -16,12 +16,12 @@ import { slotChangeReviewService } from "../domains/requests/slot-change-review-
 import { calendarService } from "../domains/schedules/calendar-service.js";
 
 /**
- * REQ-117, REQ-119 and REQ-120 together: each step of a multi-role workflow must notify
- * exactly the role the workbook names (student, assigned advisor or coordinators) and no one
+ * Together: each step of a multi-role workflow must notify
+ * exactly the expected role (student, assigned advisor or coordinators) and no one
  * else. Per-requirement suites cover each producer in isolation.
  */
 describe.skipIf(!process.env.MONGODB_TEST_URI)(
-  "notifications across roles (REQ-117, REQ-119, REQ-120)",
+  "notifications across roles",
   { timeout: 60000 },
   () => {
     const databaseName = `chronos_demo_test_${randomUUID().replaceAll("-", "")}`;
@@ -196,7 +196,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
       ).toEqual({ [studentKey]: ["finance.extra-hours-decided"] });
     });
 
-    it("exit exam: the coordinator's decision on REQ-120's seeded request reaches only the student", async () => {
+    it("exit exam: the coordinator's decision on the seeded request reaches only the student", async () => {
       const studentKey = "advising-student-8";
       const request = await ExitExamRequest.findOne({
         studentUserId: account(studentKey).id,

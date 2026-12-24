@@ -1,4 +1,4 @@
-// Requirement 108: client-side mirror of the API's exit-exam eligibility rules.
+// Client-side mirror of the API's exit-exam eligibility rules.
 // The placement window is the advisor's current plan term rows, so removing a
 // season from the plan (e.g. Spring) immediately unlocks the exit-exam option
 // for a failed course that can only be taken in that season — even when the

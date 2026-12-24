@@ -62,7 +62,7 @@ describe("club-head hall eligibility", () => {
     models.AccountIdentity.findOneAndUpdate.mockReturnValue(
       query({
         name: "Fictional Student",
-        email: "student@student.guc.edu.eg",
+        email: "student@student.chronos.example",
         role: "normal-student",
       }),
     );
@@ -70,7 +70,7 @@ describe("club-head hall eligibility", () => {
     await expect(clubService.claimHead("student-user", session)).resolves.toEqual({
       id: "student-user",
       name: "Fictional Student",
-      email: "student@student.guc.edu.eg",
+      email: "student@student.chronos.example",
       role: "normal-student",
       active: true,
     });

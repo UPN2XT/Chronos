@@ -17,7 +17,7 @@ export async function createAcademicCourseRecordFixture(input: {
   });
 }
 
-/** Test fixture only: an approved mandatory-course removal, which REQ-61 excludes from candidates. */
+/** Test fixture only: an approved mandatory-course removal, which excludes the course from candidates. */
 export async function createApprovedMandatoryRemovalFixture(input: {
   studentUserId: string;
   courseCode: string;

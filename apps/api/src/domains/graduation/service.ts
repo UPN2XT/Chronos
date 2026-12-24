@@ -1,10 +1,10 @@
 import { Types } from "mongoose";
 import { GraduationPlan, ExitExamRequest } from "./model.js";
-import { notifyExitExamDecided, notifyGraduationPlanDecided } from "./req117-notifications.js";
+import { notifyExitExamDecided, notifyGraduationPlanDecided } from "./student-notifications.js";
 import {
   createExitExamRequestWithCoordinatorNotice,
   submitGraduationPlanWithCoordinatorNotice,
-} from "./req120-notifications.js";
+} from "./coordinator-notifications.js";
 import { AcademicCourseRecord } from "../advising/model.js";
 import { AccountIdentity, StudentProfile } from "../accounts/model.js";
 import { AcademicTerm } from "../terms/model.js";
@@ -48,16 +48,16 @@ export class GraduationPlanForbiddenError extends Error {
   }
 }
 
-/** The authenticated caller, used to enforce draft privacy (Requirement 106). */
+/** The authenticated caller, used to enforce draft privacy. */
 export interface PlanActor {
   role: string;
   id: string;
 }
 
 /**
- * Optional filters for the graduation plan list (Requirement 111). A Coordinator
+ * Optional filters for the graduation plan list. A Coordinator
  * can narrow the submitted plans by status, Advisor and submission date range.
- * Requirement 112: `search` matches a student ID, an Advisor's name or a GUC
+ * `search` matches a student ID, an Advisor's name or a university
  * email. Private drafts stay excluded because they are visible only to their
  * creating Advisor.
  */
@@ -74,7 +74,7 @@ function escapeRegExp(value: string) {
 }
 
 /**
- * Requirement 108 eligibility. An exit exam may replace exactly one remaining
+ * Eligibility. An exit exam may replace exactly one remaining
  * failed course, and only when that course cannot be placed in the next Winter,
  * Spring or Summer term: it is not offered in any of those terms, no term has a
  * valid placement left for it (credit-hour capacity), or an unsatisfied
@@ -257,7 +257,7 @@ export function createGraduationPlanService(
     updatePlanById: async (
       planId: string,
       doc: Record<string, unknown>,
-      // REQ-120: a submission is conditional and notifies Coordinators atomically.
+      // A submission is conditional and notifies Coordinators atomically.
       submission?: {
         advisorUserId: string;
         fromStatuses: readonly ("draft" | "rejected")[];
@@ -291,8 +291,8 @@ export function createGraduationPlanService(
     listPlansByFilter: async (filter: Record<string, unknown>) => {
       return GraduationPlan.find(filter).sort({ submittedAt: -1, updatedAt: -1 }).lean();
     },
-    // Requirement 112: resolve a search term to Advisor account ids matching
-    // the Advisor's name or GUC email.
+    // Resolve a search term to Advisor account ids matching
+    // the Advisor's name or university email.
     findAdvisorIdsMatchingSearch: async (term: string) => {
       const match = new RegExp(escapeRegExp(term), "i");
       return (
@@ -304,7 +304,7 @@ export function createGraduationPlanService(
           .lean()
       ).map((user) => user._id.toString());
     },
-    // Requirement 112: resolve a search term to student account ids whose
+    // Resolve a search term to student account ids whose
     // student ID contains the term.
     findStudentUserIdsMatchingSearch: async (term: string) => {
       const match = new RegExp(escapeRegExp(term), "i");
@@ -312,7 +312,7 @@ export function createGraduationPlanService(
         (profile) => profile.userId,
       );
     },
-    // Requirement 108: failed-attempt and exit-exam request storage.
+    // Failed-attempt and exit-exam request storage.
     listFailedCourseCodes: async (studentUserId: string) => {
       return AcademicCourseRecord.distinct("courseCode", {
         studentUserId,
@@ -334,23 +334,23 @@ export function createGraduationPlanService(
     saveExitExamRequest: async (
       doc: Record<string, unknown>,
     ): Promise<{ _id?: unknown; createdAt?: Date | string; updatedAt?: Date | string }> => {
-      // REQ-120: the pending request and its Coordinator notifications commit together.
+      // The pending request and its Coordinator notifications commit together.
       return createExitExamRequestWithCoordinatorNotice(doc);
     },
     listExitExamRequestsByStudent: async (studentUserId: string) => {
       return ExitExamRequest.find({ studentUserId }).sort({ createdAt: -1, updatedAt: -1 }).lean();
     },
-    // Requirement 109: Coordinator decision on a pending exit-exam request.
+    // Coordinator decision on a pending exit-exam request.
     findExitExamRequestById: async (requestId: string) => {
       if (!Types.ObjectId.isValid(requestId)) return null;
       return ExitExamRequest.findById(requestId).lean();
     },
-    // Requirement 113: Coordinator decision on a submitted graduation plan.
+    // Coordinator decision on a submitted graduation plan.
     // Conditional on the submitted status so two Coordinators cannot both
     // decide the same plan.
     decidePlanById: async (planId: string, doc: Record<string, unknown>) => {
       if (!Types.ObjectId.isValid(planId)) return null;
-      // REQ-117: the conditional decision and the student's notification commit together.
+      // The conditional decision and the student's notification commit together.
       return GraduationPlan.db.transaction(async (session) => {
         const updated = await GraduationPlan.findOneAndUpdate(
           { _id: planId, status: "submitted" },
@@ -376,14 +376,14 @@ export function createGraduationPlanService(
           { $set: doc },
           { returnDocument: "after", session },
         ).lean();
-        // REQ-117: notify the request's own student in the decision transaction.
+        // Notify the request's own student in the decision transaction.
         if (updated) await notifyExitExamDecided(updated, session);
         return updated;
       });
     },
   },
 ) {
-  // isDraft (Requirement 106) relaxes the completeness rules so an unfinished
+  // isDraft relaxes the completeness rules so an unfinished
   // plan can be saved as a private draft. Term-level rules (offered season,
   // credit-hour limit, prerequisite ordering among assigned courses) still apply.
   async function validateAndComputeTerms(
@@ -616,7 +616,7 @@ export function createGraduationPlanService(
 
           // The prerequisite is neither completed, currently taken, nor assigned to
           // any term yet. A private draft may still be saved and the prerequisite can
-          // be scheduled later (Requirement 106).
+          // be scheduled later.
           if (isDraft) {
             continue;
           }
@@ -630,7 +630,7 @@ export function createGraduationPlanService(
 
     // 5. Check that EVERY remaining course is assigned (unless covered by approved exit exam).
     // A private draft may be saved while unfinished, so this completeness rule is
-    // skipped when isDraft is true (Requirement 106).
+    // skipped when isDraft is true.
     if (!isDraft) {
       for (const [code, course] of remainingCourseMap.entries()) {
         if (assignedCourseCodes.has(code)) continue;
@@ -754,7 +754,7 @@ export function createGraduationPlanService(
       );
     }
 
-    // Requirement 113: a rejected plan is back with its creating Advisor as a
+    // A rejected plan is back with its creating Advisor as a
     // private draft that can be corrected, so it updates like any other draft.
     if (existingPlan.status !== "draft" && existingPlan.status !== "rejected") {
       throw new GraduationPlanValidationError("A submitted plan cannot be updated.");
@@ -847,7 +847,7 @@ export function createGraduationPlanService(
       deps.getAcademicHistory(studentUserId),
       deps.findPlanByStudent(studentUserId),
       deps.getAcademicTerms(),
-      // Requirement 108: failed attempts and the latest exit-exam request.
+      // Failed attempts and the latest exit-exam request.
       deps.listFailedCourseCodes(studentUserId),
       deps.findLatestExitExamRequest(studentUserId),
     ]);
@@ -941,7 +941,7 @@ export function createGraduationPlanService(
       };
     }
 
-    // Requirement 106: a private draft is visible only to the advisor who created it.
+    // A private draft is visible only to the advisor who created it.
     // It stays hidden from Coordinators, the student and other Advisors until submitted.
     if (
       existingPlan &&
@@ -951,7 +951,7 @@ export function createGraduationPlanService(
       existingPlan = null;
     }
 
-    // Requirement 114: the plan becomes visible to the advising student only
+    // The plan becomes visible to the advising student only
     // after Coordinator acceptance. Draft, submitted and rejected plans stay
     // hidden from the student — a rejection returns the plan to its creating
     // Advisor as a private draft that can be corrected and resubmitted.
@@ -959,7 +959,7 @@ export function createGraduationPlanService(
       existingPlan = null;
     }
 
-    // Requirement 108: expose the failed remaining courses, exit-exam eligibility
+    // Expose the failed remaining courses, exit-exam eligibility
     // and the student's latest exit-exam request so an Advisor can request an
     // exit exam for the one failed course that cannot be placed.
     const exitExamEligibility = computeExitExamEligibility({
@@ -1048,7 +1048,7 @@ export function createGraduationPlanService(
     return context.existingPlan;
   }
 
-  // Requirement 110: list the graduation plans visible to the caller. An Advisor
+  // List the graduation plans visible to the caller. An Advisor
   // sees every plan they created, private drafts included. A Coordinator sees
   // every submitted, accepted or rejected plan from all advisors. Private drafts
   // remain visible only to their creating Advisor.
@@ -1062,7 +1062,7 @@ export function createGraduationPlanService(
       filter = { advisorUserId: actor.id };
     } else if (actor.role === "coordinator") {
       // A coordinator only ever sees submitted or decided plans; private
-      // drafts stay hidden (Requirement 106/110).
+      // drafts stay hidden.
       filter = { status: { $in: ["submitted", "accepted", "rejected"] } };
     } else {
       throw new GraduationPlanForbiddenError(
@@ -1070,7 +1070,7 @@ export function createGraduationPlanService(
       );
     }
 
-    // Requirement 111: optional filters, combined with AND semantics on top of
+    // Optional filters, combined with AND semantics on top of
     // the role-based visibility above.
     if (filters.status) {
       if (actor.role === "coordinator") {
@@ -1085,8 +1085,8 @@ export function createGraduationPlanService(
       filter.advisorUserId = filters.advisorUserId;
     }
 
-    // Requirement 112: a Coordinator searches the submitted plans by student
-    // ID, Advisor name or GUC email. The term is resolved to account ids and
+    // A Coordinator searches the submitted plans by student
+    // ID, Advisor name or university email. The term is resolved to account ids and
     // applied with OR semantics inside the search, AND semantics with the
     // other filters.
     if (actor.role === "coordinator" && filters.search?.trim()) {
@@ -1192,7 +1192,7 @@ export function createGraduationPlanService(
       );
     }
 
-    // Requirement 113: a rejected plan is a private draft again and can be
+    // A rejected plan is a private draft again and can be
     // deleted like any other draft.
     if (existingPlan.status !== "draft" && existingPlan.status !== "rejected") {
       throw new GraduationPlanValidationError("A submitted plan cannot be deleted.");
@@ -1206,7 +1206,7 @@ export function createGraduationPlanService(
     };
   }
 
-  // Requirement 107: submit a finalized graduation plan for the Coordinator's
+  // Submit a finalized graduation plan for the Coordinator's
   // decision. Submission is allowed only when every remaining course is assigned
   // to the next Winter, Spring or Summer term, or when the only unassigned failed
   // course has an approved exit-exam request. The plan becomes read-only (status
@@ -1234,7 +1234,7 @@ export function createGraduationPlanService(
       );
     }
 
-    // Requirement 113: a rejected plan behaves as a private draft again, so
+    // A rejected plan behaves as a private draft again, so
     // the creating Advisor may correct it and resubmit it (or resubmit it
     // unchanged).
     if (existingPlan.status !== "draft" && existingPlan.status !== "rejected") {
@@ -1281,7 +1281,7 @@ export function createGraduationPlanService(
         totalCreditHours: totalPlanHours,
         exitExamCourseCode: exitExamCourseCode ?? null,
         submittedAt,
-        // A resubmission starts a fresh decision cycle (Requirement 113).
+        // A resubmission starts a fresh decision cycle.
         responseNote: null,
         decidedAt: null,
         decidedBy: null,
@@ -1322,11 +1322,11 @@ export function createGraduationPlanService(
     };
   }
 
-  // Requirement 108: an Advisor requests an exit exam for an advising student
+  // An Advisor requests an exit exam for an advising student
   // who has exactly one remaining failed course that cannot be repeated before
   // graduation. The request identifies the course and explains why it cannot be
   // placed in the next Winter, Spring or Summer term. It stays pending until the
-  // Coordinator approves or rejects it (Requirement 109).
+  // Coordinator approves or rejects it.
   async function requestExitExam(
     advisorUserId: string,
     studentUserId: string,
@@ -1435,7 +1435,7 @@ export function createGraduationPlanService(
     };
   }
 
-  // Requirement 108: list an advising student's exit-exam requests, newest
+  // List an advising student's exit-exam requests, newest
   // first. Advisors and Coordinators may view any advising student; the student
   // themself may view their own requests.
   async function listExitExamRequests(
@@ -1490,7 +1490,7 @@ export function createGraduationPlanService(
     });
   }
 
-  // Requirement 109: a Coordinator approves or rejects a pending exit-exam
+  // A Coordinator approves or rejects a pending exit-exam
   // request and provides a response note for the Advisor. Approval allows the
   // course to be represented by an exit exam in the graduation plan; rejection
   // requires the Advisor to place the course in a valid term before submitting
@@ -1563,7 +1563,7 @@ export function createGraduationPlanService(
     };
   }
 
-  // Requirement 113: a Coordinator accepts or rejects a submitted graduation
+  // A Coordinator accepts or rejects a submitted graduation
   // plan and provides a response note. Acceptance confirms that the student can
   // complete the remaining graduation requirements within one year. Rejection
   // returns the plan to its creating Advisor as a private draft that can be

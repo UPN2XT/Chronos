@@ -83,6 +83,37 @@ describe("role navigation", () => {
       screen.getByRole("button", { name: "Collapse sidebar" }).getAttribute("aria-expanded"),
     ).toBe("true");
   });
+  it("keeps the sidebar entry current on the pages behind its tabs", () => {
+    account.role = "coordinator";
+    for (const [path, entry] of [
+      ["/mandatory-course-removal-requests", "Slot changes"],
+      ["/extra-hours/finance-summary", "Extra hours"],
+      ["/room-management/closures", "Manage rooms"],
+    ] as const) {
+      render(
+        <MemoryRouter initialEntries={[path]}>
+          <WorkspaceLayout />
+        </MemoryRouter>,
+      );
+      const current = within(screen.getByRole("navigation", { name: "Main navigation" }))
+        .getAllByRole("link")
+        .filter((link) => link.getAttribute("aria-current") === "page");
+      expect(current.map((link) => link.textContent)).toEqual([entry]);
+      cleanup();
+    }
+  });
+  it("explains the open page from the help button", () => {
+    account.role = "coordinator";
+    render(
+      <MemoryRouter initialEntries={["/pending-work"]}>
+        <WorkspaceLayout />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getAllByRole("button", { name: "How this page works" })[0]!);
+    const panel = screen.getByRole("dialog");
+    expect(within(panel).getByRole("heading", { name: "Pending work" })).toBeTruthy();
+    expect(within(panel).getByText("Awaiting payment choice")).toBeTruthy();
+  });
   it.each([
     [
       "normal-student",
@@ -96,7 +127,7 @@ describe("role navigation", () => {
     ],
     [
       "advisor",
-      ["/roster", "/advising"],
+      ["/advising", "/slot-change-requests", "/graduation-plans"],
       [
         "/schedule",
         "/courses",
@@ -113,7 +144,7 @@ describe("role navigation", () => {
         "/schedule-templates",
         "/accounts/advisors",
         "/extra-hours",
-        "/extra-hours/financial-records",
+        "/slot-change-requests",
       ],
       ["/advising", "/courses", "/wallet"],
     ],

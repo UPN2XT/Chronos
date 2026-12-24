@@ -18,7 +18,7 @@ let database: MongoMemoryReplSet;
 const student = {
   id: "omar-ahmed",
   name: "Omar Ahmed",
-  email: "chronos.normal-student@student.guc.edu.eg",
+  email: "normal-student@student.chronos.example",
   role: "normal-student",
   active: true,
 };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RegisteredCourse, ScheduleSlot, StudentScheduleView } from "./queries";
 
-describe("registered courses and slot details presentation (REQ-33)", () => {
+describe("registered courses and slot details presentation", () => {
   const sampleLecture: ScheduleSlot = {
     type: "lecture",
     groupNumber: "L1",

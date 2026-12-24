@@ -1,13 +1,12 @@
 {
   "name": "chronos",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
+  "description": "University scheduling and academic advising platform",
   "scripts": {
     "demo:init": "tsx scripts/create-users.ts",
     "demo:delete": "tsx scripts/delete-users.ts",
     "insights:term-recommendations": "tsx scripts/insights-term-recommendations.ts",
-    "users:create": "tsx scripts/create-users.ts",
-    "users:delete": "tsx scripts/delete-users.ts",
     "dev": "pnpm api:generate && pnpm --parallel --filter @chronos/api --filter @chronos/web dev",
     "api:generate": "pnpm --filter @chronos/api generate:openapi && openapi-typescript apps/api/openapi.json -o apps/web/src/shared/api/schema.d.ts",
     "lint": "oxlint apps",
@@ -16,7 +15,9 @@
     "typecheck": "pnpm api:generate && pnpm -r --if-present typecheck && tsc -p tsconfig.scripts.json",
     "test:all": "pnpm -r --if-present test",
     "build": "pnpm api:generate && pnpm -r --if-present build",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:all && pnpm build"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:all && pnpm build",
+    "start": "pnpm --filter @chronos/api start",
+    "staff:create": "pnpm --filter @chronos/api staff:create"
   },
   "devDependencies": {
     "@types/node": "^24.19.0",
@@ -28,6 +29,9 @@
     "tsx": "^4.23.15",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.0.2"
+  },
+  "engines": {
+    "node": ">=22.12"
   },
   "packageManager": "pnpm@11.21.0"
 }

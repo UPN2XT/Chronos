@@ -46,7 +46,7 @@ describe("profile authorization boundary", () => {
     const user = {
       id: "self",
       name: "My Name",
-      email: `self@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+      email: `self@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
       role,
       active: true,
     };
@@ -82,7 +82,7 @@ describe("profile authorization boundary", () => {
     ).toBe(404);
   });
 
-  it.each([null, { user: { email: "staff@guc.edu.eg", role: "advisor", active: false } }])(
+  it.each([null, { user: { email: "staff@chronos.example", role: "advisor", active: false } }])(
     "blocks missing or inactive sessions",
     async (session) => {
       const auth = { api: { getSession: async () => session } } as unknown as Auth;
@@ -111,7 +111,7 @@ describe("profile authorization boundary", () => {
         const user = {
           id: "staff-1",
           name: "Staff Member",
-          email: `${role}@guc.edu.eg`,
+          email: `${role}@chronos.example`,
           role,
           active: true,
         };
@@ -140,7 +140,7 @@ describe("profile authorization boundary", () => {
         const user = {
           id: "user-1",
           name: "Non Admin User",
-          email: `user@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+          email: `user@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
           role,
           active: true,
         };
@@ -166,7 +166,7 @@ describe("profile authorization boundary", () => {
       const user = {
         id: "advisor",
         name: "Advisor",
-        email: "advisor@guc.edu.eg",
+        email: "advisor@chronos.example",
         role: "advisor",
         active: true,
       };
@@ -210,7 +210,7 @@ describe("profile authorization boundary", () => {
       const user = {
         id: "staff-1",
         name: "Staff Member",
-        email: "coordinator@guc.edu.eg",
+        email: "coordinator@chronos.example",
         role: "coordinator" as const,
         active: true,
       };
@@ -237,7 +237,7 @@ describe("profile authorization boundary", () => {
       const user = {
         id: "staff-1",
         name: "Staff Member",
-        email: "administrator@guc.edu.eg",
+        email: "administrator@chronos.example",
         role: "administrator" as const,
         active: true,
       };
@@ -253,12 +253,12 @@ describe("profile authorization boundary", () => {
       const address = server.address() as { port: number };
 
       const response = await fetch(
-        `http://127.0.0.1:${address.port}/api/accounts/students?q=student@student.guc.edu.eg`,
+        `http://127.0.0.1:${address.port}/api/accounts/students?q=student@student.chronos.example`,
       );
 
       expect(response.status).toBe(200);
       expect(getAllStudents).toHaveBeenCalledWith({
-        search: "student@student.guc.edu.eg",
+        search: "student@student.chronos.example",
       });
     });
 
@@ -266,7 +266,7 @@ describe("profile authorization boundary", () => {
       const user = {
         id: "staff-1",
         name: "Staff Member",
-        email: "coordinator@guc.edu.eg",
+        email: "coordinator@chronos.example",
         role: "coordinator" as const,
         active: true,
       };
@@ -291,11 +291,11 @@ describe("profile authorization boundary", () => {
       expect(getAllStudents).not.toHaveBeenCalled();
     });
 
-    it("passes all REQ-8 filter parameters to getAllStudents", async () => {
+    it("passes all filter parameters to getAllStudents", async () => {
       const user = {
         id: "staff-1",
         name: "Staff Member",
-        email: "coordinator@guc.edu.eg",
+        email: "coordinator@chronos.example",
         role: "coordinator" as const,
         active: true,
       };
@@ -343,7 +343,7 @@ describe("profile authorization boundary", () => {
       const user = {
         id: "staff-1",
         name: "Staff Member",
-        email: "coordinator@guc.edu.eg",
+        email: "coordinator@chronos.example",
         role: "coordinator" as const,
         active: true,
       };
@@ -383,7 +383,7 @@ describe("profile authorization boundary", () => {
     const mockStudent = {
       id: "student-123",
       fullName: "Mariam El-Sayed",
-      email: "mariam.elsayed@student.guc.edu.eg",
+      email: "mariam.elsayed@student.chronos.example",
       studentType: "advising-student" as const,
       studentId: "64-15201",
       accountStatus: "active" as const,
@@ -403,7 +403,7 @@ describe("profile authorization boundary", () => {
       assignedAdvisor: {
         id: "advisor-1",
         fullName: "Dr. Ayman Mostafa",
-        email: "ayman.mostafa@guc.edu.eg",
+        email: "ayman.mostafa@chronos.example",
       },
       advisingReasons: ["Academic Probation (GPA 1.94)"],
       schedule: {
@@ -417,7 +417,7 @@ describe("profile authorization boundary", () => {
       const user = {
         id: "advisor",
         name: "Advisor",
-        email: "advisor@guc.edu.eg",
+        email: "advisor@chronos.example",
         role: "advisor",
         active: true,
       };
@@ -442,7 +442,7 @@ describe("profile authorization boundary", () => {
         const user = {
           id: "staff-1",
           name: "Staff Member",
-          email: `${role}@guc.edu.eg`,
+          email: `${role}@chronos.example`,
           role,
           active: true,
         };
@@ -475,7 +475,7 @@ describe("profile authorization boundary", () => {
       const user = {
         id: "staff-1",
         name: "Staff Member",
-        email: "coordinator@guc.edu.eg",
+        email: "coordinator@chronos.example",
         role: "coordinator" as const,
         active: true,
       };
@@ -508,7 +508,7 @@ describe("profile authorization boundary", () => {
         const user = {
           id: "user-1",
           name: "Non Admin User",
-          email: `user@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+          email: `user@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
           role,
           active: true,
         };
@@ -565,29 +565,31 @@ describe("profile authorization boundary", () => {
       const user = {
         id: "coordinator-1",
         name: "Coordinator",
-        email: "coordinator@guc.edu.eg",
+        email: "coordinator@chronos.example",
         role: "coordinator" as const,
         active: true,
       };
       const auth = { api: { getSession: async () => ({ user }) } } as unknown as Auth;
       const getAdvisorCandidate = vi
         .fn()
-        .mockRejectedValueOnce(new AdvisorServiceError("No account with entered GUC email", 404))
+        .mockRejectedValueOnce(
+          new AdvisorServiceError("No account with entered university email", 404),
+        )
         .mockRejectedValueOnce(new Error("database unavailable"));
       server = createApp(auth, { profiles: { getAdvisorCandidate } }).listen(0, "127.0.0.1");
       await new Promise<void>((resolve) => server!.once("listening", resolve));
       const address = server.address() as { port: number };
-      const url = `http://127.0.0.1:${address.port}/api/accounts/advisors/lookup?email=missing@guc.edu.eg`;
+      const url = `http://127.0.0.1:${address.port}/api/accounts/advisors/lookup?email=missing@chronos.example`;
 
       expect((await fetch(url)).status).toBe(404);
       expect((await fetch(url)).status).toBe(500);
     });
 
-    it("allows a coordinator to look up an advisor candidate by GUC email", async () => {
+    it("allows a coordinator to look up an advisor candidate by university email", async () => {
       const user = {
         id: "coordinator-1",
         name: "Dr. Karim Mostafa",
-        email: "coordinator@guc.edu.eg",
+        email: "coordinator@chronos.example",
         role: "coordinator" as const,
         active: true,
       };
@@ -610,7 +612,7 @@ describe("profile authorization boundary", () => {
       const address = server.address() as { port: number };
 
       const response = await fetch(
-        `http://127.0.0.1:${address.port}/api/accounts/advisors/lookup?email=salma@guc.edu.eg`,
+        `http://127.0.0.1:${address.port}/api/accounts/advisors/lookup?email=salma@chronos.example`,
       );
 
       expect(response.status).toBe(200);
@@ -618,14 +620,14 @@ describe("profile authorization boundary", () => {
         fullName: "Salma Adel",
       });
 
-      expect(getAdvisorCandidate).toHaveBeenCalledWith("salma@guc.edu.eg");
+      expect(getAdvisorCandidate).toHaveBeenCalledWith("salma@chronos.example");
     });
 
-    it("allows a coordinator to add an advisor by GUC email", async () => {
+    it("allows a coordinator to add an advisor by university email", async () => {
       const user = {
         id: "coordinator-1",
         name: "Dr. Karim Mostafa",
-        email: "coordinator@guc.edu.eg",
+        email: "coordinator@chronos.example",
         role: "coordinator" as const,
         active: true,
       };
@@ -637,7 +639,7 @@ describe("profile authorization boundary", () => {
       const addAdvisor = vi.fn(async (_auth: Auth, _email: string) => ({
         id: "advisor-1",
         fullName: "Salma Adel",
-        email: "salma@guc.edu.eg",
+        email: "salma@chronos.example",
       }));
 
       server = createApp(auth, {
@@ -655,7 +657,7 @@ describe("profile authorization boundary", () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: "salma@guc.edu.eg",
+          email: "salma@chronos.example",
         }),
       });
 
@@ -664,17 +666,17 @@ describe("profile authorization boundary", () => {
       expect(await response.json()).toEqual({
         id: "advisor-1",
         fullName: "Salma Adel",
-        email: "salma@guc.edu.eg",
+        email: "salma@chronos.example",
       });
 
-      expect(addAdvisor).toHaveBeenCalledWith(auth, "salma@guc.edu.eg");
+      expect(addAdvisor).toHaveBeenCalledWith(auth, "salma@chronos.example");
     });
 
-    it("allows a coordinator to remove an advisor by GUC email", async () => {
+    it("allows a coordinator to remove an advisor by university email", async () => {
       const user = {
         id: "coordinator-1",
         name: "Dr. Karim Mostafa",
-        email: "coordinator@guc.edu.eg",
+        email: "coordinator@chronos.example",
         role: "coordinator" as const,
         active: true,
       };
@@ -686,7 +688,7 @@ describe("profile authorization boundary", () => {
       const removeAdvisor = vi.fn(async (_auth: Auth, _email: string) => ({
         id: "advisor-1",
         fullName: "Salma Adel",
-        email: "salma@guc.edu.eg",
+        email: "salma@chronos.example",
       }));
 
       server = createApp(auth, {
@@ -704,7 +706,7 @@ describe("profile authorization boundary", () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: "salma@guc.edu.eg",
+          email: "salma@chronos.example",
         }),
       });
 
@@ -713,10 +715,10 @@ describe("profile authorization boundary", () => {
       expect(await response.json()).toEqual({
         id: "advisor-1",
         fullName: "Salma Adel",
-        email: "salma@guc.edu.eg",
+        email: "salma@chronos.example",
       });
 
-      expect(removeAdvisor).toHaveBeenCalledWith(auth, "salma@guc.edu.eg");
+      expect(removeAdvisor).toHaveBeenCalledWith(auth, "salma@chronos.example");
     });
   });
 
@@ -726,7 +728,7 @@ describe("profile authorization boundary", () => {
       const user = {
         id: "user-1",
         name: "Non Coordinator",
-        email: `user@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+        email: `user@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
         role,
         active: true,
       };
@@ -752,7 +754,7 @@ describe("profile authorization boundary", () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: "salma@guc.edu.eg",
+          email: "salma@chronos.example",
         }),
       });
 
@@ -783,7 +785,7 @@ describe("profile authorization boundary", () => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        email: "salma@guc.edu.eg",
+        email: "salma@chronos.example",
       }),
     });
 
@@ -795,7 +797,7 @@ describe("profile authorization boundary", () => {
     const user = {
       id: "coordinator-1",
       name: "Dr. Karim Mostafa",
-      email: "coordinator@guc.edu.eg",
+      email: "coordinator@chronos.example",
       role: "coordinator" as const,
       active: true,
     };
@@ -829,12 +831,12 @@ describe("profile authorization boundary", () => {
     expect(addAdvisor).not.toHaveBeenCalled();
   });
 
-  describe("REQ-10 account activation and deactivation", () => {
+  describe("Account activation and deactivation", () => {
     it("allows administrators to activate or deactivate a user account", async () => {
       const user = {
         id: "staff-1",
         name: "Admin User",
-        email: "administrator@guc.edu.eg",
+        email: "administrator@chronos.example",
         role: "administrator" as const,
         active: true,
       };
@@ -844,7 +846,7 @@ describe("profile authorization boundary", () => {
       const setAccountStatus = vi.fn(async () => ({
         id: "student-123",
         fullName: "Mariam El-Sayed",
-        email: "mariam.elsayed@student.guc.edu.eg",
+        email: "mariam.elsayed@student.chronos.example",
         role: "advising-student" as const,
         accountStatus: "inactive" as const,
       }));
@@ -875,7 +877,7 @@ describe("profile authorization boundary", () => {
       expect(await response.json()).toEqual({
         id: "student-123",
         fullName: "Mariam El-Sayed",
-        email: "mariam.elsayed@student.guc.edu.eg",
+        email: "mariam.elsayed@student.chronos.example",
         role: "advising-student",
         accountStatus: "inactive",
       });
@@ -891,7 +893,7 @@ describe("profile authorization boundary", () => {
         const user = {
           id: "user-1",
           name: "Non Admin User",
-          email: `user@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+          email: `user@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
           role,
           active: true,
         };
@@ -928,7 +930,7 @@ describe("profile authorization boundary", () => {
       const user = {
         id: "staff-1",
         name: "Admin User",
-        email: "administrator@guc.edu.eg",
+        email: "administrator@chronos.example",
         role: "administrator" as const,
         active: true,
       };

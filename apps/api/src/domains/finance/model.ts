@@ -49,7 +49,7 @@ const extraHoursCourseSchema = new Schema(
   { _id: false },
 );
 
-/** Immutable academic eligibility evidence captured at REQ-83 submission (REQ-84). */
+/** Immutable academic eligibility evidence captured at submission. */
 const extraHoursEligibilitySnapshotSchema = new Schema(
   {
     academicStanding: {
@@ -96,7 +96,7 @@ const extraHoursRequestSchema = new Schema(
     requestedHours: { type: Number, min: 1, default: null, immutable: true },
     totalCost: { type: Number, required: true, min: 0, immutable: true },
     // Optional in persistence so historical pre-snapshot documents remain readable.
-    // Current REQ-83/REQ-120 creation always supplies a complete immutable snapshot.
+    // Current creation always supplies a complete immutable snapshot.
     eligibilitySnapshot: {
       type: extraHoursEligibilitySnapshotSchema,
       required: false,
@@ -119,7 +119,7 @@ const extraHoursRequestSchema = new Schema(
     withdrawnByUserId: { type: String, default: null, immutable: true },
     cancelledAt: { type: Date, default: null },
     cancelledByUserId: { type: String, default: null },
-    // REQ-96/REQ-102: an Advisor's request that a paid or unpaid-deferred request be
+    // An Advisor's request that a paid or unpaid-deferred request be
     // reversed. It does not change `status`; the Coordinator's reversal still moves
     // the request to `cancelled`. Set once, by the requesting Advisor, in one transaction.
     reversalRequestedAt: { type: Date, default: null },

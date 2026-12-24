@@ -69,8 +69,8 @@ Source: [NN/g, data tables](https://www.nngroup.com/articles/data-tables/).
   the secondary line in `cellSecondary`, for example name over email or course
   over code.
 - Move detail that isn't needed to scan or decide into the row's detail view
-  (drawer, dialog or detail page). Don't delete information the workbook
-  requires. Move it.
+  (drawer, dialog or detail page). Don't delete information people need.
+  Move it.
 - Show status as one small `badge.*` with a text label. Never use colour alone.
   Use one badge a row where possible.
 - Right-align numbers with `tableNumeric` (`tabular-nums`). Match the header

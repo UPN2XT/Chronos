@@ -53,7 +53,7 @@ function renderPage() {
   );
 }
 
-describe("REQ-43 staff slot-change request page", () => {
+describe("Staff slot-change request page", () => {
   it("shows populated student, course, slot, date and status details for an Advisor", async () => {
     vi.spyOn(apiClient, "GET").mockResolvedValue({
       data: [slotChangeRequest],

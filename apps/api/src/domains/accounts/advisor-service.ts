@@ -1,3 +1,4 @@
+import { hasEmailDomain } from "../../infrastructure/config.js";
 import type { Auth } from "../../infrastructure/auth.js";
 import {
   createAdvisorSystemChangeMailer,
@@ -23,8 +24,8 @@ export class AdvisorServiceError extends Error {
 
 function normalizeAdvisorEmail(email: string) {
   const normalizedEmail = email.trim().toLowerCase();
-  if (!/^[^\s@]+@guc\.edu\.eg$/i.test(normalizedEmail)) {
-    throw new AdvisorServiceError("Invalid advisor GUC email", 400);
+  if (!hasEmailDomain(normalizedEmail, "staff")) {
+    throw new AdvisorServiceError("Invalid advisor university email", 400);
   }
   return normalizedEmail;
 }
@@ -32,7 +33,7 @@ function normalizeAdvisorEmail(email: string) {
 export async function getAdvisorCandidate(email: string) {
   const normalizedEmail = normalizeAdvisorEmail(email);
   const user = await AccountIdentity.findOne({ email: normalizedEmail }).select("name").lean();
-  if (!user) throw new AdvisorServiceError("No account with entered GUC email", 404);
+  if (!user) throw new AdvisorServiceError("No account with entered university email", 404);
   return { fullName: user.name ?? "" };
 }
 

@@ -7,7 +7,7 @@ semester when an academic term starts.
 
 All AI output is **advisory only**: it is labelled as AI-generated with its model and UTC
 generation time, cites the underlying metric or record fact, and never modifies academic records,
-standings, schedules, or workflows. Workbook academic rules (credit-hour allowances, probation,
+standings, schedules, or workflows. Academic rules (credit-hour allowances, probation,
 prerequisites, offering seasons, and bachelor project eligibility) apply to every recommendation.
 
 ## Access and scope rules
@@ -47,9 +47,9 @@ Backend Zod schemas in `apps/api/src/domains/insights/contract.ts` are the sourc
 Write endpoints (`POST .../regenerate`) enforce the same trusted `Origin` check as other Chronos
 mutations. There is no client-accessible endpoint to trigger the per-semester notification batch.
 
-## GUC GPA scale and trend metrics
+## GPA scale (German 0.7–5.0) and trend metrics
 
-Chronos uses the GUC GPA scale where **lower is better** (`A+ = 0.7`, `A = 1.0`, `A- = 1.3`,
+Chronos uses the GPA scale (German 0.7–5.0) where **lower is better** (`A+ = 0.7`, `A = 1.0`, `A- = 1.3`,
 `B+ = 1.7`, `B = 2.0`, `B- = 2.3`, `C+ = 2.7`, `C = 3.0`, `C- = 3.3`, `D+ = 3.7`, `D = 4.0`,
 `F = 5.0`), and **probation is GPA 3.70 or above**. Charts, axes, and copy reflect this direction
 so higher values visually indicate worsening standing.
@@ -87,12 +87,12 @@ their `StudentDetailsDrawer`.
 ### Zero-PII boundary
 
 - **Group analysis (`POST /api/insights/group-analysis/regenerate`):** receives only aggregated
-  metrics for the requester's current scope and filters. No student names, GUC student IDs,
+  metrics for the requester's current scope and filters. No student names, student IDs,
   emails, or records outside the requester's scope are sent to the model.
 - **Per-student recommendations & per-semester notifications:** receive only an
   `AnonymizedStudentAcademicRecord` for that single student (academic standing, major, semester,
   anonymized term course results, remaining courses, and backend-computed rule constraints).
-  Student names, GUC student IDs, emails, and advisor identities are stripped before any model
+  Student names, student IDs, emails, and advisor identities are stripped before any model
   call.
 
 ### Rules-first grounding
@@ -226,52 +226,36 @@ pnpm insights:term-recommendations --term <academicTermId>
 `apps/api/src/domains/insights/demo-insights.ts` extends `pnpm demo:init` and `pnpm demo:delete`
 using `demoSeedTag` (`chronos-auth-demo-v1`) so all insights demo records are idempotent on rerun
 and cleanly removable without affecting unrelated accounts or records. All demo names are fictional
-and follow workbook prerequisites, offering seasons, credit-hour allowances, and `XX-XXXX` student
+and follow prerequisites, offering seasons, credit-hour allowances, and `XX-XXXX` student
 IDs.
 
 ### Seeded historical and active terms
 
 - **Historical terms (4 regular terms):** `Winter 2023` (`2023/2024`), `Spring 2024` (`2023/2024`),
   `Winter 2025` (`2025/2026`), and `Spring 2026` (`2025/2026`) — keeping `Winter 2024 → Winter 2025`
-  strictly consecutive for the REQ-118 probation demo — with `CourseAttemptResult` records
+  strictly consecutive for the probation demo — with `CourseAttemptResult` records
   including both `first` and `second` makeup attempts, `StudentTermAttendance`, and
   `AcademicStandingHistory`.
 - **Current term ready for per-semester demo:** `Winter 2026` (`c31000000000000000000001`),
   already started (`startsAt: 2026-09-19`) with `advisingDeadline: 2027-01-31` still open.
 
-### Accounts
-
-The [Academic insights roster](account-reference.md#academic-insights) lists
-both Advisor scopes and the student accounts for each academic scenario. Use the
-[live walkthrough](feature-walkthrough.md#5-review-academic-insights) for
-the presentation sequence.
-
 ### Scope and notification checks
 
 1. **Seed demo data:** run `pnpm demo:init`.
-2. **Scope isolation:** sign in as Dr. Sherif Mansour (`chronos.insights-advisor-a@guc.edu.eg`)
+2. **Scope isolation:** sign in as Dr. Sherif Mansour (`insights-advisor-a@chronos.example`)
    and open `/insights`. Verify only his 4 assigned students appear in counts, course trends, and
    expanded summaries; Habiba El-Shazly (`64-9006`) and Mostafa Hegazy (`64-9004`) are not visible.
-   Repeat as Dr. Laila Abdelrahman (`chronos.insights-advisor-b@guc.edu.eg`) to confirm disjoint
+   Repeat as Dr. Laila Abdelrahman (`insights-advisor-b@chronos.example`) to confirm disjoint
    results and isolated group analysis cache.
-3. **Coordinator / Administrator scope:** sign in as `chronos.coordinator@guc.edu.eg` or
-   `chronos.administrator@guc.edu.eg` to see all students (including unassigned advising students
+3. **Coordinator / Administrator scope:** sign in as `coordinator@chronos.example` or
+   `administrator@chronos.example` to see all students (including unassigned advising students
    and normal students), filter by major/semester/term, and run group and per-student AI analysis.
 4. **Per-semester notifications:** run
    `pnpm insights:term-recommendations --term c31000000000000000000001`. Sign in as Seif El-Din
-   Nassar (`chronos.insights-normal-ontrack@student.guc.edu.eg`) to verify he received his
+   Nassar (`insights-normal-ontrack@student.chronos.example`) to verify he received his
    `insights.term-recommendation` notice, and verify Malak Abdelaziz (`insights-no-results`) was
    skipped.
 5. **Cleanup:** run `pnpm demo:delete`. All insights demo users, profiles, historical results,
    standing histories, workflows, `InsightAnalysisCache` entries, `TermStudentRecommendation` rows,
    `insights.term-recommendation` notifications for demo users, and demo-only historical terms
    (`Winter 2023`, `Spring 2024`) are removed while non-demo records remain intact.
-
-## Open decisions (current defaults)
-
-- **Administrator regeneration:** Administrators can regenerate group and per-student AI analyses
-  by default (`canRegenerateInsights` in `apps/api/src/domains/insights/scope.ts`). Restricting
-  Administrators to view-only requires updating that single guard if the team decides to match
-  schedules' read-only Administrator rule.
-- **Per-semester notification seasons:** Only `winter` and `spring` terms trigger per-semester
-  student notifications by default; `summer` terms are excluded unless explicitly enabled later.

@@ -23,7 +23,7 @@ import { ReserveRoomContent } from "./ReserveRoomPage";
 import { RoomNavigation } from "./components/RoomNavigation";
 import { HallDecisionDialog } from "./components/HallDecisionDialog";
 import { ReviewRoomDialog } from "./components/ReviewRoomDialog";
-import { RoomPagination } from "./components/RoomPagination";
+import { Pagination } from "../../shared/ui/Pagination";
 import { cairoDate, roomDate, roomDateTimeRange, roomSlotTime, useRoomNow } from "./time";
 
 function HallAccess({ staff = false, children }: { staff?: boolean; children: ReactNode }) {
@@ -104,7 +104,7 @@ export function HallRequestsContent({ staff = false }: { staff?: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null),
     now = useRoomNow();
   return (
-    <div className={staff ? "mx-auto max-w-6xl" : "mx-auto max-w-4xl"}>
+    <div className={"mx-auto max-w-[1280px]"}>
       <header className={pageIntro}>
         <h1 className={pageTitle} tabIndex={-1} ref={heading}>
           {staff ? "Hall approval requests" : "My hall requests"}
@@ -319,7 +319,7 @@ export function HallRequestsContent({ staff = false }: { staff?: boolean }) {
                   </EmptyState>
                 </div>
               )}
-              <RoomPagination
+              <Pagination
                 offset={validTarget ? 0 : offset}
                 count={query.data.items.length}
                 total={query.data.total}

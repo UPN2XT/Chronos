@@ -184,7 +184,7 @@ function renderWallet() {
   );
 }
 
-describe("REQ-90 wallet payment choice", () => {
+describe("Wallet payment choice", () => {
   beforeEach(() => {
     mocks.role = "advising-student";
     mocks.mutate.mockClear();
@@ -403,7 +403,7 @@ describe("REQ-90 wallet payment choice", () => {
   });
 });
 
-describe("REQ-88 view Coordinator-approved extra-hours requests", () => {
+describe("View Coordinator-approved extra-hours requests", () => {
   beforeEach(() => {
     mocks.role = "advising-student";
     mocks.history = [];
@@ -496,7 +496,7 @@ describe("REQ-88 view Coordinator-approved extra-hours requests", () => {
   );
 });
 
-describe("REQ-97 extra-hours settlement history", () => {
+describe("Extra-hours settlement history", () => {
   beforeEach(() => {
     mocks.role = "advising-student";
     mocks.history = [];

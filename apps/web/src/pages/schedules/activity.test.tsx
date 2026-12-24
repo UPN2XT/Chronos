@@ -15,7 +15,7 @@ vi.mock("@tanstack/react-query", () => ({
               fullName: "Nour",
               studentId: "64-1234",
               studentType: "advising-student",
-              assignedAdvisor: { id: "a", fullName: "Sara", email: "sara@guc.edu.eg" },
+              assignedAdvisor: { id: "a", fullName: "Sara", email: "sara@chronos.example" },
               schedule: {
                 status: "change-request-pending",
                 blockingStep: "Change request decision",
@@ -28,7 +28,7 @@ vi.mock("@tanstack/react-query", () => ({
               fullName: "Omar",
               studentId: "64-1235",
               studentType: "advising-student",
-              assignedAdvisor: { id: "b", fullName: "Sara", email: "other@guc.edu.eg" },
+              assignedAdvisor: { id: "b", fullName: "Sara", email: "other@chronos.example" },
               schedule: { status: "draft", blockingStep: "Complete and release draft" },
               requests: [],
               workCategory: null,
@@ -78,6 +78,6 @@ it("keeps advisors with the same name in separate groups", () => {
     </MemoryRouter>,
   );
   fireEvent.change(screen.getByLabelText("Group by"), { target: { value: "advisor" } });
-  expect(screen.getByRole("heading", { name: "Sara · sara@guc.edu.eg" })).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "Sara · other@guc.edu.eg" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Sara · sara@chronos.example" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Sara · other@chronos.example" })).toBeTruthy();
 });

@@ -11,35 +11,35 @@ import { createChronosMcpTools } from "./tools/mcp-tools.js";
 const student = {
   id: "student-1",
   name: "Salma",
-  email: "salma@student.guc.edu.eg",
+  email: "salma@student.chronos.example",
   role: "normal-student",
   active: true,
 };
 const advisingStudent = {
   id: "advising-student-1",
   name: "Youssef",
-  email: "youssef@student.guc.edu.eg",
+  email: "youssef@student.chronos.example",
   role: "advising-student",
   active: true,
 };
 const advisor = {
   id: "advisor-1",
   name: "Dr. Karim",
-  email: "karim@guc.edu.eg",
+  email: "karim@chronos.example",
   role: "advisor",
   active: true,
 };
 const coordinator = {
   id: "coordinator-1",
   name: "Hoda",
-  email: "hoda@guc.edu.eg",
+  email: "hoda@chronos.example",
   role: "coordinator",
   active: true,
 };
 const administrator = {
   id: "admin-1",
   name: "Mona",
-  email: "mona@guc.edu.eg",
+  email: "mona@chronos.example",
   role: "administrator",
   active: true,
 };

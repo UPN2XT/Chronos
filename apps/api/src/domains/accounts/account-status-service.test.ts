@@ -12,7 +12,7 @@ describe("setAccountStatus", () => {
       lean: async () => ({
         _id: { toString: () => userId },
         name: "Mariam El-Sayed",
-        email: "mariam.elsayed@student.guc.edu.eg",
+        email: "mariam.elsayed@student.chronos.example",
         role: "advising-student",
         active: false,
       }),
@@ -35,7 +35,7 @@ describe("setAccountStatus", () => {
     expect(result).toEqual({
       id: userId,
       fullName: "Mariam El-Sayed",
-      email: "mariam.elsayed@student.guc.edu.eg",
+      email: "mariam.elsayed@student.chronos.example",
       role: "advising-student",
       accountStatus: "inactive",
     });

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router";
+import { FilterBar } from "../../shared/ui/FilterBar";
+import { Pagination, usePagedList } from "../../shared/ui/Pagination";
 import { Icon } from "../../shared/ui/Icon";
 import { useAccount } from "../accounts/session";
 import {
@@ -7,8 +9,6 @@ import {
   cellSecondary,
   detailLabel,
   fieldInput,
-  filterGrid,
-  glassButton,
   glassPanel,
   iconButton,
   iconLean,
@@ -48,15 +48,15 @@ export function GraduationPlansPage() {
   const isCoordinator = role === "coordinator";
   const canView = isAdvisor || isCoordinator;
 
-  // Requirement 111: a Coordinator filters submitted plans by status, Advisor
+  // A Coordinator filters submitted plans by status, Advisor
   // and submission date. An Advisor only needs the status filter for their own.
   const [statusFilter, setStatusFilter] = useState<PlanStatus | "">("");
   const [advisorFilter, setAdvisorFilter] = useState("");
   const [submittedFrom, setSubmittedFrom] = useState("");
   const [submittedTo, setSubmittedTo] = useState("");
 
-  // Requirement 112: a Coordinator searches submitted plans by student ID,
-  // Advisor name or GUC email. The term is debounced before it hits the API.
+  // A Coordinator searches submitted plans by student ID,
+  // Advisor name or university email. The term is debounced before it hits the API.
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
@@ -78,7 +78,7 @@ export function GraduationPlansPage() {
 
   const plans = useGraduationPlans(canView, filters);
 
-  // Requirement 110: an Advisor sees the plans they submitted (and their private
+  // An Advisor sees the plans they submitted (and their private
   // drafts); a Coordinator sees every submitted plan from all advisors.
   const statusOptions = isAdvisor
     ? (["draft", "submitted", "accepted", "rejected"] as const)
@@ -92,6 +92,8 @@ export function GraduationPlansPage() {
     setSearch("");
     setDebouncedSearch("");
   }
+
+  const { page, pagination } = usePagedList(plans.data ?? [], 25, JSON.stringify(filters));
 
   if (!canView) {
     return <Navigate to="/" replace />;
@@ -110,130 +112,124 @@ export function GraduationPlansPage() {
         </p>
       </header>
 
-      <section
-        className={`${glassPanel} space-y-4 p-5 sm:p-6`}
-        aria-label="Filter graduation plans"
-      >
-        {isCoordinator && (
-          <div className="group relative min-w-0 flex items-center">
-            <span className={`${inputIcon} left-3.5`}>
-              <Icon name="search" />
-            </span>
-            <input
-              id="graduation-plan-search"
-              type="text"
-              className={`${fieldInput} pr-10 pl-11`}
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Student ID, Advisor name or GUC email"
-              aria-label="Search graduation plans by student ID, Advisor name or GUC email"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch("");
-                  setDebouncedSearch("");
-                }}
-                aria-label="Clear search"
-                className={`${iconButton} absolute right-0`}
-              >
-                ✕
-              </button>
-            )}
-          </div>
-        )}
-
-        <div className={filterGrid}>
-          <div>
-            <label className={detailLabel} htmlFor="graduation-plan-status-filter">
-              Status
-            </label>
-            <select
-              id="graduation-plan-status-filter"
-              className={fieldInput}
-              onChange={(event) => setStatusFilter(event.target.value as PlanStatus | "")}
-              value={statusFilter}
-            >
-              <option value="">All statuses</option>
-              {statusOptions.map((status) => (
-                <option key={status} value={status}>
-                  {humanize(status)}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {isCoordinator && (
-            <>
-              <div>
-                <label className={detailLabel} htmlFor="graduation-plan-advisor-filter">
-                  Advisor
-                </label>
-                <select
-                  id="graduation-plan-advisor-filter"
-                  className={fieldInput}
-                  value={advisorFilter}
-                  disabled={advisorOptions.isPending || advisorOptions.isError}
-                  onChange={(event) => setAdvisorFilter(event.target.value)}
+      <FilterBar
+        label="Filter graduation plans"
+        search={
+          isCoordinator ? (
+            <div className="group relative min-w-0 flex items-center">
+              <span className={`${inputIcon} left-3.5`}>
+                <Icon name="search" />
+              </span>
+              <input
+                id="graduation-plan-search"
+                type="text"
+                className={`${fieldInput} pr-10 pl-11`}
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Student ID, Advisor name or university email"
+                aria-label="Search graduation plans by student ID, Advisor name or university email"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setDebouncedSearch("");
+                  }}
+                  aria-label="Clear search"
+                  className={`${iconButton} absolute right-0`}
                 >
-                  <option value="">
-                    {advisorOptions.isPending ? "Loading Advisors…" : "All Advisors"}
+                  ✕
+                </button>
+              )}
+            </div>
+          ) : undefined
+        }
+        activeCount={
+          [statusFilter, advisorFilter, submittedFrom, submittedTo].filter(Boolean).length
+        }
+        onClear={clearFilters}
+        status={
+          plans.data
+            ? visiblePlans.length === 1
+              ? "1 matching plan"
+              : `${visiblePlans.length} matching plans`
+            : "Loading graduation plans…"
+        }
+      >
+        <div>
+          <label className={detailLabel} htmlFor="graduation-plan-status-filter">
+            Status
+          </label>
+          <select
+            id="graduation-plan-status-filter"
+            className={fieldInput}
+            onChange={(event) => setStatusFilter(event.target.value as PlanStatus | "")}
+            value={statusFilter}
+          >
+            <option value="">All statuses</option>
+            {statusOptions.map((status) => (
+              <option key={status} value={status}>
+                {humanize(status)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {isCoordinator && (
+          <>
+            <div>
+              <label className={detailLabel} htmlFor="graduation-plan-advisor-filter">
+                Advisor
+              </label>
+              <select
+                id="graduation-plan-advisor-filter"
+                className={fieldInput}
+                value={advisorFilter}
+                disabled={advisorOptions.isPending || advisorOptions.isError}
+                onChange={(event) => setAdvisorFilter(event.target.value)}
+              >
+                <option value="">
+                  {advisorOptions.isPending ? "Loading Advisors…" : "All Advisors"}
+                </option>
+                {advisorOptions.data?.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.fullName}
                   </option>
-                  {advisorOptions.data?.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.fullName}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                ))}
+              </select>
+            </div>
 
-              <div>
-                <label className={detailLabel} htmlFor="graduation-plan-submitted-from">
-                  Submitted from
-                </label>
-                <input
-                  id="graduation-plan-submitted-from"
-                  className={fieldInput}
-                  type="date"
-                  value={submittedFrom}
-                  max={submittedTo || undefined}
-                  onChange={(event) => setSubmittedFrom(event.target.value)}
-                />
-              </div>
+            <div>
+              <label className={detailLabel} htmlFor="graduation-plan-submitted-from">
+                Submitted from
+              </label>
+              <input
+                id="graduation-plan-submitted-from"
+                className={fieldInput}
+                type="date"
+                value={submittedFrom}
+                max={submittedTo || undefined}
+                onChange={(event) => setSubmittedFrom(event.target.value)}
+              />
+            </div>
 
-              <div>
-                <label className={detailLabel} htmlFor="graduation-plan-submitted-to">
-                  Submitted through
-                </label>
-                <input
-                  id="graduation-plan-submitted-to"
-                  className={fieldInput}
-                  type="date"
-                  value={submittedTo}
-                  min={submittedFrom || undefined}
-                  onChange={(event) => setSubmittedTo(event.target.value)}
-                />
-              </div>
-            </>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-muted" aria-live="polite">
-            {plans.data
-              ? visiblePlans.length === 1
-                ? "1 matching plan"
-                : `${visiblePlans.length} matching plans`
-              : "Loading graduation plans…"}
-          </p>
-          {hasActiveFilters && (
-            <button type="button" className={glassButton} onClick={clearFilters}>
-              Clear filters
-            </button>
-          )}
-        </div>
-      </section>
+            <div>
+              <label className={detailLabel} htmlFor="graduation-plan-submitted-to">
+                Submitted through
+              </label>
+              <input
+                id="graduation-plan-submitted-to"
+                className={fieldInput}
+                type="date"
+                value={submittedTo}
+                min={submittedFrom || undefined}
+                onChange={(event) => setSubmittedTo(event.target.value)}
+              />
+            </div>
+          </>
+        )}
+      </FilterBar>
 
       {plans.isPending && <p className="w-full">Loading graduation plans…</p>}
 
@@ -272,7 +268,7 @@ export function GraduationPlansPage() {
                 </thead>
 
                 <tbody className={tableBody}>
-                  {visiblePlans.map((plan) => (
+                  {page.map((plan) => (
                     <tr key={plan.id} className={tableRow}>
                       <td className={tableCell}>
                         <Link
@@ -317,6 +313,11 @@ export function GraduationPlansPage() {
               </table>
             </div>
           )}
+          <Pagination
+            label="Graduation plan pages"
+            className="border-t border-line px-4 py-3"
+            {...pagination}
+          />
         </section>
       )}
     </div>

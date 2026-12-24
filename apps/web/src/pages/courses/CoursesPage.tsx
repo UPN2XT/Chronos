@@ -3,6 +3,7 @@ import { useAccount } from "../accounts/session";
 import { notify } from "../../shared/ui/messages";
 import { QueryState } from "../../shared/ui/QueryState";
 import { ConfirmDialog } from "../../shared/ui/Dialog";
+import { Pagination, usePagedList } from "../../shared/ui/Pagination";
 import { Icon } from "../../shared/ui/Icon";
 import {
   badge,
@@ -13,6 +14,7 @@ import {
   iconLift,
   inputIcon,
   pageIntro,
+  pageSubtitle,
   pageTitle,
   pressable,
   primaryButton,
@@ -83,6 +85,12 @@ export function CoursesPage() {
     });
   }, [courses, selectedTypeFilter, searchQuery]);
 
+  const { page, pagination } = usePagedList(
+    filteredCourses,
+    25,
+    `${selectedTypeFilter}|${searchQuery}`,
+  );
+
   function handleOpenForm() {
     if (updateMutation.isPending) return;
     setEditingCourse(null);
@@ -148,10 +156,13 @@ export function CoursesPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1140px] px-1">
+    <div className="mx-auto w-full max-w-[1280px]">
       <div className={pageIntro}>
         <div>
           <h1 className={pageTitle}>Course catalogue</h1>
+          <p className={pageSubtitle}>
+            Courses the university can offer. Add a course here before creating an offering for it.
+          </p>
         </div>
         {isAdministrator && (
           <div className="flex flex-wrap gap-2">
@@ -175,7 +186,7 @@ export function CoursesPage() {
               onClick={handleOpenForm}
               className={primaryButton}
             >
-              <Icon name="expand" className={iconLift} />
+              <Icon name="plus" className={iconLift} />
               <span>Create Course</span>
             </button>
           </div>
@@ -275,60 +286,67 @@ export function CoursesPage() {
               No courses match this filter. Clear the search or choose All Courses.
             </div>
           ) : (
-            <div className={`${glassPanel} ${tableWrap}`}>
-              <table className={table}>
-                <caption className="sr-only">Course catalogue</caption>
-                <thead className={tableHead}>
-                  <tr>
-                    <th scope="col">Course</th>
-                    <th scope="col">Type</th>
-                    <th scope="col" className="text-right">
-                      Credit hours
-                    </th>
-                    {isAdministrator && (
-                      <th scope="col">
-                        <span className="sr-only">Actions</span>
+            <div className={glassPanel}>
+              <div className={tableWrap}>
+                <table className={table}>
+                  <caption className="sr-only">Course catalogue</caption>
+                  <thead className={tableHead}>
+                    <tr>
+                      <th scope="col">Course</th>
+                      <th scope="col">Type</th>
+                      <th scope="col" className="text-right">
+                        Credit hours
                       </th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody className={tableBody}>
-                  {filteredCourses.map((course) => (
-                    <tr key={course.id} className={tableRow}>
-                      <td className={tableCell}>
-                        <button
-                          type="button"
-                          aria-label={`View course details ${course.code}`}
-                          onClick={() => setSelectedCourse(course)}
-                          className={`${pressable} group inline-flex cursor-pointer items-center gap-1 rounded-md text-left font-semibold text-ink hover:text-secondary focus-visible:outline-2 focus-visible:outline-accent`}
-                        >
-                          {course.name}
-                          <Icon name="chevronRight" className={`${iconLean} size-4 text-muted`} />
-                        </button>
-                        <span className={`${cellSecondary} font-mono`}>{course.code}</span>
-                      </td>
-                      <td className={tableCell}>
-                        <span className={`${badge.accent} capitalize`}>{course.courseType}</span>
-                      </td>
-                      <td className={`${tableCell} ${tableNumeric}`}>
-                        {course.creditHours !== null ? course.creditHours : "—"}
-                      </td>
                       {isAdministrator && (
-                        <td className={`${tableCell} text-right`}>
-                          <button
-                            type="button"
-                            aria-label={`Delete course ${course.code}`}
-                            onClick={() => setCoursePendingDeletion(course)}
-                            className={`${pressable} inline-flex min-h-11 cursor-pointer items-center rounded-md px-2 text-sm font-medium text-red-800 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-accent`}
-                          >
-                            Delete
-                          </button>
-                        </td>
+                        <th scope="col">
+                          <span className="sr-only">Actions</span>
+                        </th>
                       )}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className={tableBody}>
+                    {page.map((course) => (
+                      <tr key={course.id} className={tableRow}>
+                        <td className={tableCell}>
+                          <button
+                            type="button"
+                            aria-label={`View course details ${course.code}`}
+                            onClick={() => setSelectedCourse(course)}
+                            className={`${pressable} group inline-flex cursor-pointer items-center gap-1 rounded-md text-left font-semibold text-ink hover:text-secondary focus-visible:outline-2 focus-visible:outline-accent`}
+                          >
+                            {course.name}
+                            <Icon name="chevronRight" className={`${iconLean} size-4 text-muted`} />
+                          </button>
+                          <span className={`${cellSecondary} font-mono`}>{course.code}</span>
+                        </td>
+                        <td className={tableCell}>
+                          <span className={`${badge.accent} capitalize`}>{course.courseType}</span>
+                        </td>
+                        <td className={`${tableCell} ${tableNumeric}`}>
+                          {course.creditHours !== null ? course.creditHours : "—"}
+                        </td>
+                        {isAdministrator && (
+                          <td className={`${tableCell} text-right`}>
+                            <button
+                              type="button"
+                              aria-label={`Delete course ${course.code}`}
+                              onClick={() => setCoursePendingDeletion(course)}
+                              className={`${pressable} inline-flex min-h-11 cursor-pointer items-center rounded-md px-2 text-sm font-medium text-red-800 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-accent`}
+                            >
+                              Delete
+                            </button>
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Pagination
+                label="Course pages"
+                className="border-t border-line px-4 py-3"
+                {...pagination}
+              />
             </div>
           ))}
       </section>

@@ -39,7 +39,7 @@ describe("notification authorization and validation", () => {
     const { base, notifications } = await start({
       id: "self",
       name: "Self",
-      email: `self@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+      email: `self@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
       role,
       active: true,
     });
@@ -70,7 +70,7 @@ describe("notification authorization and validation", () => {
       ).status,
     ).toBe(404);
   });
-  it.each([null, { id: "self", email: "advisor@guc.edu.eg", role: "advisor", active: false }])(
+  it.each([null, { id: "self", email: "advisor@chronos.example", role: "advisor", active: false }])(
     "blocks unauthenticated/inactive accounts",
     async (user) => {
       const { base, notifications } = await start(user);
@@ -86,7 +86,7 @@ describe("notification authorization and validation", () => {
   it("rejects invalid filters, cursors, IDs and cross-origin writes before invoking the service", async () => {
     const { base, notifications } = await start({
       id: "self",
-      email: "advisor@guc.edu.eg",
+      email: "advisor@chronos.example",
       role: "advisor",
       active: true,
     });

@@ -13,7 +13,7 @@ export interface ChronosOperation {
   summary: string;
   description?: string;
   allowedRoles: readonly AiRole[];
-  requirementIds: readonly number[];
+  workflowIds: readonly number[];
   mutatesData: boolean;
   /**
    * When false, the operation remains in the catalog for completeness/role mapping
@@ -27,7 +27,7 @@ export interface ChronosOperation {
 
 interface OperationMeta {
   allowedRoles: readonly AiRole[];
-  requirementIds: readonly number[];
+  workflowIds: readonly number[];
   /** Defaults to true. Set false for operations that stay in the application UI. */
   chatExecutable?: boolean;
 }
@@ -53,6 +53,7 @@ const ADVISING_STUDENT_AND_ADVISING_STAFF: readonly AiRole[] = [
 
 const EXCLUDED_EXACT_PATHS = new Set([
   "/api/health",
+  "/api/ready",
   "/api/finance/extra-hours/sync-checkout",
   "/api/finance/stripe/webhook",
   "/api/calendar/google/callback",
@@ -63,7 +64,7 @@ const EXCLUDED_EXACT_PATHS = new Set([
 const EXCLUDED_PREFIXES = ["/api/auth", "/api/ai"];
 
 /**
- * Authoritative role & requirement mapping for every Chronos OpenAPI endpoint.
+ * Authoritative role and workflow mapping for every Chronos OpenAPI endpoint.
  * Role sets are verified against each domain's Express routes and policies and are
  * strictly fail-closed: any unmapped endpoint receives `allowedRoles: []`.
  */
@@ -71,785 +72,784 @@ const OPERATION_METADATA: Record<string, OperationMeta> = {
   // Accounts
   "GET /api/accounts/session": {
     allowedRoles: ALL_ROLES,
-    requirementIds: [1, 4],
+    workflowIds: [1, 4],
   },
   "GET /api/accounts/profile": {
     allowedRoles: ALL_ROLES,
-    requirementIds: [4, 15],
+    workflowIds: [4, 15],
   },
   "GET /api/accounts/students": {
     allowedRoles: STAFF,
-    requirementIds: [6, 7, 8],
+    workflowIds: [6, 7, 8],
   },
   "GET /api/accounts/students/{id}": {
     allowedRoles: STAFF,
-    requirementIds: [9, 59],
+    workflowIds: [9, 59],
   },
   "PATCH /api/accounts/users/{id}/status": {
     allowedRoles: ["administrator"],
-    requirementIds: [10],
+    workflowIds: [10],
   },
   "GET /api/accounts/advisors/lookup": {
     allowedRoles: ["coordinator"],
-    requirementIds: [11, 12],
+    workflowIds: [11, 12],
   },
   "GET /api/accounts/advisors/options": {
     allowedRoles: ["coordinator"],
-    requirementIds: [14],
+    workflowIds: [14],
   },
   "POST /api/accounts/advisors": {
     allowedRoles: ["coordinator"],
-    requirementIds: [11, 13],
+    workflowIds: [11, 13],
   },
   "DELETE /api/accounts/advisors": {
     allowedRoles: ["coordinator"],
-    requirementIds: [12, 13],
+    workflowIds: [12, 13],
   },
   "PATCH /api/accounts/students/{id}/advisor": {
     allowedRoles: ["coordinator"],
-    requirementIds: [14, 119],
+    workflowIds: [14, 119],
   },
 
   // Notifications
   "GET /api/notifications": {
     allowedRoles: ALL_ROLES,
-    requirementIds: [5, 117, 119, 120, 121],
+    workflowIds: [5, 117, 119, 120, 121],
   },
   "GET /api/notifications/unread-count": {
     allowedRoles: ALL_ROLES,
-    requirementIds: [5],
+    workflowIds: [5],
   },
   "PATCH /api/notifications/{notificationId}/read": {
     allowedRoles: ALL_ROLES,
-    requirementIds: [5],
+    workflowIds: [5],
   },
 
   // Terms
   "POST /api/terms": {
     allowedRoles: ["administrator"],
-    requirementIds: [16],
+    workflowIds: [16],
   },
   "GET /api/terms": {
     allowedRoles: ["administrator"],
-    requirementIds: [16, 17],
+    workflowIds: [16, 17],
   },
   "PATCH /api/terms/{termId}": {
     allowedRoles: ["administrator"],
-    requirementIds: [17],
+    workflowIds: [17],
   },
 
   // Courses
   "POST /api/courses": {
     allowedRoles: ["administrator"],
-    requirementIds: [18],
+    workflowIds: [18],
   },
   "GET /api/courses": {
     allowedRoles: ALL_ROLES,
-    requirementIds: [19],
+    workflowIds: [19],
   },
   "PATCH /api/courses/{courseId}": {
     allowedRoles: ["administrator"],
-    requirementIds: [20],
+    workflowIds: [20],
   },
   "DELETE /api/courses/{courseId}": {
     allowedRoles: ["administrator"],
-    requirementIds: [21],
+    workflowIds: [21],
   },
   "GET /api/courses/import/template": {
     allowedRoles: ["administrator"],
-    requirementIds: [128],
+    workflowIds: [128],
   },
   "POST /api/courses/import/preview": {
     allowedRoles: ["administrator"],
-    requirementIds: [128],
+    workflowIds: [128],
   },
   "POST /api/courses/import": {
     allowedRoles: ["administrator"],
-    requirementIds: [128],
+    workflowIds: [128],
   },
 
   // Offerings
   "POST /api/offerings": {
     allowedRoles: ["administrator"],
-    requirementIds: [22],
+    workflowIds: [22],
   },
   "GET /api/offerings": {
     allowedRoles: ["administrator"],
-    requirementIds: [23],
+    workflowIds: [23],
   },
   "GET /api/offerings/{offeringId}": {
     allowedRoles: ["administrator"],
-    requirementIds: [23],
+    workflowIds: [23],
   },
   "POST /api/offerings/duplications": {
     allowedRoles: ["administrator"],
-    requirementIds: [24],
+    workflowIds: [24],
   },
   "PATCH /api/offerings/{offeringId}": {
     allowedRoles: ["administrator"],
-    requirementIds: [25],
+    workflowIds: [25],
   },
   "DELETE /api/offerings/{offeringId}": {
     allowedRoles: ["administrator"],
-    requirementIds: [26],
+    workflowIds: [26],
   },
   "DELETE /api/offerings/{offeringId}/slots/{slotId}": {
     allowedRoles: ["administrator"],
-    requirementIds: [26],
+    workflowIds: [26],
   },
   "PATCH /api/offerings/{offeringId}/publication": {
     allowedRoles: ["administrator"],
-    requirementIds: [27],
+    workflowIds: [27],
   },
 
   // Room catalogue: staff HTTP access only until chatbot workflows are reviewed.
-  // Sprint 3 extra feature; no workbook requirement IDs apply.
   "GET /api/rooms": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
   "POST /api/rooms": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
   "GET /api/rooms/discovery": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
   "GET /api/rooms/policy": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
   "PUT /api/rooms/policy": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
   "GET /api/rooms/{roomId}": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
   "PATCH /api/rooms/{roomId}": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
   "POST /api/rooms/{roomId}/review": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
 
   // Schedules
   "POST /api/schedules/standard-templates": {
     allowedRoles: ["coordinator"],
-    requirementIds: [28],
+    workflowIds: [28],
   },
   "GET /api/schedules/standard-templates/creation-options": {
     allowedRoles: ["coordinator"],
-    requirementIds: [28],
+    workflowIds: [28],
   },
   "GET /api/schedules/standard-templates": {
     allowedRoles: ["coordinator"],
-    requirementIds: [28, 29],
+    workflowIds: [28, 29],
   },
   "PUT /api/schedules/standard-templates": {
     allowedRoles: ["coordinator"],
-    requirementIds: [29],
+    workflowIds: [29],
   },
   "PUT /api/schedules/standard-group": {
     allowedRoles: ["coordinator"],
-    requirementIds: [30],
+    workflowIds: [30],
   },
   "GET /api/schedules/me": {
     allowedRoles: STUDENTS,
-    requirementIds: [31, 32],
+    workflowIds: [31, 32],
   },
   "GET /api/schedules/me/export": {
     allowedRoles: STUDENTS,
-    requirementIds: [49],
+    workflowIds: [49],
   },
   "GET /api/schedules/my-schedule": {
     allowedRoles: STUDENTS,
-    requirementIds: [31, 32],
+    workflowIds: [31, 32],
   },
   "GET /api/schedules/my-schedule/courses/{courseCode}": {
     allowedRoles: STUDENTS,
-    requirementIds: [33],
+    workflowIds: [33],
   },
   "GET /api/schedules/students": {
     allowedRoles: STAFF,
-    requirementIds: [31],
+    workflowIds: [31],
   },
   "GET /api/schedules/students/{studentId}": {
     allowedRoles: STAFF,
-    requirementIds: [31, 73],
+    workflowIds: [31, 73],
   },
   "POST /api/schedules/students/{studentId}/draft": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [62],
+    workflowIds: [62],
   },
   "PUT /api/schedules/students/{studentId}/draft": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [74],
+    workflowIds: [74],
   },
   "GET /api/schedules/students/{studentId}/draft-timetable-builder": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
   "POST /api/schedules/students/{studentId}/draft-timetable-builder": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
   "GET /api/schedules/students/{studentId}/eligible-draft-courses": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [70, 73],
+    workflowIds: [70, 73],
   },
   "POST /api/schedules/students/{studentId}/draft-courses": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [71, 73],
+    workflowIds: [71, 73],
   },
   "DELETE /api/schedules/students/{studentId}/draft-courses/{courseCode}": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [72, 73],
+    workflowIds: [72, 73],
   },
   "GET /api/schedules/students/{studentId}/draft-courses/{courseCode}/slots": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [75],
+    workflowIds: [75],
   },
   "POST /api/schedules/students/{studentId}/draft-courses/{courseCode}/slots": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [76],
+    workflowIds: [76],
   },
   "PUT /api/schedules/students/{studentId}/draft-courses/{courseCode}/slots": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [77],
+    workflowIds: [77],
   },
   "DELETE /api/schedules/students/{studentId}/draft-courses/{courseCode}/slots/{component}": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [78],
+    workflowIds: [78],
   },
   "GET /api/schedules/students/{studentId}/validation": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [79],
+    workflowIds: [79],
   },
   "POST /api/schedules/students/{studentId}/review-ready": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [80],
+    workflowIds: [80],
   },
   "POST /api/schedules/students/{studentId}/process": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [81],
+    workflowIds: [81],
   },
   "POST /api/schedules/students/{studentId}/reopen": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [82],
+    workflowIds: [82],
   },
   "GET /api/schedules/pending-work": {
     allowedRoles: ["coordinator"],
-    requirementIds: [122],
+    workflowIds: [122],
   },
   "GET /api/schedules/history": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [123, 124, 125],
+    workflowIds: [123, 124, 125],
   },
   "GET /api/schedules/history/export": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [126],
+    workflowIds: [126],
   },
 
   // Requests (Swaps & Slot-Change)
   "GET /api/requests/swap-destinations": {
     allowedRoles: ["normal-student", "coordinator"],
-    requirementIds: [34],
+    workflowIds: [34],
   },
   "POST /api/requests/swap-requests": {
     allowedRoles: ["normal-student"],
-    requirementIds: [35],
+    workflowIds: [35],
   },
   "GET /api/requests/swap-requests/eligible": {
     allowedRoles: ["normal-student"],
-    requirementIds: [36],
+    workflowIds: [36],
   },
   "POST /api/requests/swap-requests/{id}/complete": {
     allowedRoles: ["normal-student"],
-    requirementIds: [37],
+    workflowIds: [37],
   },
   "GET /api/requests/swap-requests/mine": {
     allowedRoles: ["normal-student"],
-    requirementIds: [38],
+    workflowIds: [38],
   },
   "PATCH /api/requests/swap-requests/{id}/withdraw": {
     allowedRoles: ["normal-student"],
-    requirementIds: [39],
+    workflowIds: [39],
   },
   "POST /api/requests/slot-change-requests": {
     allowedRoles: ["advising-student"],
-    requirementIds: [40],
+    workflowIds: [40],
   },
   "GET /api/requests/slot-change-requests/mine": {
     allowedRoles: ["advising-student"],
-    requirementIds: [41],
+    workflowIds: [41],
   },
   "PATCH /api/requests/slot-change-requests/{id}/withdraw": {
     allowedRoles: ["advising-student"],
-    requirementIds: [42],
+    workflowIds: [42],
   },
   "GET /api/requests/slot-change-requests": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [43, 44, 45],
+    workflowIds: [43, 44, 45],
   },
   "GET /api/requests/slot-change-requests/{id}": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [46],
+    workflowIds: [46],
   },
   "GET /api/requests/slot-change-requests/{id}/comparison": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [47],
+    workflowIds: [47],
   },
   "PATCH /api/requests/slot-change-requests/{id}/review": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [48],
+    workflowIds: [48],
   },
   "GET /api/requests/marketplace/matches/mine": {
     allowedRoles: ["normal-student"],
-    requirementIds: [],
+    workflowIds: [],
   },
   "GET /api/requests/marketplace/matches/{id}": {
     allowedRoles: ["normal-student"],
-    requirementIds: [],
+    workflowIds: [],
   },
   // Marketplace mutations stay role-mapped for catalogue completeness but are
   // explicitly non-chat-executable. Confirm/decline/scan must use the ordinary UI/API.
   "POST /api/requests/marketplace/matches/{id}/confirm": {
     allowedRoles: ["normal-student"],
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
   "POST /api/requests/marketplace/matches/{id}/decline": {
     allowedRoles: ["normal-student"],
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
   "POST /api/requests/marketplace/scan": {
     allowedRoles: ["normal-student"],
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
   "GET /api/requests/marketplace/oversight": {
     allowedRoles: ["coordinator"],
-    requirementIds: [],
+    workflowIds: [],
   },
 
   // Advising
   "GET /api/advising/students": {
     allowedRoles: ["advisor"],
-    requirementIds: [50, 51, 52],
+    workflowIds: [50, 51, 52],
   },
   "GET /api/advising/student-filter-options": {
     allowedRoles: ["advisor"],
-    requirementIds: [52],
+    workflowIds: [52],
   },
   "GET /api/advising/students/{id}": {
     allowedRoles: ["advisor"],
-    requirementIds: [53, 59],
+    workflowIds: [53, 59],
   },
   "GET /api/advising/academic-history/{id}": {
     allowedRoles: ADVISING_STUDENT_AND_ADVISING_STAFF,
-    requirementIds: [54],
+    workflowIds: [54],
   },
   "GET /api/advising/preferences": {
     allowedRoles: ["advising-student"],
-    requirementIds: [57],
+    workflowIds: [57],
   },
   "PUT /api/advising/preferences": {
     allowedRoles: ["advising-student"],
-    requirementIds: [57],
+    workflowIds: [57],
   },
   "GET /api/advising/students/{studentId}/preferences": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [58],
+    workflowIds: [58],
   },
   "GET /api/advising/students/{id}/mandatory-course-candidates": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [61, 63],
+    workflowIds: [61, 63],
   },
 
   // Transcripts
   "GET /api/transcripts/me/academic-years": {
     allowedRoles: ["advising-student"],
-    requirementIds: [55],
+    workflowIds: [55],
   },
   "GET /api/transcripts/me": {
     allowedRoles: ["advising-student"],
-    requirementIds: [55],
+    workflowIds: [55],
   },
   "GET /api/transcripts/me/pdf": {
     allowedRoles: ["advising-student"],
-    requirementIds: [56],
+    workflowIds: [56],
   },
   "GET /api/transcripts/students/{studentId}/academic-years": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [55],
+    workflowIds: [55],
   },
   "GET /api/transcripts/students/{studentId}": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [55],
+    workflowIds: [55],
   },
   "GET /api/transcripts/students/{studentId}/pdf": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [56],
+    workflowIds: [56],
   },
 
   // Finance (Extra Credit Hours & Wallet)
   "GET /api/finance/extra-hours/context": {
     allowedRoles: ["advisor"],
-    requirementIds: [83],
+    workflowIds: [83],
   },
   "POST /api/finance/extra-hours": {
     allowedRoles: ["advisor"],
-    requirementIds: [83],
+    workflowIds: [83],
   },
   "GET /api/finance/extra-hours/mine": {
     allowedRoles: ["advisor"],
-    requirementIds: [95, 96],
+    workflowIds: [95, 96],
   },
   "POST /api/finance/extra-hours/{id}/withdraw": {
     allowedRoles: ["advisor"],
-    requirementIds: [96],
+    workflowIds: [96],
   },
   "GET /api/finance/extra-hours": {
     allowedRoles: ["coordinator"],
-    requirementIds: [84, 85, 86, 95],
+    workflowIds: [84, 85, 86, 95],
   },
   "GET /api/finance/extra-hours/advisors": {
     allowedRoles: ["coordinator"],
-    requirementIds: [86],
+    workflowIds: [86],
   },
   "POST /api/finance/extra-hours/{id}/decision": {
     allowedRoles: ["coordinator"],
-    requirementIds: [87],
+    workflowIds: [87],
   },
   "GET /api/finance/extra-hours/approved": {
     allowedRoles: ["advising-student"],
-    requirementIds: [88, 90],
+    workflowIds: [88, 90],
   },
   "GET /api/finance/wallet": {
     allowedRoles: ["advising-student"],
-    requirementIds: [89],
+    workflowIds: [89],
   },
   "POST /api/finance/extra-hours/{id}/pay": {
     allowedRoles: ["advising-student"],
-    requirementIds: [90, 91, 93],
+    workflowIds: [90, 91, 93],
   },
   "POST /api/finance/extra-hours/{id}/defer": {
     allowedRoles: ["advising-student"],
-    requirementIds: [90, 92],
+    workflowIds: [90, 92],
   },
   "POST /api/finance/extra-hours/{id}/cancel-checkout": {
     allowedRoles: ["advising-student"],
-    requirementIds: [93],
+    workflowIds: [93],
   },
   "GET /api/finance/extra-hours/{id}/receipt": {
     allowedRoles: ["advising-student"],
-    requirementIds: [94],
+    workflowIds: [94],
   },
   "GET /api/finance/extra-hours/{id}/receipt.pdf": {
     allowedRoles: ["advising-student"],
-    requirementIds: [94],
+    workflowIds: [94],
   },
   "GET /api/finance/extra-hours/history": {
     allowedRoles: ["advising-student"],
-    requirementIds: [95, 97],
+    workflowIds: [95, 97],
   },
   "GET /api/finance/extra-hours/financial-records": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [98, 99, 100],
+    workflowIds: [98, 99, 100],
   },
   "GET /api/finance/extra-hours/finance-summary": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [98, 99, 100],
+    workflowIds: [98, 99, 100],
   },
   "GET /api/finance/extra-hours/financial-records/{requestId}": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [101],
+    workflowIds: [101],
   },
   "POST /api/finance/extra-hours/financial-records/{requestId}/reversal": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [102],
+    workflowIds: [102],
   },
 
   // Graduation
   "POST /api/graduation/plans": {
     allowedRoles: ["advisor"],
-    requirementIds: [103, 106],
+    workflowIds: [103, 106],
   },
   "PUT /api/graduation/plans/{planId}": {
     allowedRoles: ["advisor"],
-    requirementIds: [104, 106],
+    workflowIds: [104, 106],
   },
   "DELETE /api/graduation/plans/{planId}": {
     allowedRoles: ["advisor"],
-    requirementIds: [105],
+    workflowIds: [105],
   },
   "POST /api/graduation/plans/{planId}/submit": {
     allowedRoles: ["advisor"],
-    requirementIds: [107],
+    workflowIds: [107],
   },
   "POST /api/graduation/students/{studentUserId}/exit-exam-requests": {
     allowedRoles: ["advisor"],
-    requirementIds: [108],
+    workflowIds: [108],
   },
   "POST /api/graduation/students/{studentUserId}/exit-exam-requests/{requestId}/decision": {
     allowedRoles: ["coordinator"],
-    requirementIds: [109],
+    workflowIds: [109],
   },
   "GET /api/graduation/plans": {
     allowedRoles: ADVISOR_AND_COORDINATOR,
-    requirementIds: [110, 111, 112],
+    workflowIds: [110, 111, 112],
   },
   "POST /api/graduation/plans/{planId}/decision": {
     allowedRoles: ["coordinator"],
-    requirementIds: [113],
+    workflowIds: [113],
   },
   "GET /api/graduation/students/{studentUserId}/plan-context": {
     allowedRoles: ADVISING_STUDENT_AND_ADVISING_STAFF,
-    requirementIds: [103, 104],
+    workflowIds: [103, 104],
   },
   "GET /api/graduation/students/{studentUserId}/plan": {
     allowedRoles: ADVISING_STUDENT_AND_ADVISING_STAFF,
-    requirementIds: [110, 114],
+    workflowIds: [110, 114],
   },
   "GET /api/graduation/students/{studentUserId}/exit-exam-requests": {
     allowedRoles: ADVISING_STUDENT_AND_ADVISING_STAFF,
-    requirementIds: [108, 115],
+    workflowIds: [108, 115],
   },
 
   // Room search and personal reservations (role checks in rooms/*-routes.ts)
   "GET /api/rooms/availability": {
     allowedRoles: STUDENTS_AND_ADVISOR,
-    requirementIds: [],
+    workflowIds: [],
   },
   "GET /api/rooms/booking-policy": {
     allowedRoles: STUDENTS_AND_ADVISOR,
-    requirementIds: [],
+    workflowIds: [],
   },
   "GET /api/rooms/facilities": {
     allowedRoles: ALL_ROLES,
-    requirementIds: [],
+    workflowIds: [],
   },
   "GET /api/rooms/reservations": {
     allowedRoles: STUDENTS_AND_ADVISOR,
-    requirementIds: [],
+    workflowIds: [],
   },
   "POST /api/rooms/reservations": {
     allowedRoles: STUDENTS_AND_ADVISOR,
-    requirementIds: [],
+    workflowIds: [],
   },
   "POST /api/rooms/reservations/{reservationId}/cancel": {
     allowedRoles: STUDENTS_AND_ADVISOR,
-    requirementIds: [],
+    workflowIds: [],
   },
 
   // Lecture-hall requests. Students also need an active club-head assignment,
   // which the hall request service checks.
   "GET /api/rooms/hall-requests/availability": {
     allowedRoles: STUDENTS_AND_ADVISOR,
-    requirementIds: [],
+    workflowIds: [],
   },
   "POST /api/rooms/hall-requests": {
     allowedRoles: STUDENTS_AND_ADVISOR,
-    requirementIds: [],
+    workflowIds: [],
   },
   "GET /api/rooms/hall-requests": {
     allowedRoles: ALL_ROLES,
-    requirementIds: [],
+    workflowIds: [],
   },
   "POST /api/rooms/hall-requests/{requestId}/withdraw": {
     allowedRoles: STUDENTS_AND_ADVISOR,
-    requirementIds: [],
+    workflowIds: [],
   },
   "POST /api/rooms/hall-requests/{requestId}/decision": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [],
+    workflowIds: [],
   },
 
   // Staff reservation oversight and closures
   "GET /api/rooms/{roomId}/calculated-availability": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [],
+    workflowIds: [],
   },
   "GET /api/rooms/{roomId}/weekly-availability": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [],
+    workflowIds: [],
   },
   "GET /api/rooms/staff/reservations": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [],
+    workflowIds: [],
   },
   "POST /api/rooms/staff/reservations/{reservationId}/cancel": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [],
+    workflowIds: [],
   },
   "GET /api/rooms/staff/blocks": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [],
+    workflowIds: [],
   },
   "POST /api/rooms/staff/blocks": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [],
+    workflowIds: [],
   },
   "POST /api/rooms/staff/blocks/{blockId}/remove": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [],
+    workflowIds: [],
   },
 
   // Advisor events
   "GET /api/events": {
     allowedRoles: ["advisor"],
-    requirementIds: [],
+    workflowIds: [],
   },
   "POST /api/events": {
     allowedRoles: ["advisor"],
-    requirementIds: [],
+    workflowIds: [],
   },
   "GET /api/events/{eventId}": {
     allowedRoles: ["advisor"],
-    requirementIds: [],
+    workflowIds: [],
   },
   "PATCH /api/events/{eventId}": {
     allowedRoles: ["advisor"],
-    requirementIds: [],
+    workflowIds: [],
   },
   // These event workflows require an active advisor or club head and stay in the Events UI.
   "PUT /api/events/{eventId}/schedule": {
     allowedRoles: STUDENTS_AND_ADVISOR,
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
   "POST /api/events/{eventId}/attendees": {
     allowedRoles: STUDENTS_AND_ADVISOR,
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
   "PATCH /api/events/{eventId}/attendees/{attendeeId}": {
     allowedRoles: STUDENTS_AND_ADVISOR,
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
   "DELETE /api/events/{eventId}/attendees/{attendeeId}": {
     allowedRoles: STUDENTS_AND_ADVISOR,
-    requirementIds: [],
+    workflowIds: [],
     chatExecutable: false,
   },
 
   // Student clubs
   "GET /api/clubs/my": {
     allowedRoles: STUDENTS,
-    requirementIds: [],
+    workflowIds: [],
   },
   "GET /api/clubs": {
     allowedRoles: ["administrator"],
-    requirementIds: [],
+    workflowIds: [],
   },
   "POST /api/clubs": {
     allowedRoles: ["administrator"],
-    requirementIds: [],
+    workflowIds: [],
   },
   "PUT /api/clubs/{clubId}/head": {
     allowedRoles: ["administrator"],
-    requirementIds: [],
+    workflowIds: [],
   },
   "DELETE /api/clubs/{clubId}/head": {
     allowedRoles: ["administrator"],
-    requirementIds: [],
+    workflowIds: [],
   },
 
   // Mandatory-course removal requests
   "POST /api/advising/students/{id}/mandatory-course-removal-requests": {
     allowedRoles: ["advisor"],
-    requirementIds: [64],
+    workflowIds: [64],
   },
   "GET /api/advising/mandatory-course-removal-requests/pending": {
     allowedRoles: ["coordinator"],
-    requirementIds: [65],
+    workflowIds: [65],
   },
   "GET /api/advising/mandatory-course-removal-requests": {
     allowedRoles: ["coordinator"],
-    requirementIds: [66, 67],
+    workflowIds: [66, 67],
   },
   "GET /api/advising/mandatory-course-removal-requests/{requestId}": {
     allowedRoles: ["coordinator"],
-    requirementIds: [68],
+    workflowIds: [68],
   },
   "PATCH /api/advising/mandatory-course-removal-requests/{requestId}/decision": {
     allowedRoles: ["coordinator"],
-    requirementIds: [69],
+    workflowIds: [69],
   },
 
   // Extra-hours reversal requests
   "POST /api/finance/extra-hours/{id}/request-reversal": {
     allowedRoles: ["advisor"],
-    requirementIds: [96, 102],
+    workflowIds: [96, 102],
   },
   "POST /api/finance/extra-hours/financial-records/{requestId}/reversal-request/decline": {
     allowedRoles: COORDINATOR_AND_ADMIN,
-    requirementIds: [102],
+    workflowIds: [102],
   },
 
   // Academic insights and AI recommendations
   "GET /api/insights/trends": {
     allowedRoles: STAFF,
-    requirementIds: [],
+    workflowIds: [],
   },
   "GET /api/insights/summaries/{summaryId}": {
     allowedRoles: STAFF,
-    requirementIds: [],
+    workflowIds: [],
   },
   "GET /api/insights/group-analysis": {
     allowedRoles: STAFF,
-    requirementIds: [],
+    workflowIds: [],
   },
   "POST /api/insights/group-analysis/regenerate": {
     allowedRoles: STAFF,
-    requirementIds: [],
+    workflowIds: [],
   },
   "GET /api/insights/students/{studentId}/recommendations": {
     allowedRoles: STAFF,
-    requirementIds: [],
+    workflowIds: [],
   },
   "POST /api/insights/students/{studentId}/recommendations/regenerate": {
     allowedRoles: STAFF,
-    requirementIds: [],
+    workflowIds: [],
   },
   "GET /api/insights/me/term-recommendations": {
     allowedRoles: STUDENTS,
-    requirementIds: [],
+    workflowIds: [],
   },
 
   // Calendar
   "GET /api/calendar/google/status": {
     allowedRoles: STUDENTS,
-    requirementIds: [116],
+    workflowIds: [116],
   },
   "POST /api/calendar/google/connect": {
     allowedRoles: STUDENTS,
-    requirementIds: [116],
+    workflowIds: [116],
   },
   "POST /api/calendar/google/sync": {
     allowedRoles: STUDENTS,
-    requirementIds: [116],
+    workflowIds: [116],
   },
   "POST /api/calendar/google/disconnect": {
     allowedRoles: STUDENTS,
-    requirementIds: [116],
+    workflowIds: [116],
   },
 };
 
@@ -1010,7 +1010,7 @@ export function getChronosOperationCatalog(): ChronosOperation[] {
         summary: typeof op.summary === "string" && op.summary.trim() ? op.summary.trim() : metaKey,
         ...(description ? { description } : {}),
         allowedRoles: meta ? [...meta.allowedRoles] : [],
-        requirementIds: meta ? [...meta.requirementIds] : [],
+        workflowIds: meta ? [...meta.workflowIds] : [],
         mutatesData: method !== "GET",
         chatExecutable: meta?.chatExecutable !== false,
         parametersSchema: buildParametersSchema(op.parameters, componentsSchemas),
@@ -1037,15 +1037,15 @@ function tokenize(text: string): string[] {
 
 export function discoverOperationsForRole(
   role: AiRole,
-  options: { query?: string; requirementId?: number; limit?: number } = {},
+  options: { query?: string; workflowId?: number; limit?: number } = {},
 ): ChronosOperation[] {
   const limit = Math.max(1, Math.min(options.limit ?? 15, 50));
   let candidates = getChronosOperationCatalog().filter(
     (op) => op.chatExecutable && op.allowedRoles.includes(role),
   );
 
-  if (options.requirementId !== undefined) {
-    candidates = candidates.filter((op) => op.requirementIds.includes(options.requirementId!));
+  if (options.workflowId !== undefined) {
+    candidates = candidates.filter((op) => op.workflowIds.includes(options.workflowId!));
   }
 
   const query = options.query?.trim();

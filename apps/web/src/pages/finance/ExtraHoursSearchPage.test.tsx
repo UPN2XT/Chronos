@@ -320,7 +320,7 @@ afterEach(() => {
   mocks.allListOverride = null;
 });
 
-describe("REQ-85 extra-hours search", () => {
+describe("Extra-hours search", () => {
   it("lets a Coordinator search by student ID and shows every matching request", () => {
     renderPage();
     fireEvent.change(screen.getByLabelText("Student ID"), { target: { value: "64-12345" } });
@@ -406,7 +406,7 @@ describe("REQ-85 extra-hours search", () => {
   });
 });
 
-describe("REQ-84 view all extra-hours requests", () => {
+describe("View all extra-hours requests", () => {
   it("loads every request on open without requiring a Student ID", () => {
     renderPage();
     expect(mocks.searched).toBeNull();
@@ -444,9 +444,10 @@ describe("REQ-84 view all extra-hours requests", () => {
   });
 });
 
-describe("REQ-86 extra-hours filters", () => {
+describe("Extra-hours filters", () => {
   it("shows the four filters and sends the selected values with the student search", () => {
     renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /^Filters/ }));
     expect(screen.getByRole("option", { name: "Approved" })).toBeTruthy();
     expect(screen.getByRole("option", { name: "Add to next installment" })).toBeTruthy();
     expect(screen.queryByRole("option", { name: "Awaiting payment choice" })).toBeNull();
@@ -506,7 +507,7 @@ describe("REQ-86 extra-hours filters", () => {
   });
 });
 
-describe("REQ-87 extra-hours decision", () => {
+describe("Extra-hours decision", () => {
   function searchStudent() {
     fireEvent.change(screen.getByLabelText("Student ID"), { target: { value: "64-12345" } });
     fireEvent.click(screen.getByRole("button", { name: "Search" }));

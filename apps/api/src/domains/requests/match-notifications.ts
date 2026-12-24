@@ -1,6 +1,6 @@
 import type { ClientSession } from "mongoose";
 import type { NotificationEvent } from "../notifications/contract.js";
-import { formatCairoDate } from "../notifications/req117-notifications.js";
+import { formatCairoDate } from "../notifications/student-notifications.js";
 import { notifications } from "../notifications/service.js";
 
 const marketplacePath = "/requests";

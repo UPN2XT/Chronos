@@ -62,8 +62,7 @@ const ADVISING_STUDENT_ACTION_URLS = [
 ] as const;
 
 const EMAIL_PATTERN = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i;
-const GUC_EMAIL_PATTERN = /\b[A-Z0-9._%+-]+@(?:student\.)?guc\.edu\.eg\b/i;
-const GUC_STUDENT_ID_PATTERN = /\b\d{2}-\d{4,5}\b/;
+const STUDENT_ID_PATTERN = /\b\d{2}-\d{4,5}\b/;
 
 const HYPOTHESIS_CUE_PATTERN =
   /\b(may|might|could|possibly|potentially|suggests?|hypothesis|likely\s+due|possible\s+(?:cause|factor|reason))\b/i;
@@ -443,8 +442,8 @@ const TERM_RECOMMENDATION_JSON_SCHEMA: Record<string, unknown> = {
 };
 
 const GROUP_ANALYSIS_SYSTEM_PROMPT = [
-  "You are an academic insights analyst for Chronos at the German University in Cairo (GUC).",
-  "IMPORTANT GUC GPA SCALE: Lower GPA is BETTER (0.70 is the top grade; 3.70 or above is academic probation).",
+  "You are an academic insights analyst for Chronos at the university.",
+  "IMPORTANT GPA SCALE: Lower GPA is BETTER (0.70 is the top grade; 3.70 or above is academic probation).",
   "You are given strictly aggregated metrics for a staff member's authorized scope. Never infer or invent individual student details.",
   "Every conclusion and every recommended action MUST cite the exact aggregate metric from the input data in `citedMetric`.",
   "Any possible cause, explanation, or hypothesis beyond the direct numbers MUST set `isHypothesis: true` and be phrased explicitly as a suggestion (e.g. 'This may suggest...' or 'A possible factor is...'), never stated as a proven fact.",
@@ -453,8 +452,8 @@ const GROUP_ANALYSIS_SYSTEM_PROMPT = [
 ].join("\n");
 
 const STUDENT_RECOMMENDATION_SYSTEM_PROMPT = [
-  "You are an academic advising assistant for Chronos staff at the German University in Cairo (GUC).",
-  "IMPORTANT GUC GPA SCALE: Lower GPA is BETTER (0.70 is the top grade; 3.70 or above is academic probation).",
+  "You are an academic advising assistant for Chronos staff at the university.",
+  "IMPORTANT GPA SCALE: Lower GPA is BETTER (0.70 is the top grade; 3.70 or above is academic probation).",
   "You are given one anonymized student's academic record and pre-computed rule constraints.",
   "RULES-FIRST CONSTRAINT (STRICT):",
   "- You may ONLY recommend course codes that appear in `rulesContext.eligibleCourses`.",
@@ -467,8 +466,8 @@ const STUDENT_RECOMMENDATION_SYSTEM_PROMPT = [
 ].join("\n");
 
 const TERM_RECOMMENDATION_SYSTEM_PROMPT = [
-  "You write short, encouraging, factual per-semester academic recommendations for a GUC student at the start of a new academic term.",
-  "IMPORTANT GUC GPA SCALE: Lower GPA is BETTER (0.70 is the top grade; 3.70 or above is academic probation).",
+  "You write short, encouraging, factual per-semester academic recommendations for a student at the start of a new academic term.",
+  "IMPORTANT GPA SCALE: Lower GPA is BETTER (0.70 is the top grade; 3.70 or above is academic probation).",
   "RULES-FIRST CONSTRAINT (STRICT):",
   "- Give 1 to 3 concrete, rule-grounded next steps focused on the term that just started.",
   "- ONLY suggest course codes listed in `studentRecord.rulesContext.eligibleCourses` and keep total recommended credit hours within `studentRecord.rulesContext.creditHourAllowance.allowedHours`.",
@@ -532,7 +531,7 @@ export function containsForbiddenStudentContent(text: string): boolean {
 }
 
 /**
- * Runtime defense-in-depth check ensuring no student PII (name, GUC student ID, or email)
+ * Runtime defense-in-depth check ensuring no student PII (name, student ID, or email)
  * is ever transmitted inside a prompt sent to the AI model.
  */
 export function assertNoStudentPii(
@@ -543,7 +542,7 @@ export function assertNoStudentPii(
     email?: string | null;
   },
 ): void {
-  if (GUC_EMAIL_PATTERN.test(promptText) || EMAIL_PATTERN.test(promptText)) {
+  if (EMAIL_PATTERN.test(promptText)) {
     throw new AiSecurityError(
       "Refusing to send prompt containing an email address to the AI provider.",
       500,
@@ -551,7 +550,7 @@ export function assertNoStudentPii(
     );
   }
 
-  if (GUC_STUDENT_ID_PATTERN.test(promptText)) {
+  if (STUDENT_ID_PATTERN.test(promptText)) {
     throw new AiSecurityError(
       "Refusing to send prompt containing a student ID pattern to the AI provider.",
       500,
@@ -622,7 +621,8 @@ export function buildGroupAnalysisPromptPayload(
         season: term.season,
       })),
     },
-    gpaScaleNote: "GUC GPA scale: lower is better (0.70 best, >= 3.70 academic probation).",
+    gpaScaleNote:
+      "GPA scale (German 0.7–5.0): lower is better (0.70 best, >= 3.70 academic probation).",
     gpaTrend: trends.gpaTrend.map((point) => ({
       termName: point.termName,
       academicYear: point.academicYear,
@@ -712,7 +712,8 @@ export function buildStudentAnalysisPromptPayload(
   anonymizedRecord: AnonymizedStudentAcademicRecord,
 ): StudentAnalysisPromptPayload {
   return {
-    gpaScaleNote: "GUC GPA scale: lower is better (0.70 best, >= 3.70 academic probation).",
+    gpaScaleNote:
+      "GPA scale (German 0.7–5.0): lower is better (0.70 best, >= 3.70 academic probation).",
     studentType: anonymizedRecord.studentType,
     major: anonymizedRecord.major,
     currentSemester: anonymizedRecord.currentSemester,

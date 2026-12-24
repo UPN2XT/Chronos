@@ -34,7 +34,7 @@ import { StudentRoomsOnly } from "./components/StudentRoomsOnly";
 import { RoomNavigation } from "./components/RoomNavigation";
 import { BookingDialog, type RoomSelection } from "./components/BookingDialog";
 import { RoomResult } from "./components/RoomResult";
-import { RoomPagination } from "./components/RoomPagination";
+import { Pagination } from "../../shared/ui/Pagination";
 import { RoomFacilityPicker } from "./components/RoomFacilityPicker";
 import { calendarDateLabel } from "./month";
 import { useAccount } from "../accounts/session";
@@ -49,7 +49,7 @@ export function ReserveRoomPage() {
 export function ReserveRoomContent({ hall = false }: { hall?: boolean }) {
   const policy = useRoomPolicy(true);
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-[1280px]">
       <header className={pageIntro}>
         <h1 className={pageTitle}>{hall ? "Request a hall" : "Reserve a room"}</h1>
       </header>
@@ -399,20 +399,22 @@ export function RoomSearchForm({ policy, hall = false }: { policy: RoomPolicy; h
                   set of facilities.
                 </p>
               )}
-              {query.data.items.map((room) => (
-                <RoomResult
-                  key={`${room.id}:${submitted.date}:${submitted.durationMinutes}`}
-                  room={room}
-                  hall={hall}
-                  duration={submitted.durationMinutes ?? policy.incrementMinutes}
-                  attendance={submitted.attendance ?? 1}
-                  policy={policy}
-                  now={now}
-                  disabled={dirty || query.isFetching}
-                  onSelect={setSelection}
-                />
-              ))}
-              <RoomPagination
+              <div className="grid items-start gap-3 md:grid-cols-2">
+                {query.data.items.map((room) => (
+                  <RoomResult
+                    key={`${room.id}:${submitted.date}:${submitted.durationMinutes}`}
+                    room={room}
+                    hall={hall}
+                    duration={submitted.durationMinutes ?? policy.incrementMinutes}
+                    attendance={submitted.attendance ?? 1}
+                    policy={policy}
+                    now={now}
+                    disabled={dirty || query.isFetching}
+                    onSelect={setSelection}
+                  />
+                ))}
+              </div>
+              <Pagination
                 offset={offset}
                 count={query.data.items.length}
                 total={query.data.total}

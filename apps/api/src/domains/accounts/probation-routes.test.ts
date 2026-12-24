@@ -17,7 +17,7 @@ async function startApp(role: string, recordSemesterAcademicStanding = vi.fn(asy
   const user = {
     id: "staff-123",
     name: "Test User",
-    email: `staff@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+    email: `staff@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
     role,
     active: true,
   };
@@ -59,7 +59,7 @@ afterEach(async () => {
   }
 });
 
-describe("REQ-118 academic standing endpoint", () => {
+describe("Academic standing endpoint", () => {
   it("allows administrators to record academic standing", async () => {
     const { url, recordSemesterAcademicStanding } = await startApp("administrator");
 

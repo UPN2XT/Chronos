@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildRosterQueryParams } from "./roster-filter";
 
-describe("REQ-8: buildRosterQueryParams", () => {
+describe("BuildRosterQueryParams", () => {
   it("returns empty query object for undefined or empty string", () => {
     expect(buildRosterQueryParams()).toEqual({});
     expect(buildRosterQueryParams(undefined)).toEqual({});
@@ -94,7 +94,7 @@ describe("REQ-8: buildRosterQueryParams", () => {
     expect(buildRosterQueryParams({ accountStatus: "all" as any })).toEqual({});
   });
 
-  it("builds query with all 8 REQ-8 filters combined", () => {
+  it("builds query with all 8 filters combined", () => {
     const result = buildRosterQueryParams({
       search: "64-20419",
       studentType: "advising-student",

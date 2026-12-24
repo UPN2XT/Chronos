@@ -18,7 +18,7 @@ const request: HallRequest = {
   roomId: "a31000000000000000000002",
   organizerId: "a31000000000000000000003",
   organizerName: "Fictional Advisor",
-  organizerEmail: "fictional@guc.edu.eg",
+  organizerEmail: "fictional@chronos.example",
   roomCode: "Fictional H1",
   startsAt: "2090-01-02T08:00:00Z",
   endsAt: "2090-01-02T09:00:00Z",

@@ -112,7 +112,7 @@ function renderSchedule(studentId = "student-adv-1") {
   );
 }
 
-describe("REQ-58 Advisor / Coordinator draft schedule preferences view", () => {
+describe("Advisor / Coordinator draft schedule preferences view", () => {
   afterEach(() => {
     cleanup();
     mockPreferences.empty = false;

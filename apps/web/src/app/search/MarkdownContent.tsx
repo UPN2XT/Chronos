@@ -8,8 +8,7 @@ type Block =
   | { type: "table"; headers: string[]; rows: string[][] }
   | { type: "code"; text: string };
 
-const INLINE_TOKEN_SOURCE =
-  "(`[^`\\n]+`|\\*\\*[^*\\n]+?\\*\\*|\\*[^*\\n]+?\\*|\\b(?:REQ-\\d+|Requirement\\s+\\d+)\\b)";
+const INLINE_TOKEN_SOURCE = "(`[^`\\n]+`|\\*\\*[^*\\n]+?\\*\\*|\\*[^*\\n]+?\\*)";
 
 function renderInline(text: string): ReactNode[] {
   const nodes: ReactNode[] = [];
@@ -39,20 +38,11 @@ function renderInline(text: string): ReactNode[] {
           {renderInline(token.slice(2, -2))}
         </strong>,
       );
-    } else if (token.startsWith("*") && token.endsWith("*")) {
+    } else {
       nodes.push(
         <em key={key++} className="italic">
           {renderInline(token.slice(1, -1))}
         </em>,
-      );
-    } else {
-      nodes.push(
-        <span
-          key={key++}
-          className="inline-flex items-baseline rounded bg-wash px-1.5 py-0.5 text-[12px] leading-4 font-semibold text-secondary tabular-nums"
-        >
-          {token}
-        </span>,
       );
     }
 

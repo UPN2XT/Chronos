@@ -22,7 +22,7 @@ function createMockDeps(overrides: Record<string, unknown> = {}) {
       advisor: {
         id: advisorUserId,
         fullName: "Test Advisor",
-        email: "advisor@guc.edu.eg",
+        email: "advisor@chronos.example",
       },
       major: "CS",
       gpa: 2.3,
@@ -75,7 +75,7 @@ function createMockDeps(overrides: Record<string, unknown> = {}) {
         return {
           id,
           fullName: "Test Advisor",
-          email: "advisor@guc.edu.eg",
+          email: "advisor@chronos.example",
           role: "advisor" as const,
           active: true,
         };
@@ -84,7 +84,7 @@ function createMockDeps(overrides: Record<string, unknown> = {}) {
         return {
           id,
           fullName: "Test Advising Student",
-          email: "student@guc.edu.eg",
+          email: "student@chronos.example",
           role: "advising-student" as const,
           active: true,
         };
@@ -139,10 +139,10 @@ function createMockDeps(overrides: Record<string, unknown> = {}) {
         return true;
       }) as any[];
     }),
-    // Requirement 112 defaults: the search term matches no advisor or student.
+    // Defaults: the search term matches no advisor or student.
     findAdvisorIdsMatchingSearch: vi.fn(async () => []),
     findStudentUserIdsMatchingSearch: vi.fn(async () => []),
-    // Requirement 108 defaults: no failed attempts and no exit-exam requests.
+    // Defaults: no failed attempts and no exit-exam requests.
     listFailedCourseCodes: vi.fn(async () => []),
     findLatestExitExamRequest: vi.fn(async () => null),
     findPendingExitExamRequest: vi.fn(async () => null),
@@ -153,10 +153,10 @@ function createMockDeps(overrides: Record<string, unknown> = {}) {
       updatedAt: new Date("2026-11-08T09:00:00.000Z"),
     })),
     listExitExamRequestsByStudent: vi.fn(async () => []),
-    // Requirement 109 defaults: no request found and no conditional update.
+    // Defaults: no request found and no conditional update.
     findExitExamRequestById: vi.fn(async () => null),
     decideExitExamRequest: vi.fn(async () => null),
-    // Requirement 113 default: conditional decision on a submitted plan only.
+    // Default: conditional decision on a submitted plan only.
     decidePlanById: vi.fn(async (id: string, doc: Record<string, unknown>) => {
       const idx = savedPlans.findIndex((p) => p._id === id);
       if (idx === -1 || (savedPlans[idx] as any).status !== "submitted") return null;
@@ -168,7 +168,7 @@ function createMockDeps(overrides: Record<string, unknown> = {}) {
   };
 }
 
-describe("Graduation plan service - Requirement 103", () => {
+describe("Graduation plan service", () => {
   it("successfully creates a graduation plan when all remaining courses are assigned respecting prerequisites and seasons", async () => {
     const deps = createMockDeps();
     const service = createGraduationPlanService(deps);
@@ -710,7 +710,7 @@ describe("Graduation plan service - Requirement 103", () => {
       getAccountIdentity: vi.fn(async (id: string) => ({
         id,
         fullName: "Coordinator User",
-        email: "coord@guc.edu.eg",
+        email: "coord@chronos.example",
         role: "coordinator" as const,
         active: true,
       })),
@@ -738,7 +738,7 @@ describe("Graduation plan service - Requirement 103", () => {
           return {
             id,
             fullName: "Advisor",
-            email: "adv@guc.edu.eg",
+            email: "adv@chronos.example",
             role: "advisor" as const,
             active: true,
           };
@@ -746,7 +746,7 @@ describe("Graduation plan service - Requirement 103", () => {
         return {
           id,
           fullName: "Normal Student",
-          email: "norm@guc.edu.eg",
+          email: "norm@chronos.example",
           role: "normal-student" as const,
           active: true,
         };
@@ -768,7 +768,7 @@ describe("Graduation plan service - Requirement 103", () => {
     ).rejects.toThrow(GraduationPlanNotFoundError);
   });
 
-  describe("Update graduation plan - Requirement 104", () => {
+  describe("Update graduation plan", () => {
     it("successfully updates a draft graduation plan created by the advisor", async () => {
       const deps = createMockDeps();
       const service = createGraduationPlanService(deps);
@@ -874,7 +874,7 @@ describe("Graduation plan service - Requirement 103", () => {
         getAccountIdentity: vi.fn(async (id: string) => ({
           id,
           fullName: "Student",
-          email: "student@guc.edu.eg",
+          email: "student@chronos.example",
           role: "advising-student" as const,
           active: true,
         })),
@@ -902,7 +902,7 @@ describe("Graduation plan service - Requirement 103", () => {
     });
   });
 
-  describe("Requirement 105 - Delete graduation plan draft", () => {
+  describe("Delete graduation plan draft", () => {
     it("successfully deletes a draft graduation plan created by the advisor", async () => {
       const deletePlanById = vi.fn(async () => ({ _id: "631000000000000000000123" }));
       const deps = createMockDeps({
@@ -966,7 +966,7 @@ describe("Graduation plan service - Requirement 103", () => {
         getAccountIdentity: vi.fn(async (id: string) => ({
           id,
           fullName: "Student",
-          email: "student@guc.edu.eg",
+          email: "student@chronos.example",
           role: "advising-student" as const,
           active: true,
         })),
@@ -990,7 +990,7 @@ describe("Graduation plan service - Requirement 103", () => {
     });
   });
 
-  describe("Requirement 106 - Save unfinished plan as private draft", () => {
+  describe("Save unfinished plan as private draft", () => {
     it("allows creating a plan with isDraft=true even when remaining courses are unassigned", async () => {
       const deps = createMockDeps();
       const service = createGraduationPlanService(deps);
@@ -1463,7 +1463,7 @@ describe("Graduation plan service - Requirement 103", () => {
   });
 });
 
-describe("Graduation plan service - Requirement 114 (student views accepted plan)", () => {
+describe("Graduation plan service - (student views accepted plan)", () => {
   function planDocWithStatus(status: "draft" | "submitted" | "accepted" | "rejected") {
     return {
       _id: "631000000000000000000099",
@@ -1579,7 +1579,7 @@ describe("Graduation plan service - Requirement 114 (student views accepted plan
   });
 });
 
-describe("Graduation plan service - Requirement 107 (submit finalized plan)", () => {
+describe("Graduation plan service - (submit finalized plan)", () => {
   const completeTerms = [
     { season: "winter" as const, academicYear: "2026/2027", courseCodes: ["CSEN 601"] },
     { season: "spring" as const, academicYear: "2026/2027", courseCodes: ["CSEN 602"] },
@@ -1717,7 +1717,7 @@ describe("Graduation plan service - Requirement 107 (submit finalized plan)", ()
   });
 });
 
-describe("Graduation plan service - Requirement 113 (Coordinator plan decision)", () => {
+describe("Graduation plan service - (Coordinator plan decision)", () => {
   const coordinatorUserId = "631000000000000000000004";
   const completeTerms = [
     { season: "winter" as const, academicYear: "2026/2027", courseCodes: ["CSEN 601"] },
@@ -1734,7 +1734,7 @@ describe("Graduation plan service - Requirement 113 (Coordinator plan decision)"
           return {
             id,
             fullName: "Test Coordinator",
-            email: "coordinator@guc.edu.eg",
+            email: "coordinator@chronos.example",
             role: "coordinator" as const,
             active: true,
           };
@@ -1901,7 +1901,7 @@ describe("Graduation plan service - Requirement 113 (Coordinator plan decision)"
   });
 });
 
-describe("Graduation plan service - Requirement 110", () => {
+describe("Graduation plan service", () => {
   const secondAdvisorUserId = "631000000000000000000003";
 
   function seedPlan(
@@ -1927,7 +1927,7 @@ describe("Graduation plan service - Requirement 110", () => {
           return {
             id,
             fullName: "Test Advisor",
-            email: "advisor@guc.edu.eg",
+            email: "advisor@chronos.example",
             role: "advisor" as const,
             active: true,
           };
@@ -1936,7 +1936,7 @@ describe("Graduation plan service - Requirement 110", () => {
           return {
             id,
             fullName: "Second Advisor",
-            email: "second.advisor@guc.edu.eg",
+            email: "second.advisor@chronos.example",
             role: "advisor" as const,
             active: true,
           };
@@ -1945,7 +1945,7 @@ describe("Graduation plan service - Requirement 110", () => {
           return {
             id,
             fullName: "Test Advising Student",
-            email: "student@guc.edu.eg",
+            email: "student@chronos.example",
             role: "advising-student" as const,
             active: true,
           };
@@ -2057,7 +2057,7 @@ describe("Graduation plan service - Requirement 110", () => {
   });
 });
 
-describe("Graduation plan service - Requirement 111 (Coordinator filters)", () => {
+describe("Graduation plan service - (Coordinator filters)", () => {
   const secondAdvisorUserId = "631000000000000000000003";
 
   function buildService() {
@@ -2065,7 +2065,7 @@ describe("Graduation plan service - Requirement 111 (Coordinator filters)", () =
       getAccountIdentity: vi.fn(async (id: string) => ({
         id,
         fullName: `Advisor ${id}`,
-        email: `${id}@guc.edu.eg`,
+        email: `${id}@chronos.example`,
         role: "advisor" as const,
         active: true,
       })),
@@ -2163,13 +2163,13 @@ describe("Graduation plan service - Requirement 111 (Coordinator filters)", () =
   });
 });
 
-describe("Graduation plan service - Requirement 112 (Coordinator search)", () => {
+describe("Graduation plan service - (Coordinator search)", () => {
   const secondAdvisorUserId = "631000000000000000000003";
 
   function buildService(overrides: Record<string, unknown> = {}) {
     const deps = createMockDeps({
       // Simulate the account lookups: "salma" matches the second advisor by
-      // name or GUC email; "64-12345" matches the student ID.
+      // name or university email; "64-12345" matches the student ID.
       findAdvisorIdsMatchingSearch: vi.fn(async (term: string) =>
         term.toLowerCase() === "salma" ? [secondAdvisorUserId] : [],
       ),
@@ -2186,7 +2186,7 @@ describe("Graduation plan service - Requirement 112 (Coordinator search)", () =>
     return calls[calls.length - 1]![0];
   }
 
-  it("resolves an Advisor name or GUC email search term to advisor ids", async () => {
+  it("resolves an Advisor name or university email search term to advisor ids", async () => {
     const { deps, service } = buildService();
 
     const items = await service.listPlans(
@@ -2278,7 +2278,7 @@ describe("Graduation plan service - getPlanContext available terms", () => {
   });
 });
 
-describe("Graduation plan service - Requirement 108 (exit exam request)", () => {
+describe("Graduation plan service - (exit exam request)", () => {
   const fullWindowTerms = [
     { _id: "t1", name: "Winter 2026", academicYear: "2026/2027", season: "winter" as const },
     { _id: "t2", name: "Spring 2027", academicYear: "2026/2027", season: "spring" as const },
@@ -2303,7 +2303,11 @@ describe("Graduation plan service - Requirement 108 (exit exam request)", () => 
           id: studentUserId,
           fullName: "Test Advising Student",
           studentId: "64-12345",
-          advisor: { id: advisorUserId, fullName: "Test Advisor", email: "advisor@guc.edu.eg" },
+          advisor: {
+            id: advisorUserId,
+            fullName: "Test Advisor",
+            email: "advisor@chronos.example",
+          },
           major: "CS",
           gpa: 2.3,
           completedHours: 110,
@@ -2827,7 +2831,7 @@ describe("Graduation plan service - Requirement 108 (exit exam request)", () => 
   }
 });
 
-describe("Graduation plan service - Requirement 109 (Coordinator decision)", () => {
+describe("Graduation plan service - (Coordinator decision)", () => {
   const coordinatorUserId = "631000000000000000000003";
   const requestId = "631000000000000000000088";
 
@@ -2852,7 +2856,7 @@ describe("Graduation plan service - Requirement 109 (Coordinator decision)", () 
           return {
             id,
             fullName: "Test Coordinator",
-            email: "coordinator@guc.edu.eg",
+            email: "coordinator@chronos.example",
             role: "coordinator" as const,
             active: true,
           };
@@ -2861,7 +2865,7 @@ describe("Graduation plan service - Requirement 109 (Coordinator decision)", () 
           return {
             id,
             fullName: "Test Advisor",
-            email: "advisor@guc.edu.eg",
+            email: "advisor@chronos.example",
             role: "advisor" as const,
             active: true,
           };
@@ -2870,7 +2874,7 @@ describe("Graduation plan service - Requirement 109 (Coordinator decision)", () 
           return {
             id,
             fullName: "Test Advising Student",
-            email: "student@guc.edu.eg",
+            email: "student@chronos.example",
             role: "advising-student" as const,
             active: true,
           };

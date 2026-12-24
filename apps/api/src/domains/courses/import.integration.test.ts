@@ -60,21 +60,19 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
     }
 
     it("creates a batch with same-file prerequisites and canonical course references", async () => {
-      const text = csv(csvRow("REQ128 A", "First", "req128 b"), csvRow("REQ128 B", "Second"));
+      const text = csv(csvRow("IMPT A", "First", "impt b"), csvRow("IMPT B", "Second"));
       const preview = await previewCourseImport(text, "admin-1");
       expect(preview).toMatchObject({ valid: true, createCount: 2, updateCount: 0 });
       expect(await commitCourseImport(text, preview.previewToken!, "admin-1")).toEqual({
         created: 2,
         updated: 0,
       });
-      expect((await Course.findOne({ code: "REQ128 A" }).lean())?.prerequisites).toEqual([
-        "REQ128 B",
-      ]);
+      expect((await Course.findOne({ code: "IMPT A" }).lean())?.prerequisites).toEqual(["IMPT B"]);
     });
 
     it("updates in place, replaces imported fields and preserves non-CSV metadata", async () => {
       const existing = await Course.create({
-        code: "REQ128 A",
+        code: "IMPT A",
         name: "Old",
         creditHours: 6,
         courseType: "elective",
@@ -87,7 +85,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
         sourceRows: [12],
         seedTag: "test-only",
       });
-      const text = csv(csvRow("req128 a", "Updated"), csvRow("REQ128 B"));
+      const text = csv(csvRow("impt a", "Updated"), csvRow("IMPT B"));
       const preview = await previewCourseImport(text, "admin-1");
       expect(preview).toMatchObject({ valid: true, createCount: 1, updateCount: 1 });
       expect(preview.rows[0]?.changes).toContainEqual(
@@ -96,7 +94,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
       await commitCourseImport(text, preview.previewToken!, "admin-1");
       const updated = await Course.findById(existing._id).lean();
       expect(updated).toMatchObject({
-        code: "REQ128 A",
+        code: "IMPT A",
         name: "Updated",
         creditHours: 3,
         courseType: "core",
@@ -119,12 +117,12 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
         offeringSeasons: ["winter"],
         prerequisites: [],
       });
-      const text = ` CODE , NAME , CREDIT HOURS , COURSE TYPE , FACULTY , MAJORS , RECOMMENDED SEMESTERS , OFFERING SEASONS , PREREQUISITES \n csen   501 , Updated , 3 , CORE , MET , CS , 5 , WINTER , \n REQ128 B , Follow-up , 3 , ELECTIVE , MET , CS , 6 , SPRING | SUMMER , cSeN   501 \n`;
+      const text = ` CODE , NAME , CREDIT HOURS , COURSE TYPE , FACULTY , MAJORS , RECOMMENDED SEMESTERS , OFFERING SEASONS , PREREQUISITES \n csen   501 , Updated , 3 , CORE , MET , CS , 5 , WINTER , \n IMPT B , Follow-up , 3 , ELECTIVE , MET , CS , 6 , SPRING | SUMMER , cSeN   501 \n`;
       const preview = await previewCourseImport(text, "admin-1");
       expect(preview).toMatchObject({ valid: true, createCount: 1, updateCount: 1 });
       await commitCourseImport(text, preview.previewToken!, "admin-1");
       expect((await Course.findById(existing._id).lean())?.name).toBe("Updated");
-      expect((await Course.findOne({ code: "REQ128 B" }).lean())?.prerequisites).toEqual([
+      expect((await Course.findOne({ code: "IMPT B" }).lean())?.prerequisites).toEqual([
         "CSEN 501",
       ]);
       expect(await Course.countDocuments()).toBe(2);
@@ -161,11 +159,11 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
 
     it("reports duplicate codes, missing, self and circular prerequisites without writing", async () => {
       const text = csv(
-        csvRow("REQ128 A", "A", "REQ128 B"),
-        csvRow("REQ128 B", "B", "REQ128 A"),
-        csvRow("req128 a"),
-        csvRow("REQ128 C", "C", "REQ128 C"),
-        csvRow("REQ128 D", "D", "MISSING"),
+        csvRow("IMPT A", "A", "IMPT B"),
+        csvRow("IMPT B", "B", "IMPT A"),
+        csvRow("impt a"),
+        csvRow("IMPT C", "C", "IMPT C"),
+        csvRow("IMPT D", "D", "MISSING"),
       );
       const preview = await previewCourseImport(text, "admin-1");
       expect(preview.valid).toBe(false);
@@ -177,12 +175,12 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
             row: 2,
             field: "prerequisites",
             message:
-              '"REQ128 A" creates a prerequisite loop. Check its prerequisites and related rows.',
+              '"IMPT A" creates a prerequisite loop. Check its prerequisites and related rows.',
           }),
           expect.objectContaining({
             row: 5,
             field: "prerequisites",
-            message: '"REQ128 C" cannot list itself as a prerequisite.',
+            message: '"IMPT C" cannot list itself as a prerequisite.',
           }),
           expect.objectContaining({
             row: 6,
@@ -196,10 +194,10 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
     });
 
     it("rejects stale previews after regular CRUD edits and binds previews to the admin and file", async () => {
-      const text = csv(csvRow("REQ128 A"));
+      const text = csv(csvRow("IMPT A"));
       const token = await approved(text);
       await courseService.createCourse({
-        code: "REQ128 B",
+        code: "IMPT B",
         name: "Another",
         creditHours: 3,
         courseType: "core",
@@ -216,14 +214,14 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
         status: 409,
       });
       await expect(
-        commitCourseImport(csv(csvRow("REQ128 C")), token, "admin-1"),
+        commitCourseImport(csv(csvRow("IMPT C")), token, "admin-1"),
       ).rejects.toMatchObject({ status: 409 });
       expect(await Course.countDocuments()).toBe(1);
     });
 
     it("rejects a preview after a regular course update", async () => {
       const existing = await Course.create({
-        code: "REQ128 A",
+        code: "IMPT A",
         name: "First",
         creditHours: 3,
         courseType: "core",
@@ -233,7 +231,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
         offeringSeasons: ["winter"],
         prerequisites: [],
       });
-      const text = csv(csvRow("REQ128 A", "Updated"));
+      const text = csv(csvRow("IMPT A", "Updated"));
       const token = await approved(text);
       await courseService.updateCourse(existing._id.toString(), { name: "Edited elsewhere" });
       await expect(commitCourseImport(text, token, "admin-1")).rejects.toMatchObject({
@@ -243,7 +241,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
     });
 
     it("serializes concurrent imports from the same preview", async () => {
-      const text = csv(csvRow("REQ128 A"));
+      const text = csv(csvRow("IMPT A"));
       const token = await approved(text);
       const outcomes = await Promise.allSettled([
         commitCourseImport(text, token, "admin-1"),
@@ -254,7 +252,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
     });
 
     it("rolls back an earlier insert when a later database write fails", async () => {
-      const text = csv(csvRow("REQ128 A"), csvRow("REQ128 B"));
+      const text = csv(csvRow("IMPT A"), csvRow("IMPT B"));
       const token = await approved(text);
       const original = Course.create.bind(Course);
       let calls = 0;
@@ -275,7 +273,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
 
     it("enforces database-level case-insensitive uniqueness", async () => {
       await Course.create({
-        code: "REQ128 A",
+        code: "IMPT A",
         name: "First",
         creditHours: 3,
         courseType: "core",
@@ -287,7 +285,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
       });
       await expect(
         Course.create({
-          code: "req128 a",
+          code: "impt a",
           name: "Second",
           creditHours: 3,
           courseType: "core",
@@ -311,7 +309,9 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
                     id: "admin-1",
                     role,
                     active: true,
-                    email: role.endsWith("student") ? "test@student.guc.edu.eg" : "test@guc.edu.eg",
+                    email: role.endsWith("student")
+                      ? "test@student.chronos.example"
+                      : "test@chronos.example",
                   },
                 },
         },
@@ -326,7 +326,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
             await fetch(`${base}/preview`, {
               method: "POST",
               headers: { Origin: "http://localhost:5173", "Content-Type": "application/json" },
-              body: JSON.stringify({ csv: csv(csvRow("REQ128 A")) }),
+              body: JSON.stringify({ csv: csv(csvRow("IMPT A")) }),
             })
           ).status,
         ).toBe(403);
@@ -372,7 +372,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
       });
       expect(oversized.status).toBe(413);
       expect((await oversized.json()).message).toBe("Request is too large.");
-      const text = csv(csvRow("REQ128 A"));
+      const text = csv(csvRow("IMPT A"));
       const previewResponse = await fetch(`${base}/preview`, {
         method: "POST",
         headers: { Origin: "http://localhost:5173", "Content-Type": "application/json" },

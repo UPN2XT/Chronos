@@ -148,7 +148,7 @@ export function registerAccountsOpenApi(registry: OpenAPIRegistry) {
     method: "get",
     path: "/api/accounts/advisors/lookup",
     tags: ["Accounts"],
-    summary: "Look up an advisor candidate by GUC email",
+    summary: "Look up an advisor candidate by university email",
     request: { query: advisorEmailSchema },
     responses: {
       200: { description: "Advisor candidate", content: json(advisorCandidateSchema) },
@@ -224,7 +224,7 @@ export function registerAccountsOpenApi(registry: OpenAPIRegistry) {
     method: "post",
     path: "/api/accounts/advisors",
     tags: ["Accounts"],
-    summary: "Add an advisor using their GUC email",
+    summary: "Add an advisor using their university email",
     request: {
       body: {
         content: json(advisorEmailSchema),
@@ -263,7 +263,7 @@ export function registerAccountsOpenApi(registry: OpenAPIRegistry) {
     method: "delete",
     path: "/api/accounts/advisors",
     tags: ["Accounts"],
-    summary: "Remove an advisor using their GUC email",
+    summary: "Remove an advisor using their university email",
     request: {
       body: { content: json(advisorEmailSchema) },
     },

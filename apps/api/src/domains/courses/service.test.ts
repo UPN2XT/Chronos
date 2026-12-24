@@ -172,7 +172,7 @@ describe("listCourses", () => {
   });
 });
 
-describe("updateCourse (REQ-20)", () => {
+describe("updateCourse", () => {
   const updatedAt = new Date("2026-10-01T09:00:00.000Z");
 
   function setup(

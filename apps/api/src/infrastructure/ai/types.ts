@@ -27,7 +27,7 @@ export type AiToolResult = {
   data?: unknown;
   error?: string;
   mutatesData?: boolean;
-  requirementIds?: number[];
+  workflowIds?: number[];
 };
 
 export type AiToolExecutionContext = {
@@ -56,7 +56,7 @@ export type AiToolDefinition = {
   requiresConfirmation?: (args: Record<string, unknown>) => boolean;
   /** Plain-language description of this specific call, shown when asking for confirmation. */
   describeCall?: (args: Record<string, unknown>) => string;
-  requirementIds?: readonly number[];
+  workflowIds?: readonly number[];
   execute: (
     args: Record<string, unknown>,
     context: AiToolExecutionContext,

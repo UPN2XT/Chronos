@@ -113,7 +113,7 @@ export function CreateOfferingForm({
 
   return (
     <form
-      className={`${glassPanel} mt-6 grid gap-8 p-6 motion-safe:animate-rise`}
+      className={`${glassPanel} mb-6 grid gap-6 p-5 sm:p-6 motion-safe:animate-rise`}
       onSubmit={submit}
       noValidate
       aria-labelledby="create-offering-heading"

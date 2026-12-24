@@ -10,10 +10,10 @@ describe("bulk finance seed accounts", () => {
       loginAlias: "finance-student-001",
     });
     expect(demoEmail(financeStudentFixtures[0]!)).toBe(
-      "chronos.finance-student-001@student.guc.edu.eg",
+      "finance-student-001@student.chronos.example",
     );
     expect(legacyDemoEmails(financeStudentFixtures[0]!)).toEqual([
-      "chronos.finance-demo-student-1@student.guc.edu.eg",
+      "finance-demo-student-1@student.chronos.example",
     ]);
     expect(financeStudentFixtures.every(({ name }) => !/demo|test|fictional/i.test(name))).toBe(
       true,

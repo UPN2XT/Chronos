@@ -60,21 +60,21 @@ export function GraduationPlanPage() {
   const [terms, setTerms] = useState<TermDraft[]>([]);
   const [approvedCreditLimit, setApprovedCreditLimit] = useState<number | "">("");
   const [selectedExitExamCourse, setSelectedExitExamCourse] = useState<string | null>(null);
-  // Requirement 108: exit-exam request dialog state.
+  // Exit-exam request dialog state.
   const [exitExamDialogOpen, setExitExamDialogOpen] = useState(false);
   const [exitExamReason, setExitExamReason] = useState("");
-  // Requirement 109: Coordinator decision dialog state for a pending request.
+  // Coordinator decision dialog state for a pending request.
   const [exitExamDecisionOpen, setExitExamDecisionOpen] = useState(false);
   const [exitExamDecision, setExitExamDecision] = useState<"approved" | "rejected">("approved");
   const [exitExamResponseNote, setExitExamResponseNote] = useState("");
-  // Requirement 113: Coordinator decision dialog state for a submitted plan.
+  // Coordinator decision dialog state for a submitted plan.
   const [planDecisionOpen, setPlanDecisionOpen] = useState(false);
   const [planDecision, setPlanDecision] = useState<"accepted" | "rejected">("accepted");
   const [planResponseNote, setPlanResponseNote] = useState("");
 
   const context = contextQuery.data;
   const existingPlan = context?.existingPlan ?? null;
-  // Requirement 113: a rejected plan is back with its creating Advisor as a
+  // A rejected plan is back with its creating Advisor as a
   // private draft that can be corrected and resubmitted, so it edits like a
   // draft.
   const isDraft = existingPlan
@@ -83,7 +83,7 @@ export function GraduationPlanPage() {
   const isSubmitted = existingPlan?.status === "submitted";
   const isCreator = existingPlan ? existingPlan.advisorUserId === account.data?.id : true;
   const canEdit = isAdvisor && (!existingPlan || (isDraft && isCreator));
-  // Requirement 107: a complete draft owned by this advisor can be submitted.
+  // A complete draft owned by this advisor can be submitted.
   const primaryIsSubmit = Boolean(existingPlan) && isDraft && isCreator;
 
   // Initialize terms once context loads
@@ -178,7 +178,7 @@ export function GraduationPlanPage() {
   // `hardIssues` block both a complete plan and a private draft (offered season,
   // credit-hour limit, prerequisite ordering among assigned courses). `unassignedIssues`
   // only block a complete plan; a private draft may still be saved while unfinished
-  // (Requirement 106).
+  //.
   const { hardIssues, unassignedIssues } = useMemo(() => {
     if (!context) return { hardIssues: [] as string[], unassignedIssues: [] as string[] };
     const hard: string[] = [];
@@ -283,7 +283,7 @@ export function GraduationPlanPage() {
 
   const validationIssues = [...hardIssues, ...unassignedIssues];
 
-  // Requirement 107: a complete draft owned by this advisor can be submitted.
+  // A complete draft owned by this advisor can be submitted.
   const canSubmit = primaryIsSubmit && validationIssues.length === 0 && !creditLimitError;
 
   if (!account.data) {
@@ -298,7 +298,7 @@ export function GraduationPlanPage() {
 
   if (contextQuery.isPending) {
     return (
-      <main className="mx-auto max-w-7xl p-6">
+      <main className="mx-auto max-w-[1280px] p-6">
         <p className="text-muted font-medium">Loading graduation plan context…</p>
       </main>
     );
@@ -306,7 +306,7 @@ export function GraduationPlanPage() {
 
   if (contextQuery.isError || !context) {
     return (
-      <main className="mx-auto max-w-7xl p-6">
+      <main className="mx-auto max-w-[1280px] p-6">
         <div className="rounded-xl bg-red-50 p-5 text-sm font-medium text-red-700">
           {contextQuery.error?.message ?? "Could not load graduation plan context."}
           <button
@@ -323,7 +323,7 @@ export function GraduationPlanPage() {
 
   const { student, remainingCourses, approvedExitExam } = context;
 
-  // Requirement 108: an Advisor may request an exit exam for the student's
+  // An Advisor may request an exit exam for the student's
   // single failed remaining course when it cannot be placed in the next Winter,
   // Spring or Summer term. The request stays pending until the Coordinator decides.
   const failedRemainingCourses = context.failedRemainingCourses;
@@ -347,7 +347,7 @@ export function GraduationPlanPage() {
   const showExitExamPanel = failedRemainingCourses.length > 0 || Boolean(latestExitExamRequest);
   const canRequestExitExam =
     isAdvisor && exitExamEligibility.eligible && latestExitExamRequest?.status !== "pending";
-  // Requirement 109: only a Coordinator can decide a pending exit-exam request.
+  // Only a Coordinator can decide a pending exit-exam request.
   const canDecideExitExam = isCoordinator && latestExitExamRequest?.status === "pending";
   const exitExamCourse = failedRemainingCourses[0] ?? null;
   const exitExamReasonError =
@@ -434,7 +434,7 @@ export function GraduationPlanPage() {
     );
   };
 
-  // Requirement 113: a Coordinator accepts or rejects a submitted graduation
+  // A Coordinator accepts or rejects a submitted graduation
   // plan with a response note.
   const openPlanDecisionDialog = (decision: "accepted" | "rejected") => {
     setPlanDecision(decision);
@@ -651,7 +651,7 @@ export function GraduationPlanPage() {
     }
   };
 
-  // Requirement 106: save an unfinished graduation plan as a private draft.
+  // Save an unfinished graduation plan as a private draft.
   const handleSaveDraft = () => {
     if (creditLimitError) {
       notify.error(creditLimitError);
@@ -717,7 +717,7 @@ export function GraduationPlanPage() {
     }
   };
 
-  // Requirement 107: submit a finalized graduation plan for the Coordinator's
+  // Submit a finalized graduation plan for the Coordinator's
   // decision. Only the creating advisor may submit, and only while the plan is a
   // complete draft (every remaining course assigned, or the only unassigned failed
   // course covered by an approved exit exam). The plan becomes read-only after.
@@ -761,7 +761,7 @@ export function GraduationPlanPage() {
   );
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6">
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-6">
       {/* Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -786,7 +786,7 @@ export function GraduationPlanPage() {
       <section className={`${glassPanel} grid gap-5 p-6 md:grid-cols-5`}>
         <div className="md:col-span-2">
           <h2 className="text-xl font-bold text-ink">{student.fullName}</h2>
-          <p className="mt-1 text-sm text-muted">GUC ID: {student.studentId}</p>
+          <p className="mt-1 text-sm text-muted">Student ID: {student.studentId}</p>
           <p className="mt-2 text-sm text-muted">
             Major: <strong className="text-ink">{student.major ?? "Undeclared"}</strong> · Sem{" "}
             {student.currentSemester}
@@ -974,7 +974,7 @@ export function GraduationPlanPage() {
         </section>
       )}
 
-      {/* Exit Exam Request (Requirement 108) */}
+      {/* Exit Exam Request */}
       {showExitExamPanel && (
         <section
           aria-label="Exit exam"
@@ -1440,7 +1440,7 @@ export function GraduationPlanPage() {
         </div>
       )}
 
-      {/* Exit Exam Request Dialog (Requirement 108) */}
+      {/* Exit Exam Request Dialog */}
       {exitExamDialogOpen && exitExamCourse && (
         <Dialog
           labelledBy="exit-exam-request-title"
@@ -1535,7 +1535,7 @@ export function GraduationPlanPage() {
         </Dialog>
       )}
 
-      {/* Exit Exam Decision Dialog (Requirement 109) */}
+      {/* Exit Exam Decision Dialog */}
       {exitExamDecisionOpen && latestExitExamRequest && (
         <Dialog
           labelledBy="exit-exam-decision-title"
@@ -1658,7 +1658,7 @@ export function GraduationPlanPage() {
         </Dialog>
       )}
 
-      {/* Plan Decision Dialog (Requirement 113) */}
+      {/* Plan Decision Dialog */}
       {planDecisionOpen && existingPlan && isSubmitted && (
         <Dialog
           labelledBy="plan-decision-title"

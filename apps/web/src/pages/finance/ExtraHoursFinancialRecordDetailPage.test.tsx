@@ -185,7 +185,7 @@ function renderDetail(requestId = "507f1f77bcf86cd799439011") {
   );
 }
 
-describe("REQ-101 extra-hours financial record detail page", () => {
+describe("Extra-hours financial record detail page", () => {
   it.each(["coordinator", "administrator"])("lets %s view a paid record detail", (role) => {
     mocks.role = role;
     renderDetail();
@@ -253,7 +253,7 @@ describe("REQ-101 extra-hours financial record detail page", () => {
   );
 });
 
-describe("REQ-102 financial record reversal action", () => {
+describe("Financial record reversal action", () => {
   it("requires confirmation before refunding a paid request", () => {
     const confirm = vi.fn().mockReturnValue(true);
     window.confirm = confirm;

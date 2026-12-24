@@ -45,7 +45,7 @@ async function start(
 }
 
 describe("schedule HTTP boundary", () => {
-  it.each([null, { user: { role: "advisor", email: "advisor@guc.edu.eg", active: false } }])(
+  it.each([null, { user: { role: "advisor", email: "advisor@chronos.example", active: false } }])(
     "rejects missing or inactive sessions",
     async (session) => {
       const { service, assignGroup, url } = await start(session);
@@ -72,7 +72,7 @@ describe("schedule HTTP boundary", () => {
     const user = {
       id: "self",
       name: "Student",
-      email: "student@student.guc.edu.eg",
+      email: "student@student.chronos.example",
       role: "normal-student",
       active: true,
     };
@@ -98,7 +98,7 @@ describe("schedule HTTP boundary", () => {
     const user = {
       id: "staff",
       name: "Staff",
-      email: "staff@guc.edu.eg",
+      email: "staff@chronos.example",
       role: "administrator",
       active: true,
     };
@@ -123,7 +123,7 @@ describe("schedule HTTP boundary", () => {
     const user = {
       id: "coordinator-1",
       name: "Coordinator",
-      email: "coordinator@guc.edu.eg",
+      email: "coordinator@chronos.example",
       role: "coordinator",
       active: true,
     };
@@ -164,7 +164,7 @@ describe("schedule HTTP boundary", () => {
       const user = {
         id: "user-1",
         name: "User",
-        email: "user@guc.edu.eg",
+        email: "user@chronos.example",
         role,
         active: true,
       };
@@ -202,7 +202,7 @@ describe("schedule HTTP boundary", () => {
     const user = {
       id: "coordinator-1",
       name: "Coordinator",
-      email: "coordinator@guc.edu.eg",
+      email: "coordinator@chronos.example",
       role: "coordinator",
       active: true,
     };
@@ -224,7 +224,7 @@ describe("schedule HTTP boundary", () => {
     expect(assignGroup).not.toHaveBeenCalled();
   });
 
-  describe("student schedule inspection (REQ-33)", () => {
+  describe("student schedule inspection", () => {
     const mockSchedule = {
       studentUserId: "student-1",
       studentId: "64-1000",
@@ -278,7 +278,7 @@ describe("schedule HTTP boundary", () => {
         const user = {
           id: "student-1",
           name: "Amira Tarek",
-          email: `${role}@student.guc.edu.eg`,
+          email: `${role}@student.chronos.example`,
           role,
           active: true,
         };
@@ -302,7 +302,7 @@ describe("schedule HTTP boundary", () => {
       const user = {
         id: "staff-1",
         name: "Staff",
-        email: "staff@guc.edu.eg",
+        email: "staff@chronos.example",
         role: "coordinator",
         active: true,
       };
@@ -322,7 +322,7 @@ describe("schedule HTTP boundary", () => {
       const user = {
         id: "advising-1",
         name: "Advising Student",
-        email: "advising@student.guc.edu.eg",
+        email: "advising@student.chronos.example",
         role: "advising-student",
         active: true,
       };
@@ -347,7 +347,7 @@ describe("schedule HTTP boundary", () => {
       const user = {
         id: "student-1",
         name: "Amira Tarek",
-        email: "student@student.guc.edu.eg",
+        email: "student@student.chronos.example",
         role: "normal-student",
         active: true,
       };
@@ -369,7 +369,7 @@ describe("schedule HTTP boundary", () => {
       const user = {
         id: "student-1",
         name: "Amira Tarek",
-        email: "student@student.guc.edu.eg",
+        email: "student@student.chronos.example",
         role: "normal-student",
         active: true,
       };

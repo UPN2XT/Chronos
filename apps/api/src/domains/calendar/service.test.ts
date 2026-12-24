@@ -10,7 +10,7 @@ const user = {
   id: "student",
   role: "normal-student" as const,
   name: "Fictional Student",
-  email: "student@student.guc.edu.eg",
+  email: "student@student.chronos.example",
 };
 const schedule = {
   student: {
@@ -139,7 +139,7 @@ beforeEach(() => {
   vi.stubEnv("GOOGLE_REDIRECT_URI", "http://localhost:4000/api/calendar/google/callback");
   vi.stubEnv("GOOGLE_TOKEN_ENCRYPTION_KEY", "a".repeat(64));
 });
-describe("REQ-116 Calendar integration", () => {
+describe("Calendar integration", () => {
   it("encrypts tokens with owner-bound authenticated encryption", () => {
     const token = encrypt("secret", "one");
     expect(token).not.toContain("secret");

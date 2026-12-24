@@ -31,8 +31,8 @@ export function graduationRouter(
       return;
     }
 
-    // Requirement 111: optional status / Advisor / submission-date filters;
-    // Requirement 112: optional search by student ID, Advisor name or GUC email.
+    // Optional status / Advisor / submission-date filters;
+    // Optional search by student ID, Advisor name or university email.
     const parsed = graduationPlansQuerySchema.safeParse(req.query);
     if (!parsed.success) {
       res.status(400).json({
@@ -191,7 +191,7 @@ export function graduationRouter(
     }
   });
 
-  // Requirement 113: a Coordinator accepts or rejects a submitted graduation
+  // A Coordinator accepts or rejects a submitted graduation
   // plan and provides a response note. Acceptance confirms that the student can
   // complete the remaining graduation requirements within one year; rejection
   // returns the plan to its creating Advisor as a private draft that can be
@@ -237,7 +237,7 @@ export function graduationRouter(
     }
   });
 
-  // Requirement 108: an Advisor requests an exit exam for an advising student
+  // An Advisor requests an exit exam for an advising student
   // who has exactly one remaining failed course that cannot be repeated before
   // graduation. The request identifies the course and explains why it cannot be
   // placed in the next Winter, Spring or Summer term.
@@ -287,7 +287,7 @@ export function graduationRouter(
     },
   );
 
-  // Requirement 109: a Coordinator approves or rejects a pending exit-exam
+  // A Coordinator approves or rejects a pending exit-exam
   // request and provides a response note for the Advisor.
   router.post(
     "/graduation/students/:studentUserId/exit-exam-requests/:requestId/decision",

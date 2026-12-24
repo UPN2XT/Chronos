@@ -13,7 +13,7 @@ import type { ResolvedInsightsScope, ResolvedStudentInsightsAccess } from "./sco
 
 /**
  * Anonymized student academic dossier passed to the AI layer.
- * NEVER includes student names, GUC student IDs, emails, or advisor identities.
+ * NEVER includes student names, student IDs, emails, or advisor identities.
  */
 export type AnonymizedStudentAcademicRecord = {
   studentType: "normal-student" | "advising-student";

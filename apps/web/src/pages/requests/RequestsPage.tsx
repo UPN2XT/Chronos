@@ -23,6 +23,7 @@ import {
   primaryButton,
   glassPanel,
   pageIntro,
+  pageSubtitle,
   pageTitle,
   iconLeanBack,
   iconTurn,
@@ -281,11 +282,16 @@ export function RequestsPage() {
   }
 
   return (
-    <div className={`mx-auto w-full max-w-[1600px] space-y-6`}>
+    <div className={`mx-auto w-full max-w-[1280px] space-y-6`}>
       {/* Page Intro */}
       <div className={pageIntro}>
         <div>
           <h1 className={pageTitle}>Whole-schedule swap</h1>
+          <p className={pageSubtitle}>
+            {isNormalStudent
+              ? "Trade your whole weekly schedule with a student in another group. Pick a group, submit a request, and the swap completes when someone accepts."
+              : "See which standard groups a normal student could move to, and follow proposed exchanges."}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <Link to="/timetable" className={glassButton}>

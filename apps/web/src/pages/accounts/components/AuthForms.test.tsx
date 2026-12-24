@@ -46,13 +46,16 @@ it("validates reset confirmation, focuses the field, and clears the stage when c
       <ResetPasswordForm returnTo="/" sessionPending={false} />
     </MemoryRouter>,
   );
-  fireEvent.change(screen.getByLabelText("GUC Email Address"), {
-    target: { value: "student@student.guc.edu.eg" },
+  fireEvent.change(screen.getByLabelText("University email"), {
+    target: { value: "student@student.chronos.example" },
   });
   fireEvent.click(screen.getByRole("button", { name: /Send reset code/ }));
-  expect(mocks.requestCode).toHaveBeenCalledWith("student@student.guc.edu.eg", expect.any(Object));
+  expect(mocks.requestCode).toHaveBeenCalledWith(
+    "student@student.chronos.example",
+    expect.any(Object),
+  );
 
-  const code = screen.getByLabelText("6-Digit GUC Verification Code") as HTMLInputElement;
+  const code = screen.getByLabelText("6-digit verification code") as HTMLInputElement;
   fireEvent.change(code, { target: { value: "1a2b3456" } });
   expect(code.value).toBe("123456");
   fireEvent.change(screen.getByLabelText("New Password"), { target: { value: "password-one" } });
@@ -68,9 +71,9 @@ it("validates reset confirmation, focuses the field, and clears the stage when c
   expect(mocks.resetPassword).not.toHaveBeenCalled();
 
   fireEvent.click(screen.getByRole("button", { name: "Request a new code or change email" }));
-  expect(screen.queryByLabelText("6-Digit GUC Verification Code")).toBeNull();
+  expect(screen.queryByLabelText("6-digit verification code")).toBeNull();
   expect(screen.queryByRole("alert")).toBeNull();
-  expect((screen.getByLabelText("GUC Email Address") as HTMLInputElement).disabled).toBe(false);
+  expect((screen.getByLabelText("University email") as HTMLInputElement).disabled).toBe(false);
   expect(mocks.clearRequest).toHaveBeenCalledOnce();
   expect(mocks.clearReset).toHaveBeenCalledOnce();
 });
@@ -81,14 +84,14 @@ it("keeps the sign-in error visible and exposes password visibility state", () =
       <SignInForm returnTo="/" sessionPending={false} />
     </MemoryRouter>,
   );
-  fireEvent.change(screen.getByLabelText("GUC Email Address"), {
-    target: { value: "student@student.guc.edu.eg" },
+  fireEvent.change(screen.getByLabelText("University email"), {
+    target: { value: "student@student.chronos.example" },
   });
   const password = screen.getByLabelText("Password") as HTMLInputElement;
   fireEvent.change(password, { target: { value: "password" } });
   fireEvent.click(screen.getByRole("button", { name: /Sign In/ }));
   expect(mocks.signIn).toHaveBeenCalledWith({
-    email: "student@student.guc.edu.eg",
+    email: "student@student.chronos.example",
     password: "password",
   });
   expect(screen.getByRole("alert").textContent).toContain("Incorrect email or password");

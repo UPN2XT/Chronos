@@ -47,7 +47,7 @@ const models = [
 ];
 
 async function identity(role: (typeof roles)[number]): Promise<ReservationActor> {
-  const domain = role.endsWith("-student") ? "student.guc.edu.eg" : "guc.edu.eg";
+  const domain = role.endsWith("-student") ? "student.chronos.example" : "chronos.example";
   const user = await AccountIdentity.create({
     name: `Fictional ${role}`,
     email: `${randomUUID()}@${domain}`,

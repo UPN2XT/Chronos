@@ -53,7 +53,7 @@ export function TranscriptPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-6">
+    <div className="mx-auto w-full max-w-[1280px] space-y-6">
       <h1 className={pageTitle}>Academic transcript</h1>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-wrap items-end gap-4">

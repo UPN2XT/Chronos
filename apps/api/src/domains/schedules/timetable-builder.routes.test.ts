@@ -29,7 +29,9 @@ async function start(role?: string) {
                 name: "Fictional user",
                 active: true,
                 role,
-                email: role.endsWith("student") ? "student@student.guc.edu.eg" : "staff@guc.edu.eg",
+                email: role.endsWith("student")
+                  ? "student@student.chronos.example"
+                  : "staff@chronos.example",
               },
             }
           : null,

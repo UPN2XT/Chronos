@@ -284,7 +284,7 @@ export const extraHoursFinancialRecordSchema = z.object({
   transactionReference: z.string().nullable(),
   deferredChargeReference: z.string().nullable(),
   recordedAt: z.iso.datetime(),
-  // Present only when an Advisor has asked the Coordinator to reverse the request (REQ-96/REQ-102).
+  // Present only when an Advisor has asked the Coordinator to reverse the request.
   reversalRequestedAt: z.iso.datetime().optional(),
 });
 export const extraHoursFinancialRecordsSchema = z.array(extraHoursFinancialRecordSchema);

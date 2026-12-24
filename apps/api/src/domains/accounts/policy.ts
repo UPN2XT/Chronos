@@ -1,3 +1,4 @@
+import { hasEmailDomain } from "../../infrastructure/config.js";
 export const roles = [
   "normal-student",
   "advising-student",
@@ -30,9 +31,6 @@ export function canAuthenticate(user: {
 }) {
   if (user.active !== true || !roles.includes(user.role as (typeof roles)[number])) return false;
   if (user.role === "advisor" && user.advisorMembershipActive === false) return false;
-  const domain =
-    user.role === "normal-student" || user.role === "advising-student"
-      ? "student.guc.edu.eg"
-      : "guc.edu.eg";
-  return new RegExp(`^[^\\s@]+@${domain.replaceAll(".", "\\.")}$`, "i").test(user.email);
+  const student = user.role === "normal-student" || user.role === "advising-student";
+  return hasEmailDomain(user.email, student ? "student" : "staff");
 }

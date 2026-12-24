@@ -1,5 +1,7 @@
 const paths = {
   chevronLeft: "m14 6-6 6 6 6",
+  chevronDown: "m6 9 6 6 6-6",
+  help: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.3-2.8 4M12 17.4h.01",
   chevronRight: "m10 6 6 6-6 6",
   more: "M12 5h.01M12 12h.01M12 19h.01",
   menu: "M4 6h16M4 12h16M4 18h16",

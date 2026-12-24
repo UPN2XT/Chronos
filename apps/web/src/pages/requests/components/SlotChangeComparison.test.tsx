@@ -87,7 +87,7 @@ function setup(id = "first") {
   return { ...view, change: (requestId: string) => view.rerender(wrap(requestId)) };
 }
 
-describe("REQ-47 comparison UI", () => {
+describe("Comparison UI", () => {
   it("renders live current assignment, complete alternatives, seats and structured clashes without mutation controls", async () => {
     vi.spyOn(apiClient, "GET").mockResolvedValue({
       data: fixture(),

@@ -7,13 +7,13 @@ const aiKnowledgeChunkSchema = new Schema(
     chunkId: { type: String, required: true, unique: true, index: true },
     category: {
       type: String,
-      enum: ["requirement", "non-functional", "policy-doc", "curriculum"],
+      enum: ["workflow", "policy-doc", "curriculum"],
       required: true,
     },
     title: { type: String, required: true },
     content: { type: String, required: true },
     source: { type: String, required: true },
-    requirementId: { type: Number, required: false },
+    workflowId: { type: Number, required: false },
     allowedRoles: { type: [String], default: [] },
     keywords: { type: [String], default: [] },
     contentHash: { type: String, required: true },
@@ -82,9 +82,7 @@ export function createMongoRagVectorStore(): RagVectorStore {
                   title: chunk.title,
                   content: chunk.content,
                   source: chunk.source,
-                  ...(chunk.requirementId !== undefined
-                    ? { requirementId: chunk.requirementId }
-                    : {}),
+                  ...(chunk.workflowId !== undefined ? { workflowId: chunk.workflowId } : {}),
                   allowedRoles: chunk.allowedRoles ?? [],
                   keywords: chunk.keywords,
                   contentHash,

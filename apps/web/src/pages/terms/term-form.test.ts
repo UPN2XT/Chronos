@@ -46,7 +46,7 @@ describe("academic term form", () => {
       expect(canCreateTerms(role)).toBe(false);
   });
 
-  it("asks for all six REQ-16 dates", () => {
+  it("asks for all six dates", () => {
     expect([...termPeriodFields, ...deadlineFields].map((field) => field.name)).toEqual([
       "startsAt",
       "endsAt",
@@ -111,7 +111,7 @@ describe("createTerm request", () => {
   });
 });
 
-describe("editing an existing term (REQ-17)", () => {
+describe("editing an existing term", () => {
   const existing = { id: "c31000000000000000000001", timezone: "Africa/Cairo" as const, ...body };
 
   it("pre-fills the form with the stored values in Cairo time", () => {

@@ -50,7 +50,7 @@ describe("AI domain routes & end-to-end agentic execution", () => {
     const app = createApp(
       createMockAuth({
         id: "u1",
-        email: "salma@student.guc.edu.eg",
+        email: "salma@student.chronos.example",
         name: "Salma",
         role: "normal-student",
         active: true,
@@ -84,7 +84,7 @@ describe("AI domain routes & end-to-end agentic execution", () => {
     const app = createApp(
       createMockAuth({
         id: "coord-1",
-        email: "coord@guc.edu.eg",
+        email: "coord@chronos.example",
         name: "Dr. Nadia",
         role: "coordinator",
         active: true,
@@ -119,7 +119,7 @@ describe("AI domain routes & end-to-end agentic execution", () => {
     const app = createApp(
       createMockAuth({
         id: "stu-1",
-        email: "ali@student.guc.edu.eg",
+        email: "ali@student.chronos.example",
         name: "Ali",
         role: "normal-student",
         active: true,
@@ -146,11 +146,11 @@ describe("AI domain routes & end-to-end agentic execution", () => {
     expect(chatTurn).not.toHaveBeenCalled();
   });
 
-  it("executes Requirement 4 end-to-end via real Express route dispatch and blocks unauthorized admin tools", async () => {
+  it("executes a tool end-to-end via real Express route dispatch and blocks unauthorized admin tools", async () => {
     const getOwnProfile = vi.fn().mockResolvedValue({
       id: "stu-1",
       name: "Ali Hassan",
-      email: "ali@student.guc.edu.eg",
+      email: "ali@student.chronos.example",
       role: "normal-student",
       studentId: "58-1001",
       studentType: "normal",
@@ -187,10 +187,10 @@ describe("AI domain routes & end-to-end agentic execution", () => {
             rawModelParts: [],
           };
         }
-        options.onTextDelta?.("Your profile is ready (REQ-\n");
+        options.onTextDelta?.("Your profile is ready.\n");
         options.onTextDelta?.("4).\nHere is your profile, Ali Hassan (58-1001, CSEN Semester 5).");
         return {
-          text: "Your profile is ready (REQ-4).\nHere is your profile, Ali Hassan (58-1001, CSEN Semester 5).",
+          text: "Your profile is ready.\nHere is your profile, Ali Hassan (58-1001, CSEN Semester 5).",
           toolCalls: [],
           rawModelParts: [],
         };
@@ -200,7 +200,7 @@ describe("AI domain routes & end-to-end agentic execution", () => {
     const app = createApp(
       createMockAuth({
         id: "stu-1",
-        email: "ali@student.guc.edu.eg",
+        email: "ali@student.chronos.example",
         name: "Ali Hassan",
         role: "normal-student",
         active: true,
@@ -219,13 +219,12 @@ describe("AI domain routes & end-to-end agentic execution", () => {
         "Content-Type": "application/json",
         Origin: "http://localhost:5173",
       },
-      body: JSON.stringify({ message: "Execute requirement 4 for me" }),
+      body: JSON.stringify({ message: "Show my profile" }),
     });
 
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("text/event-stream");
     const rawSse = await res.text();
-    expect(rawSse).not.toMatch(/REQ-|\(RE"/);
     const events = rawSse
       .split("\n\n")
       .filter((frame) => frame.startsWith("data: "))
@@ -278,7 +277,7 @@ describe("AI domain routes & end-to-end agentic execution", () => {
     const app = createApp(
       createMockAuth({
         id: "admin-1",
-        email: "admin@guc.edu.eg",
+        email: "admin@chronos.example",
         name: "Admin",
         role: "administrator",
         active: true,

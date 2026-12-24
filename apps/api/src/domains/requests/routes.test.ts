@@ -24,10 +24,10 @@ async function start(session: unknown) {
   };
 }
 
-describe("requests HTTP boundary (Requirement 34)", () => {
+describe("requests HTTP boundary", () => {
   it.each([
     null,
-    { user: { role: "normal-student", email: "s@student.guc.edu.eg", active: false } },
+    { user: { role: "normal-student", email: "s@student.chronos.example", active: false } },
   ])("rejects missing or inactive sessions with 401", async (session) => {
     const { service, url } = await start(session);
     expect((await fetch(`${url}/swap-destinations`)).status).toBe(401);
@@ -38,7 +38,7 @@ describe("requests HTTP boundary (Requirement 34)", () => {
     const user = {
       id: "student-1",
       name: "Normal Student",
-      email: "normal@student.guc.edu.eg",
+      email: "normal@student.chronos.example",
       role: "normal-student",
       active: true,
     };
@@ -82,7 +82,7 @@ describe("requests HTTP boundary (Requirement 34)", () => {
     const user = {
       id: "student-adv",
       name: "Advising Student",
-      email: "advising@student.guc.edu.eg",
+      email: "advising@student.chronos.example",
       role: "advising-student",
       active: true,
     };

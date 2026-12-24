@@ -51,7 +51,7 @@ const sampleView: PreferencesView = {
   ],
 };
 
-describe("REQ-58 StudentPreferencesCard", () => {
+describe("StudentPreferencesCard", () => {
   afterEach(() => {
     cleanup();
     mockState.data = null;

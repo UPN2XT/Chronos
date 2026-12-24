@@ -13,8 +13,8 @@ type PasswordReset = NonNullable<
 
 function normalizeEmail(email: string) {
   const value = email.trim().toLowerCase();
-  if (!/^[^@\s]+@(student\.)?guc\.edu\.eg$/.test(value))
-    throw new Error("Enter your GUC email address.");
+  if (!/^[^@\s]+@(student\.)?chronos\.example$/.test(value))
+    throw new Error("Enter your university email address.");
   return value;
 }
 
@@ -51,7 +51,7 @@ export function useRequestResetCode() {
     },
     onSuccess: () =>
       notify.info(
-        "If an active account exists, a code has been sent to your GUC email. It expires in 5 minutes.",
+        "If an active account exists, a code has been sent to your university email. It expires in 5 minutes.",
       ),
     onError: (error) => notify.error(error.message),
   });

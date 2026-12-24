@@ -35,7 +35,7 @@ const created: AcademicTermView = {
 const user = (role: string, active = true) => ({
   id: "caller",
   name: "Caller",
-  email: `caller@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+  email: `caller@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
   role,
   active,
 });
@@ -68,7 +68,7 @@ async function start(sessionUser: unknown) {
   return { terms, url, post, patch };
 }
 
-describe("academic term creation (REQ-16)", () => {
+describe("academic term creation", () => {
   it("lets an administrator create a term with all six dates", async () => {
     const { terms, post } = await start(user("administrator"));
     const response = await post(validTerm);
@@ -162,7 +162,7 @@ describe("academic term creation (REQ-16)", () => {
   });
 });
 
-describe("academic term update (REQ-17)", () => {
+describe("academic term update", () => {
   const changes = {
     advisingDeadline: "2027-10-20T20:59:59Z",
     swapDeadline: "2027-10-12T20:59:59Z",

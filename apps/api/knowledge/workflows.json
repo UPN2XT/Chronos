@@ -1,0 +1,726 @@
+[
+  {
+    "id": 1,
+    "action": "Log in using my university email and password",
+    "roles": ["normal-student", "advising-student", "advisor", "coordinator", "administrator"],
+    "rules": "There is no sign-up. Credentials already exist in the database. Advisor, Coordinator and Administrator emails end in @chronos.example. Student emails end in @student.chronos.example. Only active accounts may log in."
+  },
+  {
+    "id": 2,
+    "action": "Reset my password using a one-time password sent to my university email",
+    "roles": ["normal-student", "advising-student", "advisor", "coordinator", "administrator"]
+  },
+  {
+    "id": 3,
+    "action": "Log out from the system",
+    "roles": ["normal-student", "advising-student", "advisor", "coordinator", "administrator"]
+  },
+  {
+    "id": 4,
+    "action": "View my profile information applicable to my role",
+    "roles": ["normal-student", "advising-student", "advisor", "coordinator", "administrator"],
+    "rules": "Every user sees their full name, university email and role. Student profiles also show student ID, student type, major, current semester, academic standing, assigned Advisor when applicable and schedule status. Each user may view only their own profile."
+  },
+  {
+    "id": 5,
+    "action": "View my in-app notifications and mark them as read",
+    "roles": ["normal-student", "advising-student", "advisor", "coordinator", "administrator"]
+  },
+  {
+    "id": 6,
+    "action": "View a list of all students and their current scheduling workflow status",
+    "roles": ["coordinator", "administrator"],
+    "rules": "The list includes Normal Students and Advising Students and shows full name, university email, student ID, student type, major, current semester, assigned Advisor when applicable, workflow status, blocking step and last update time. The status is calculated from completed workflow actions; Advisors do not manually overwrite it. Normal-student statuses include Schedule Assigned, Swap Request Open, Swap Completed, Swap Withdrawn and Swap Expired. Advising-student statuses include Not Started, Draft, Ready for Student Review, Change Request Pending, Pending Approval, Awaiting Payment Choice, Deferred to Next Installment, Ready to Process, Processed and Reopened."
+  },
+  {
+    "id": 7,
+    "action": "Search for a student using the student ID, full name or university email",
+    "roles": ["coordinator", "administrator"]
+  },
+  {
+    "id": 8,
+    "action": "Filter students by student type, assigned Advisor, major, current semester, academic standing, workflow status, blocking step and account status",
+    "roles": ["coordinator", "administrator"]
+  },
+  {
+    "id": 9,
+    "action": "View and select a student from the displayed search or filter results to open the student's details",
+    "roles": ["coordinator", "administrator"]
+  },
+  {
+    "id": 10,
+    "action": "Activate or deactivate a user account",
+    "roles": ["administrator"],
+    "rules": "Deactivation prevents login without deleting the user's academic, scheduling or audit history."
+  },
+  {
+    "id": 11,
+    "action": "Add an advisor using the advisor's university email",
+    "roles": ["coordinator"],
+    "rules": "When a valid email is entered, the advisor's full name is displayed."
+  },
+  {
+    "id": 12,
+    "action": "Remove an advisor from the advising system using the advisor's university email",
+    "roles": ["coordinator"],
+    "rules": "Removing an advisor does not delete the advisor's previous actions from the schedule activity history."
+  },
+  {
+    "id": 13,
+    "action": "Receive an email when I am added to or removed from the advising system",
+    "roles": ["advisor"]
+  },
+  {
+    "id": 14,
+    "action": "Assign or reassign an advisor to an advising student",
+    "roles": ["coordinator"],
+    "rules": "Reassignment preserves the student's schedule, requests, plans and advisor history."
+  },
+  {
+    "id": 15,
+    "action": "View the name and university email of my assigned advisor",
+    "roles": ["advising-student"]
+  },
+  {
+    "id": 16,
+    "action": "Create an academic term and define its registration and advising-season dates",
+    "roles": ["administrator"],
+    "rules": "The dates include the term start and end, teaching start and end, advising deadline and normal-student whole-schedule-swap deadline. Affected actions are blocked after their applicable deadline."
+  },
+  {
+    "id": 17,
+    "action": "Update an academic term and its registration and advising-season dates",
+    "roles": ["administrator"],
+    "rules": "The dates include the term start and end, teaching start and end, advising deadline and normal-student whole-schedule-swap deadline. Affected actions are blocked after their applicable deadline."
+  },
+  {
+    "id": 18,
+    "action": "Create a course in the course catalogue",
+    "roles": ["administrator"],
+    "rules": "Each course includes its code, name, credit hours, course type (core, elective, huma), faculty/major, recommended semester, offering season and prerequisites. Electives are managed through the same course catalogue. Refer to the MET and DMET Curriculum sheet."
+  },
+  {
+    "id": 19,
+    "action": "View the course catalogue and the details of each course",
+    "roles": ["administrator"],
+    "rules": "Each course includes its code, name, credit hours, course type (core, elective, huma),faculty/major, recommended semester, offering season and prerequisites. Electives are managed through the same course catalogue. Refer to the MET and DMET Curriculum sheet."
+  },
+  {
+    "id": 20,
+    "action": "Update a course in the course catalogue",
+    "roles": ["administrator"],
+    "rules": "Each course includes its code, name, credit hours, course type (core, elective, huma), faculty/major, recommended semester, offering season and prerequisites. Electives are managed through the same course catalogue. Refer to the MET and DMET Curriculum sheet."
+  },
+  {
+    "id": 21,
+    "action": "Delete a course from the course catalogue",
+    "roles": ["administrator"]
+  },
+  {
+    "id": 22,
+    "action": "Create a course offering and its lecture, tutorial and lab slots",
+    "roles": ["administrator"],
+    "rules": "A course offering is a catalogue course delivered in one academic term. It includes the academic year and term, assigned instructor(s), eligible major/semester groups, publication status, and all lecture, tutorial and lab groups. Every group records its type, group number, day, start and end times, room, maximum capacity, assigned-student count and system-calculated remaining capacity. A course without a published offering in the selected term cannot be scheduled. Refer to the MET and DMET Curriculum sheet."
+  },
+  {
+    "id": 23,
+    "action": "View course offerings for an academic term and select an offering to view all of its details and slots",
+    "roles": ["administrator"],
+    "rules": "A course offering is a catalogue course delivered in one academic term. It includes the academic year and term, assigned instructor(s), eligible major/semester groups, publication status, and all lecture, tutorial and lab groups. Every group records its type, group number, day, start and end times, room, maximum capacity, assigned-student count and system-calculated remaining capacity. A course without a published offering in the selected term cannot be scheduled. Refer to the MET and DMET Curriculum sheet."
+  },
+  {
+    "id": 24,
+    "action": "Duplicate course offerings from a selected previous Winter, Spring or Summer term into a target academic term",
+    "roles": ["administrator"],
+    "rules": "The Administrator selects the source academic year and season and an existing target term. The system copies the offered courses, assigned instructors, eligible major and semester groups, and lecture, tutorial and lab group structures including their days, times, rooms and maximum capacities. Every copy is created as an unpublished draft in the target term. Do not copy enrolled students, assigned-student counts, remaining-capacity values, schedule assignments, swap or change requests, publication status or activity history. Recalculate remaining capacity from the copied maximum capacity, flag room or instructor conflicts, and skip rather than overwrite any course offering that already exists in the target term. The Administrator must review and publish the copied offerings before scheduling uses them."
+  },
+  {
+    "id": 25,
+    "action": "Update a course offering or one of its lecture, tutorial or lab slots",
+    "roles": ["administrator"],
+    "rules": "A course offering is a catalogue course delivered in one academic term. It includes the academic year and term, assigned instructor(s), eligible major/semester groups, publication status, and all lecture, tutorial and lab groups. Every group records its type, group number, day, start and end times, room, maximum capacity, assigned-student count and system-calculated remaining capacity. A course without a published offering in the selected term cannot be scheduled. Updating a slot must not create a timetable conflict or reduce capacity below its assigned-student count. Refer to the MET and DMET Curriculum sheet."
+  },
+  {
+    "id": 26,
+    "action": "Delete a course offering or one of its lecture, tutorial or lab slots",
+    "roles": ["administrator"],
+    "rules": "A course offering is a catalogue course delivered in one academic term. It includes the academic year and term, assigned instructor(s), eligible major/semester groups, publication status, and all lecture, tutorial and lab groups. Every group records its type, group number, day, start and end times, room, maximum capacity, assigned-student count and system-calculated remaining capacity. A course without a published offering in the selected term cannot be scheduled. An offering or slot with assigned students cannot be deleted until those assignments are moved or removed. Refer to the MET and DMET Curriculum sheet."
+  },
+  {
+    "id": 27,
+    "action": "Publish or unpublish course offerings for a term",
+    "roles": ["administrator"],
+    "rules": "Only published offerings appear during schedule creation, graduation planning or slot-change requests. Unpublishing is blocked when it would invalidate an active or processed schedule."
+  },
+  {
+    "id": 28,
+    "action": "Create a standard schedule template for normal students by major, semester and study group",
+    "roles": ["coordinator"]
+  },
+  {
+    "id": 29,
+    "action": "Update a standard schedule template for normal students by major, semester and study group",
+    "roles": ["coordinator"]
+  },
+  {
+    "id": 30,
+    "action": "Assign or reassign normal students to a standard schedule group",
+    "roles": ["coordinator"],
+    "rules": "A student's processed schedule is created from the assigned group's published template."
+  },
+  {
+    "id": 31,
+    "action": "View a student's current weekly schedule including course code, course name, lecture, tutorial and lab times and locations",
+    "roles": ["normal-student", "advising-student", "advisor", "coordinator", "administrator"],
+    "rules": "A Normal Student may view only their own processed standard schedule. An Advising Student may view their own completed draft after an Advisor or Coordinator marks it Ready for Student Review, and may continue to view the final processed schedule. A completed draft has every required course and lecture, tutorial and lab slot assigned, has no blocking validation issue, and is not yet final. Incomplete drafts remain hidden from the student. Advisors and Coordinators may view an advising student's draft, review-ready or processed schedule, and Administrators have read-only access. The schedule is displayed as a weekly calendar and shows days off."
+  },
+  {
+    "id": 32,
+    "action": "View my registered courses, the credit hours of each course and my total registered credit hours",
+    "roles": ["normal-student", "advising-student"]
+  },
+  {
+    "id": 33,
+    "action": "Select a registered course and view its assigned lecture, tutorial and lab details",
+    "roles": ["normal-student", "advising-student"]
+  },
+  {
+    "id": 34,
+    "action": "View eligible destination group numbers and their complete weekly schedules for a whole-schedule swap",
+    "roles": ["normal-student"],
+    "rules": "Show only standard schedule groups for the same term whose registered course-code set exactly matches the student's subjects, with no additional or missing subject. Display each group number and its complete lecture, tutorial and lab schedule."
+  },
+  {
+    "id": 35,
+    "action": "Submit a whole-schedule swap request by selecting one or more desired group numbers before the deadline",
+    "roles": ["normal-student"],
+    "rules": "The system auto-populates the student's current group number and complete current schedule from the processed record; the student cannot edit them. The student selects one or more eligible desired groups and may have only one active swap request."
+  },
+  {
+    "id": 36,
+    "action": "View open whole-schedule swap requests that I am eligible to complete",
+    "roles": ["normal-student"],
+    "rules": "A request is visible only when the viewer's current group is one of the requester's desired groups, both students have the exact same registered course-code set and term, and both schedules are processed. Show the requester's current group, complete schedule and desired group options, but do not reveal the requester's identity."
+  },
+  {
+    "id": 37,
+    "action": "Complete an eligible open whole-schedule swap request and move into the requester's current group",
+    "roles": ["normal-student"],
+    "rules": "Immediately before completion, revalidate the deadline, request status, desired-group membership, exact subject match, term and both processed schedules. Then atomically exchange the two students' group assignments and every lecture, tutorial and lab slot. Do not apply a partial swap or change either student's registered subjects. Only the first valid completion may succeed."
+  },
+  {
+    "id": 38,
+    "action": "View my submitted or completed whole-schedule swap requests, their group details and statuses",
+    "roles": ["normal-student"],
+    "rules": "Statuses are Open, Completed, Withdrawn and Expired."
+  },
+  {
+    "id": 39,
+    "action": "Withdraw my own open whole-schedule swap request",
+    "roles": ["normal-student"],
+    "rules": "A completed, withdrawn or expired request cannot be withdrawn."
+  },
+  {
+    "id": 40,
+    "action": "Request a change to one assigned lecture, tutorial or lab slot in my completed schedule before it is processed and include an optional preference note",
+    "roles": ["advising-student"],
+    "rules": "This action is available only while the completed schedule is Ready for Student Review and before the advising deadline. The request identifies the course, component type and current slot. The preference note may mention a preferred group or day. The student cannot directly change the slot."
+  },
+  {
+    "id": 41,
+    "action": "View my slot-change requests, their statuses and the Advisor or Coordinator response",
+    "roles": ["advising-student"],
+    "rules": "Statuses are Pending, Approved, Rejected and Withdrawn. The response identifies any approved replacement slot."
+  },
+  {
+    "id": 42,
+    "action": "Withdraw my pending slot-change request",
+    "roles": ["advising-student"],
+    "rules": "Only a Pending request may be withdrawn. A request that has already been approved, rejected or withdrawn cannot be withdrawn again."
+  },
+  {
+    "id": 43,
+    "action": "View a list of advising-student slot-change requests",
+    "roles": ["advisor", "coordinator"],
+    "rules": "An Advisor sees requests from assigned advising students. A Coordinator may see all advising-student requests."
+  },
+  {
+    "id": 44,
+    "action": "Search advising-student slot-change requests using a student ID, student name or course code",
+    "roles": ["advisor", "coordinator"]
+  },
+  {
+    "id": 45,
+    "action": "Filter advising-student slot-change requests by request status, Advisor, course and submission date",
+    "roles": ["advisor", "coordinator"]
+  },
+  {
+    "id": 46,
+    "action": "View and select an advising-student slot-change request from the displayed search or filter results to open its details",
+    "roles": ["advisor", "coordinator"]
+  },
+  {
+    "id": 47,
+    "action": "Compare the student's current slot with available alternatives, remaining seats and timetable clashes",
+    "roles": ["advisor", "coordinator"]
+  },
+  {
+    "id": 48,
+    "action": "Approve or reject an advising-student slot-change request and provide an optional response note",
+    "roles": ["advisor", "coordinator"],
+    "rules": "Approval selects the exact replacement slot. Revalidate capacity and timetable clashes, then update the completed schedule and both slot capacities atomically so the same final seat cannot be assigned twice. The schedule remains Ready for Student Review until all pending requests are resolved and it is processed."
+  },
+  {
+    "id": 49,
+    "action": "Download or print my processed schedule",
+    "roles": ["normal-student", "advising-student"]
+  },
+  {
+    "id": 50,
+    "action": "View a list of advising students",
+    "roles": ["advisor"],
+    "rules": "Advisors can view all advising students, including students assigned to other Advisors. Show each student's assigned Advisor, workflow status, blocking step and last update time. Student IDs use the XX-XXXX format, for example 64-12345."
+  },
+  {
+    "id": 51,
+    "action": "Search for an advising student using the student ID, full name or university email",
+    "roles": ["advisor"],
+    "rules": "Search covers all advising students. Student IDs use the XX-XXXX format, for example 64-12345."
+  },
+  {
+    "id": 52,
+    "action": "Filter advising students by Advisor, major, advising reason, schedule status and pending-request type",
+    "roles": ["advisor"],
+    "rules": "Filters may be combined and cleared. An Advisor can choose themselves in the Advisor filter to display 'My assigned students', but may also view students assigned to other Advisors."
+  },
+  {
+    "id": 53,
+    "action": "View and select an advising student from the displayed search or filter results to open the student's advising details",
+    "roles": ["advisor"],
+    "rules": "Any Advisor may open a student from the displayed results to view the academic and advising information permitted by the remaining requirements."
+  },
+  {
+    "id": 54,
+    "action": "View a student's academic history organized into completed courses with grades, current courses and remaining courses",
+    "roles": ["advising-student", "advisor", "coordinator"],
+    "rules": "Show the student's Advisor, major, GPA, completed hours and current semester. Every remaining course shows its credit hours, prerequisites and offering season. An Advising Student may view only their own academic history. Advisors and Coordinators may view any advising student."
+  },
+  {
+    "id": 55,
+    "action": "Select an attended academic year and view the corresponding transcript",
+    "roles": ["advising-student", "advisor", "coordinator"],
+    "rules": "The transcript includes Winter, Spring, Summer, first-makeup and second-makeup results where applicable. An Advising Student may view only their own transcript."
+  },
+  {
+    "id": 56,
+    "action": "Download the displayed transcript as a PDF",
+    "roles": ["advising-student", "advisor", "coordinator"],
+    "rules": "An Advising Student may download only their own transcript."
+  },
+  {
+    "id": 57,
+    "action": "Submit or update my scheduling preferences before the advising deadline",
+    "roles": ["advising-student"],
+    "rules": "Preferences may include preferred or avoided days, preferred or avoided time ranges, preferred groups, desired days off and an optional note. The student may rank preferences by priority. Preferences are not guaranteed and cannot override mandatory courses, prerequisites, published offerings, capacity, timetable-clash rules, credit-hour limits or approved extra-hour rules."
+  },
+  {
+    "id": 58,
+    "action": "View an advising student's submitted scheduling preferences while creating or updating the draft schedule",
+    "roles": ["advisor", "coordinator"],
+    "rules": "Show the latest submitted preferences, their priority order and last update time. The Advisor or Coordinator may satisfy them when feasible but must preserve all academic and scheduling rules. A student who submitted no preferences may still receive a schedule."
+  },
+  {
+    "id": 59,
+    "action": "View an advising student's advising reason, system-calculated credit-hour allowance, schedule status and bachelor-project eligibility",
+    "roles": ["advisor", "coordinator", "administrator"],
+    "rules": "Advising reasons are probation, more than two failed courses in a season, unattended courses, undeclared CS or DMET major, or transfer from another major/university. Standard allowances are 34 hours for semesters 3-4, 30 for semesters 5-6, 28 for semester 7, and 24 from semester 8 onward. On the university scale, probation is GPA 3.70 or above; probation students receive 25% less hours than normal student (any decimal points to be rounded up) hours and cannot receive an increase. Workflow status is calculated automatically from the student's draft, pending approvals, settlement decision and processing actions; it is not manually selected by an Advisor. Bachelor-project eligibility requires completion of all courses from semesters 1-6 and all English courses including RPW. A student with only one or two failed courses from semesters 1-6 remains eligible if all English courses including RPW are complete."
+  },
+  {
+    "id": 60,
+    "action": "Add the bachelor project to an eligible student's schedule and select whether it will be taken in Winter or Spring",
+    "roles": ["advisor", "coordinator"],
+    "rules": "A bachelor student may take up to four courses with the project: at most two core courses and two humanities. Humanities are German courses, Seminar, Introduction to Management and Project Management. These courses are treated as extra hours and follow the extra-hours approval and payment flow."
+  },
+  {
+    "id": 61,
+    "action": "View an advising student's failed and unattended courses as mandatory-course candidates",
+    "roles": ["advisor", "coordinator"],
+    "rules": "Failed and unattended courses are mandatory unless an approved removal applies."
+  },
+  {
+    "id": 62,
+    "action": "Create an open draft schedule for an advising student",
+    "roles": ["advisor", "coordinator"],
+    "rules": "Display any submitted scheduling preferences while the draft is created. Preferences are optional and their absence does not block schedule creation."
+  },
+  {
+    "id": 63,
+    "action": "Select the mandatory courses to include in an advising student's schedule",
+    "roles": ["advisor", "coordinator"],
+    "rules": "Mandatory courses are selected before other courses and consume the student's available credit hours. If mandatory courses consume all allowed hours, no other course may be added without approved extra hours."
+  },
+  {
+    "id": 64,
+    "action": "Request the removal of a mandatory course and provide the reason",
+    "roles": ["advisor"],
+    "rules": "Valid cases include an incorrect mandatory designation due to first- or second-makeup eligibility, or deferral when the student completed more than 157 hours or would otherwise take restricted pairs of CS, Math or Physics courses in the same term. Students always receive a first makeup. A second makeup is available only when the student has one or two failed courses."
+  },
+  {
+    "id": 65,
+    "action": "View a list of mandatory-course removal requests",
+    "roles": ["coordinator"]
+  },
+  {
+    "id": 66,
+    "action": "Search mandatory-course removal requests using a student ID, course code or Advisor's name or university email",
+    "roles": ["coordinator"]
+  },
+  {
+    "id": 67,
+    "action": "Filter mandatory-course removal requests by Advisor, request status and submission date",
+    "roles": ["coordinator"]
+  },
+  {
+    "id": 68,
+    "action": "View and select a mandatory-course removal request from the displayed search or filter results to open its details",
+    "roles": ["coordinator"]
+  },
+  {
+    "id": 69,
+    "action": "Approve or reject a mandatory-course removal request and provide a response note",
+    "roles": ["coordinator"],
+    "rules": "Approval removes the course from the mandatory list and any unprocessed draft schedule. Rejection leaves it mandatory."
+  },
+  {
+    "id": 70,
+    "action": "View the other courses an advising student is eligible to take in the selected term",
+    "roles": ["advisor", "coordinator"],
+    "rules": "Exclude completed courses, courses with unmet prerequisites and courses not offered in the selected season. Eligibility follows the student's semester progression and published course offerings."
+  },
+  {
+    "id": 71,
+    "action": "Add an eligible non-mandatory course to an advising student's draft schedule",
+    "roles": ["advisor", "coordinator"]
+  },
+  {
+    "id": 72,
+    "action": "Remove a non-mandatory course from an advising student's draft schedule",
+    "roles": ["advisor", "coordinator"]
+  },
+  {
+    "id": 73,
+    "action": "View the selected, allowed, extra and remaining credit hours while building an advising student's schedule",
+    "roles": ["advisor", "coordinator"]
+  },
+  {
+    "id": 74,
+    "action": "Save an advising student's incomplete schedule as a draft and continue editing it later",
+    "roles": ["advisor", "coordinator"]
+  },
+  {
+    "id": 75,
+    "action": "Select a chosen course and view its available lecture, tutorial and lab slots with remaining capacities",
+    "roles": ["advisor", "coordinator"]
+  },
+  {
+    "id": 76,
+    "action": "Assign a student's lecture, tutorial and lab slots for a selected course",
+    "roles": ["advisor", "coordinator"],
+    "rules": "The action must prevent overlapping slots and must update remaining capacity atomically so two users cannot take the same final seat."
+  },
+  {
+    "id": 77,
+    "action": "Change a student's assigned lecture, tutorial or lab slot",
+    "roles": ["advisor", "coordinator"],
+    "rules": "The action must prevent overlapping slots and must update remaining capacity atomically so two users cannot take the same final seat."
+  },
+  {
+    "id": 78,
+    "action": "Remove a student's assigned lecture, tutorial or lab slot",
+    "roles": ["advisor", "coordinator"],
+    "rules": "The action must prevent overlapping slots and must update remaining capacity atomically so two users cannot take the same final seat."
+  },
+  {
+    "id": 79,
+    "action": "View all validation issues in a draft schedule before processing it",
+    "roles": ["advisor", "coordinator"],
+    "rules": "Validation covers missing mandatory courses, missing required slots, prerequisites, unpublished offerings, timetable clashes, capacity and allowed or approved credit hours."
+  },
+  {
+    "id": 80,
+    "action": "Mark a completed and valid advising schedule as Ready for Student Review",
+    "roles": ["advisor", "coordinator"],
+    "rules": "The action is allowed only when every required course and lecture, tutorial and lab slot is assigned and no blocking validation issue remains. It gives the Advising Student read-only access to the completed schedule and enables pre-processing slot-change requests."
+  },
+  {
+    "id": 81,
+    "action": "Process a valid advising schedule",
+    "roles": ["advisor", "coordinator"],
+    "rules": "Processing finalizes the schedule. It is blocked while any slot-change request is Pending or while a required approval or payment choice remains unresolved. After processing, the student may view and download the final schedule but cannot submit a new pre-processing slot-change request."
+  },
+  {
+    "id": 82,
+    "action": "Reopen a processed advising schedule and provide a reason",
+    "roles": ["advisor", "coordinator"],
+    "rules": "Reopening returns the schedule to Draft status and hides it from the student until it is completed, validated and marked Ready for Student Review again. A reason is required."
+  },
+  {
+    "id": 83,
+    "action": "Request extra credit hours for an advising student and specify the courses and requested hours",
+    "roles": ["advisor"],
+    "rules": "Probation students cannot receive extra hours. Other students may not exceed 34 total hours. A student not graduating within one year may add at most three hours above the standard allowance. A student graduating within one year may add hours up to the 34-hour maximum. Repeated-course hours cost EGP 1,000 each; new-course hours cost EGP 800 each."
+  },
+  {
+    "id": 84,
+    "action": "View all extra-hours requests and their details",
+    "roles": ["coordinator"],
+    "rules": "Each request shows the student, requesting Advisor, requested courses and hours, eligibility checks, itemized cost, Coordinator decision, settlement status and submission date."
+  },
+  {
+    "id": 85,
+    "action": "Search extra-hours requests using a student ID",
+    "roles": ["coordinator"]
+  },
+  {
+    "id": 86,
+    "action": "Filter extra-hours requests by requesting Advisor, Coordinator decision, settlement option and settlement status",
+    "roles": ["coordinator"]
+  },
+  {
+    "id": 87,
+    "action": "Approve or reject an extra-hours request and provide a response note",
+    "roles": ["coordinator"],
+    "rules": "Approval confirms the eligibility rules and itemized cost, then makes the request available for the student to settle. Approval alone does not activate the extra hours or add the courses to the usable schedule."
+  },
+  {
+    "id": 88,
+    "action": "View a Coordinator-approved extra-hours request with its courses, credit hours, price per hour, subtotals and total cost",
+    "roles": ["advising-student"]
+  },
+  {
+    "id": 89,
+    "action": "View my wallet balance and wallet transaction history",
+    "roles": ["advising-student"],
+    "rules": "The history shows refund credits and payment debits with the amount, date, related request or payment, and resulting balance."
+  },
+  {
+    "id": 90,
+    "action": "Choose to pay an approved extra-hours request now or add its amount to my next university installment",
+    "roles": ["advising-student"],
+    "rules": "The request remains Awaiting Payment Choice until one option is confirmed."
+  },
+  {
+    "id": 91,
+    "action": "Choose my wallet or a third-party payment gateway and pay the approved extra-hours amount now",
+    "roles": ["advising-student"],
+    "rules": "Wallet payment requires a sufficient balance; split payments are not required. The gateway is a sandbox, and the platform must not store card numbers, CVVs or gateway passwords. Apply the approved hours and courses only after successful payment."
+  },
+  {
+    "id": 92,
+    "action": "Confirm that the approved extra-hours amount will be added to my next university installment",
+    "roles": ["advising-student"],
+    "rules": "Confirmation creates an outstanding deferred charge linked to the next installment and immediately activates the approved hours and courses. The amount must not also be charged to the wallet or gateway."
+  },
+  {
+    "id": 93,
+    "action": "Retry a failed or cancelled third-party gateway payment",
+    "roles": ["advising-student"]
+  },
+  {
+    "id": 94,
+    "action": "View and download a payment receipt or deferred-payment confirmation",
+    "roles": ["advising-student"],
+    "rules": "A paid receipt includes the payment method and transaction reference. A deferred-payment confirmation includes the related installment, amount due and confirmation date and must not be labelled as a paid receipt."
+  },
+  {
+    "id": 95,
+    "action": "View the status and decision history of an extra-hours request",
+    "roles": ["advising-student", "advisor", "coordinator"],
+    "rules": "The history shows the Coordinator decision and whether the request is Awaiting Payment Choice, Paid, Deferred to Next Installment, Failed, Cancelled or Refunded."
+  },
+  {
+    "id": 96,
+    "action": "Withdraw an extra-hours request before Coordinator approval",
+    "roles": ["advisor"],
+    "rules": "An approved, rejected, paid or deferred request cannot be withdrawn. Approved requests use the cancellation or refund flow."
+  },
+  {
+    "id": 97,
+    "action": "View my extra-hours payment and deferred-charge history including each record's settlement option and status",
+    "roles": ["advising-student"]
+  },
+  {
+    "id": 98,
+    "action": "View a list of extra-hours financial records",
+    "roles": ["coordinator", "administrator"],
+    "rules": "Each record shows the student, request, amount, settlement option, transaction or deferred-charge reference, relevant date and status."
+  },
+  {
+    "id": 99,
+    "action": "Search extra-hours financial records using a student ID, request ID, transaction reference or deferred-charge reference",
+    "roles": ["coordinator", "administrator"]
+  },
+  {
+    "id": 100,
+    "action": "Filter extra-hours financial records by date, settlement option and status",
+    "roles": ["coordinator", "administrator"]
+  },
+  {
+    "id": 101,
+    "action": "View and select an extra-hours financial record from the displayed search or filter results to open its details",
+    "roles": ["coordinator", "administrator"]
+  },
+  {
+    "id": 102,
+    "action": "Refund a paid extra-hours charge or cancel an unpaid deferred charge for an eligible cancelled request",
+    "roles": ["coordinator", "administrator"],
+    "rules": "A paid amount is refunded to the student's wallet and cannot be refunded twice. An unpaid deferred charge is removed from the next installment without crediting the wallet. In both cases, revoke the related extra hours and unapplied schedule additions and retain the reversal history."
+  },
+  {
+    "id": 103,
+    "action": "Create a graduation plan and assign every remaining course to the next Winter, Spring or Summer term",
+    "roles": ["advisor"],
+    "rules": "Every remaining course must be assigned. Course offering seasons and prerequisite order must be respected. Each term must remain within the student's standard or separately approved credit-hour limit. An approved exit exam may replace the single failed course covered by that approval."
+  },
+  {
+    "id": 104,
+    "action": "Update a graduation plan that I created while it is still a draft",
+    "roles": ["advisor"],
+    "rules": "A submitted plan cannot be updated."
+  },
+  {
+    "id": 105,
+    "action": "Delete a graduation plan that I created while it is still a draft",
+    "roles": ["advisor"],
+    "rules": "A submitted plan cannot be deleted."
+  },
+  {
+    "id": 106,
+    "action": "Save an unfinished graduation plan as a private draft",
+    "roles": ["advisor"],
+    "rules": "A draft is visible only to the Advisor who created it. It is not visible to the Coordinator, student or other Advisors until submitted."
+  },
+  {
+    "id": 107,
+    "action": "Submit a finalized graduation plan",
+    "roles": ["advisor"],
+    "rules": "Submission is allowed only when every remaining course is assigned to the next Winter, Spring or Summer term, or when the only unassigned failed course has an approved exit-exam request. The submitted plan becomes read-only while awaiting the Coordinator's decision."
+  },
+  {
+    "id": 108,
+    "action": "Request an exit exam for an advising student who has exactly one remaining failed course that cannot be repeated before graduation",
+    "roles": ["advisor"],
+    "rules": "The request identifies the course and explains why it cannot be placed in the next Winter, Spring or Summer term, such as the course not being offered or no valid placement remaining."
+  },
+  {
+    "id": 109,
+    "action": "Approve or reject an exit-exam request and provide a response note",
+    "roles": ["coordinator"],
+    "rules": "Approval allows the course to be represented by an exit exam in the graduation plan. Rejection requires the Advisor to place the course in a valid term before submitting the plan."
+  },
+  {
+    "id": 110,
+    "action": "View submitted graduation plans and their statuses",
+    "roles": ["advisor", "coordinator"],
+    "rules": "An Advisor sees plans they submitted. A Coordinator sees all submitted plans. Private drafts remain visible only to their creating Advisor."
+  },
+  {
+    "id": 111,
+    "action": "Filter submitted graduation plans by status, Advisor and submission date",
+    "roles": ["coordinator"],
+    "rules": "Private drafts are excluded because they are visible only to their creating Advisor."
+  },
+  {
+    "id": 112,
+    "action": "Search submitted graduation plans using a student ID or Advisor's name or university email",
+    "roles": ["coordinator"]
+  },
+  {
+    "id": 113,
+    "action": "Accept or reject a submitted graduation plan and provide a response note",
+    "roles": ["coordinator"],
+    "rules": "Acceptance confirms that the student can complete the remaining graduation requirements within one year. Rejection returns the plan to its creating Advisor as a private draft that can be corrected and resubmitted."
+  },
+  {
+    "id": 114,
+    "action": "View my accepted graduation plan",
+    "roles": ["advising-student"],
+    "rules": "The plan becomes visible to the student only after Coordinator acceptance."
+  },
+  {
+    "id": 115,
+    "action": "View the status and Coordinator response for an exit-exam request submitted for me",
+    "roles": ["advising-student"]
+  },
+  {
+    "id": 116,
+    "action": "Connect my account to a supported third-party calendar using OAuth and synchronize my processed schedule",
+    "roles": ["normal-student", "advising-student"],
+    "rules": "Support at least one provider, such as Google Calendar or Microsoft Outlook Calendar. The platform must not request or store the calendar password. Create recurring events for the teaching period using the university timezone. Each event includes course code and name, slot type, time, room and instructor when available."
+  },
+  {
+    "id": 117,
+    "action": "Receive notifications about open or completed group-based schedule swaps, advising schedule review and slot-change decisions, schedule processing or reopening, extra-hours decisions, payments, deferred charges, refunds, graduation-plan decisions and exit-exam decisions",
+    "roles": ["normal-student", "advising-student"],
+    "rules": "Only events relevant to the student's type and own requests are sent."
+  },
+  {
+    "id": 118,
+    "action": "Receive a warning email after remaining on probation for two consecutive semesters",
+    "roles": ["advising-student"],
+    "rules": "The email is sent to the student's university email after the second consecutive probation semester. It warns that if the student does not leave probation in the following semester, the student may be exposed to termination from the university."
+  },
+  {
+    "id": 119,
+    "action": "Receive notifications when I am assigned an advising student or when an assigned student submits or withdraws a slot-change request",
+    "roles": ["advisor"]
+  },
+  {
+    "id": 120,
+    "action": "Receive notifications when a graduation plan is submitted or when an exit-exam, mandatory-course removal, extra-hours or financial-reversal request requires action",
+    "roles": ["coordinator"]
+  },
+  {
+    "id": 121,
+    "action": "Receive reminders before the advising deadline for assigned schedules that remain open",
+    "roles": ["advisor", "coordinator"]
+  },
+  {
+    "id": 122,
+    "action": "View a pending-work dashboard showing every student's workflow status, blocking step and requests awaiting action, grouped by student type, request type and Advisor",
+    "roles": ["coordinator"],
+    "rules": "Statuses are system-derived from completed actions and cannot be manually overwritten by an Advisor. The dashboard includes open and completed normal-student group swaps and advising-student draft, review, change-request, approval, settlement and processing states."
+  },
+  {
+    "id": 123,
+    "action": "View the automatically recorded history of schedule processing and reopening actions",
+    "roles": ["coordinator", "administrator"],
+    "rules": "The system records entries automatically. From a selected student's advising details, show that student's history; from the global history page, show all advising students. Each entry shows the student ID, action, schedule version, staff member's full name, university email and role, date and time, and reopening reason when applicable."
+  },
+  {
+    "id": 124,
+    "action": "Filter the schedule activity history by action type and date range",
+    "roles": ["coordinator", "administrator"]
+  },
+  {
+    "id": 125,
+    "action": "Search the schedule activity history using a student ID or staff member's name or university email",
+    "roles": ["coordinator", "administrator"]
+  },
+  {
+    "id": 126,
+    "action": "Export the displayed schedule activity history",
+    "roles": ["coordinator", "administrator"]
+  },
+  {
+    "id": 127,
+    "action": "Export filtered extra-hours financial records",
+    "roles": ["coordinator", "administrator"]
+  },
+  {
+    "id": 128,
+    "action": "Import multiple course records into the course catalogue from a CSV file",
+    "roles": ["administrator"],
+    "rules": "The CSV includes course code, name, credit hours, course type (core, elective, huma), faculty/major, recommended semester, offering season and prerequisites. Before importing, the system validates the required columns and values and shows row-level errors. New course codes are created and existing course codes are updated without creating duplicates. If any row is invalid, no rows are imported until the file is corrected."
+  }
+]

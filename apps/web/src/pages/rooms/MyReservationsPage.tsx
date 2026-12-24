@@ -30,7 +30,7 @@ import {
 import { StudentRoomsOnly } from "./components/StudentRoomsOnly";
 import { RoomNavigation } from "./components/RoomNavigation";
 import { CancelRoomDialog } from "./components/CancelRoomDialog";
-import { RoomPagination } from "./components/RoomPagination";
+import { Pagination } from "../../shared/ui/Pagination";
 
 const pageSize = 10;
 
@@ -82,7 +82,7 @@ function MyReservationsContent() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-[1280px]">
       <header className={pageIntro}>
         <h1 className={pageTitle} ref={heading} tabIndex={-1}>
           My reservations
@@ -224,7 +224,7 @@ function MyReservationsContent() {
                   </EmptyState>
                 </div>
               )}
-              <RoomPagination
+              <Pagination
                 offset={target ? 0 : offset}
                 count={query.data.items.length}
                 total={query.data.total}

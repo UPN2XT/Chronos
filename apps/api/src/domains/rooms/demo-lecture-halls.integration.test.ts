@@ -205,7 +205,7 @@ it.each(["normal-student", "advising-student", "advisor"])(
       service.createReservation(
         {
           id: "fictional-owner",
-          email: role === "advisor" ? "fiction@guc.edu.eg" : "fiction@student.guc.edu.eg",
+          email: role === "advisor" ? "fiction@chronos.example" : "fiction@student.chronos.example",
           role,
           active: true,
         },

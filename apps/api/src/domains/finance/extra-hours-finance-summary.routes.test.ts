@@ -17,7 +17,9 @@ function authFor(role: string | null, active = true) {
     ? {
         id: "staff-99",
         name: "Staff",
-        email: role.endsWith("student") ? "student@student.guc.edu.eg" : "staff@guc.edu.eg",
+        email: role.endsWith("student")
+          ? "student@student.chronos.example"
+          : "staff@chronos.example",
         role,
         active,
       }

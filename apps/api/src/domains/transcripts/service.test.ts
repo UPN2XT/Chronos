@@ -20,7 +20,7 @@ const caller = (role: CurrentAccount["role"], id = "staff"): CurrentAccount => (
   id,
   role,
   name: "Caller",
-  email: role.endsWith("student") ? "caller@student.guc.edu.eg" : "caller@guc.edu.eg",
+  email: role.endsWith("student") ? "caller@student.chronos.example" : "caller@chronos.example",
 });
 
 function setup() {

@@ -26,7 +26,7 @@ import { StaffRoomPicker } from "./components/StaffRoomPicker";
 import { StaffRoomError } from "./components/StaffRoomError";
 import { RoomEditorDialog } from "./components/RoomEditorDialog";
 import { ReviewRoomDialog } from "./components/ReviewRoomDialog";
-import { RoomPagination } from "./components/RoomPagination";
+import { Pagination } from "../../shared/ui/Pagination";
 import { distinctRoomLabels } from "./staff-time";
 
 const shortDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -90,7 +90,7 @@ function RoomCatalogue() {
   }
   const query = tab === "catalogue" ? rooms : candidates;
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-[1280px]">
       <header className={pageIntro}>
         <h1 className={pageTitle} tabIndex={-1} ref={heading}>
           Manage rooms
@@ -323,7 +323,7 @@ function RoomCatalogue() {
         )}
         {query.data && !query.isError && query.data.total > 10 && (
           <div className="border-t border-line px-4">
-            <RoomPagination
+            <Pagination
               offset={offset}
               count={query.data.items.length}
               total={query.data.total}

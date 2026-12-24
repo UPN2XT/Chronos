@@ -1,7 +1,7 @@
 import type { ClientSession } from "mongoose";
 import { getScheduleStudent, type CurrentAccount } from "../accounts/service.js";
 import { withOfferingMutation } from "../offerings/service.js";
-import { notifyScheduleReopened } from "./req117-notifications.js";
+import { notifyScheduleReopened } from "./student-notifications.js";
 import { calendarService } from "./calendar-service.js";
 import { recordScheduleActivity } from "./activity-recording.js";
 import { canViewScheduleStudent } from "./visibility.js";

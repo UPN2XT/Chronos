@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import { AccountIdentity, StudentProfile } from "./model.js";
-import { notifyAdvisorOfAssignment } from "./req119-notifications.js";
+import { notifyAdvisorOfAssignment } from "./advisor-notifications.js";
 
 export class AdvisorAssignmentError extends Error {
   constructor(
@@ -119,7 +119,7 @@ export async function assignAdvisorToAdvisingStudent(
           409,
         );
       }
-      // REQ-119: the new advisor's notice commits or rolls back with the assignment.
+      // The new advisor's notice commits or rolls back with the assignment.
       await notifyAdvisorOfAssignment(
         {
           studentUserId: normalizedStudentId,

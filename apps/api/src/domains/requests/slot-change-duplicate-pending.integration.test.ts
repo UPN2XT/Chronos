@@ -47,7 +47,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
       const caller: CurrentAccount = {
         id: new Types.ObjectId().toString(),
         name: "Fictional Student",
-        email: "slot-test@student.guc.edu.eg",
+        email: "slot-test@student.chronos.example",
         role: "advising-student",
       };
       const slots = (["lecture", "tutorial", "lab"] as const).map((component, index) => ({

@@ -11,7 +11,7 @@ export async function createAdvisorFixture(
 ) {
   const advisor = await AccountIdentity.create({
     name,
-    email: `advisor.${randomUUID().slice(0, 8)}@guc.edu.eg`,
+    email: `advisor.${randomUUID().slice(0, 8)}@chronos.example`,
     role: options.role ?? "advisor",
     active: options.active ?? true,
   });
@@ -32,7 +32,7 @@ export async function createStudentFixture(input: {
   const role = input.role ?? "advising-student";
   const user = await AccountIdentity.create({
     name: input.name,
-    email: `student.${randomUUID().slice(0, 8)}@student.guc.edu.eg`,
+    email: `student.${randomUUID().slice(0, 8)}@student.chronos.example`,
     role,
     active: true,
   });

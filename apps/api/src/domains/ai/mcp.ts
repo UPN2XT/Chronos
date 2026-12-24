@@ -11,7 +11,7 @@ export function serveChronosMcp(
   getCaller: (response: Parameters<RequestHandler>[1]) => AiCaller,
   getDependencies: (
     request: Parameters<RequestHandler>[0],
-  ) => Omit<ToolRegistryDependencies, "lookupRequirement">,
+  ) => Omit<ToolRegistryDependencies, "lookupWorkflow">,
 ): RequestHandler {
   return async (req, res) => {
     const origin = req.get("origin");

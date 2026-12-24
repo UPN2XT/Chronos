@@ -11,15 +11,15 @@ import { roles } from "../domains/accounts/contract.js";
 import { Notification } from "../domains/notifications/model.js";
 import { demoPaginationEventIds } from "../domains/notifications/demo-notifications.js";
 import {
-  req117DemoCoordinatorNoticeCount,
-  req117DemoExampleCount,
-} from "../domains/notifications/demo-req117.js";
+  studentNoticeDemoCoordinatorNoticeCount,
+  studentNoticeDemoExampleCount,
+} from "../domains/notifications/demo-student-notifications.js";
 import {
-  req120AcceptedPlanNoticeCount,
-  req120DemoEventIds,
-} from "../domains/notifications/demo-req120.js";
+  coordinatorNoticeAcceptedPlanNoticeCount,
+  coordinatorNoticeDemoEventIds,
+} from "../domains/notifications/demo-coordinator-notifications.js";
 import { createNotificationService, notifications } from "../domains/notifications/service.js";
-import { demoReq119NotificationTypes } from "../domains/notifications/demo-req119.js";
+import { demoAdvisorNoticeNotificationTypes } from "../domains/notifications/demo-advisor-notifications.js";
 import {
   demoUsers,
   demoSeedTag,
@@ -44,12 +44,12 @@ import { CourseAttemptResult, StudentTermAttendance } from "../domains/transcrip
 import { createApp } from "../app.js";
 import { assignAdvisingDraftCourseSlots } from "../domains/schedules/draft-course-assignment.js";
 
-// REQ-119 demo inbox examples are verified in req119-demo.integration.test.ts.
-const onlyREQ119 = { type: { $in: [...demoReq119NotificationTypes] } };
-const notREQ119 = { type: { $nin: [...demoReq119NotificationTypes] } };
-// REQ-120 examples plus the live REQ-120 notice from REQ-117's pending extra-hours fixture.
-const req120ExampleCount =
-  Object.keys(req120DemoEventIds).length + req117DemoCoordinatorNoticeCount;
+// Demo inbox examples are verified in advisor-notifications-demo.integration.test.ts.
+const onlyAdvisorNotices = { type: { $in: [...demoAdvisorNoticeNotificationTypes] } };
+const exceptAdvisorNotices = { type: { $nin: [...demoAdvisorNoticeNotificationTypes] } };
+// Examples plus the live notice from the pending extra-hours fixture.
+const coordinatorNoticeExampleCount =
+  Object.keys(coordinatorNoticeDemoEventIds).length + studentNoticeDemoCoordinatorNoticeCount;
 
 describe.skipIf(!process.env.MONGODB_TEST_URI)(
   "complete demo initialization",
@@ -99,12 +99,15 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
         expect(user).not.toBeNull();
         const profile = await getOwnProfile({ ...user!, role });
         expect(profile.role).toBe(role);
-        // Welcome notice, the REQ-119 examples seeded for the demo advisor and one
-        // REQ-120 example per event type for the Coordinator.
+        // Welcome notice, the examples seeded for the demo advisor and one
+        // Example per event type for the Coordinator.
         expect(await inbox.countOwnUnread(user!.id)).toBe(
           1 +
-            (await Notification.countDocuments({ recipientUserId: user!.id, ...onlyREQ119 })) +
-            (role === "coordinator" ? req120ExampleCount : 0),
+            (await Notification.countDocuments({
+              recipientUserId: user!.id,
+              ...onlyAdvisorNotices,
+            })) +
+            (role === "coordinator" ? coordinatorNoticeExampleCount : 0),
         );
         if (role.endsWith("student")) {
           expect(profile.student?.studentId).toMatch(/^64-1000[12]$/);
@@ -112,18 +115,18 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
             role === "normal-student" ? "schedule-assigned" : "ready-for-student-review",
           );
           if (role === "advising-student")
-            expect(profile.student?.assignedAdvisor?.email).toBe("chronos.advisor@guc.edu.eg");
+            expect(profile.student?.assignedAdvisor?.email).toBe("advisor@chronos.example");
         } else expect(profile.student).toBeNull();
       }
       expect(await StudentProfile.countDocuments()).toBe(
         demoUsers.filter((fixture) => fixture.role.endsWith("student")).length,
       );
-      expect(await Notification.countDocuments(notREQ119)).toBe(
+      expect(await Notification.countDocuments(exceptAdvisorNotices)).toBe(
         demoUsers.length +
           demoPaginationEventIds.length +
-          req117DemoExampleCount() +
-          req120ExampleCount +
-          req120AcceptedPlanNoticeCount,
+          studentNoticeDemoExampleCount() +
+          coordinatorNoticeExampleCount +
+          coordinatorNoticeAcceptedPlanNoticeCount,
       );
       expect(
         await mongoose.connection
@@ -136,8 +139,8 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
       expect(await Course.countDocuments({ courseType: "elective" })).toBe(10);
       expect(await Course.countDocuments()).toBe(75);
       expect(await AcademicTerm.countDocuments()).toBe(6);
-      // Includes the REQ-118 probation students (3 schedules, 6 transcript rows) and the
-      // REQ-121 reminder student (1 schedule).
+      // Includes the probation students (3 schedules, 6 transcript rows) and the
+      // Reminder student (1 schedule).
       expect(await StudentSchedule.countDocuments()).toBe(19);
       expect(await StudentTermAttendance.countDocuments({ seedTag: demoSeedTag })).toBe(45);
       expect(await CourseAttemptResult.countDocuments({ seedTag: demoSeedTag })).toBe(38);
@@ -203,7 +206,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
           .sort()
           .join("|"),
       );
-      // Twelve original varied transcripts plus the three REQ-118 probation students' own.
+      // Twelve original varied transcripts plus the three probation students' own.
       expect(new Set(signatures).size).toBe(15);
     });
 
@@ -231,7 +234,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
       expect(await context.internalAdapter.findUserByEmail(oldEmail)).toBeNull();
     });
 
-    it("seeds Rana's editable REQ-76 draft and preserves its assignments on rerun", async () => {
+    it("seeds Rana's editable draft and preserves its assignments on rerun", async () => {
       await provisionDemoSystem(auth, "create", "DemoPassword123!");
       const rana = await findTaggedDemoUser(auth, "advising-student-14");
       const coordinator = await findTaggedDemoUser(auth, "coordinator");
@@ -393,7 +396,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
             .status,
         ).toBe(403);
 
-        // Requirement 56: download displayed transcript as PDF; advising student only downloads own
+        // Download displayed transcript as PDF; advising student only downloads own
         const ownPdf = await read(
           "/api/transcripts/me/pdf?academicYear=2025%2F2026",
           studentCookie,
@@ -673,7 +676,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
       expect(await CourseAttemptResult.countDocuments({ seedTag: demoSeedTag })).toBe(38);
     });
 
-    it("searches GUC students in the provisioned roster by ID, name, or email", async () => {
+    it("searches students in the provisioned roster by ID, name, or email", async () => {
       await provisionDemoSystem(auth, "create", "DemoPassword123!");
       const all = await getAllStudents();
       expect(all).toHaveLength(
@@ -685,7 +688,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
       expect(byId[0]?.studentType).toBe("normal-student");
 
       const byEmail = await getAllStudents({
-        search: "chronos.advising-student@student.guc.edu.eg",
+        search: "advising-student@student.chronos.example",
       });
       expect(byEmail).toHaveLength(1);
       expect(byEmail[0]?.studentType).toBe("advising-student");
@@ -709,13 +712,13 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
       await mongoose.connection
         .db!.collection("user")
         .updateOne(
-          { email: "chronos.normal-student@student.guc.edu.eg" },
+          { email: "normal-student@student.chronos.example" },
           { $set: { name: "Chronos normal student" } },
         );
       await mongoose.connection
         .db!.collection("user")
         .updateOne(
-          { email: "chronos.advising-student@student.guc.edu.eg" },
+          { email: "advising-student@student.chronos.example" },
           { $set: { name: "Chronos advising student" } },
         );
 
@@ -752,12 +755,12 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
         demoUsers.filter((fixture) => fixture.role.endsWith("student")).length,
       );
       expect((await StudentProfile.findOne({ userId: user.id }))?.major).toBe("DMET");
-      expect(await Notification.countDocuments(notREQ119)).toBe(
+      expect(await Notification.countDocuments(exceptAdvisorNotices)).toBe(
         demoUsers.length +
           demoPaginationEventIds.length +
-          req117DemoExampleCount() +
-          req120ExampleCount +
-          req120AcceptedPlanNoticeCount,
+          studentNoticeDemoExampleCount() +
+          coordinatorNoticeExampleCount +
+          coordinatorNoticeAcceptedPlanNoticeCount,
       );
       expect((await Notification.findById(welcome.id))?.readAt).toEqual(readAt);
     });
@@ -766,7 +769,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
       const context = await auth.$context;
       const realAdvisor = await context.internalAdapter.createUser(
         {
-          email: "chronos.advisor@guc.edu.eg",
+          email: "advisor@chronos.example",
           name: "Real Advisor",
           role: "advisor",
           active: true,
@@ -775,7 +778,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
       );
       const realStudent = await context.internalAdapter.createUser(
         {
-          email: "real.student@student.guc.edu.eg",
+          email: "real.student@student.chronos.example",
           name: "Real Student",
           role: "normal-student",
           active: true,
@@ -800,12 +803,12 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
       });
 
       await provisionDemoSystem(auth, "create", "DemoPassword123!");
-      expect(await Notification.countDocuments(notREQ119)).toBe(
+      expect(await Notification.countDocuments(exceptAdvisorNotices)).toBe(
         demoUsers.length +
           demoPaginationEventIds.length +
-          req117DemoExampleCount() +
-          req120ExampleCount +
-          req120AcceptedPlanNoticeCount,
+          studentNoticeDemoExampleCount() +
+          coordinatorNoticeExampleCount +
+          coordinatorNoticeAcceptedPlanNoticeCount,
       );
       const advising = (await findTaggedDemoUser(auth, "advising-student"))!;
       expect(
@@ -1054,7 +1057,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
       const context = await auth.$context;
       const real = await context.internalAdapter.createUser(
         {
-          email: "chronos.normal-student@student.guc.edu.eg",
+          email: "normal-student@student.chronos.example",
           name: "Real Student",
           role: "normal-student",
           active: true,

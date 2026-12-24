@@ -1,4 +1,4 @@
-import { loadChronosKnowledgeBase } from "./parser.js";
+import { loadChronosKnowledgeBase } from "./knowledge-base.js";
 import { createMongoRagVectorStore, type RagVectorStore } from "./store.js";
 import type {
   ChronosKnowledgeBase,
@@ -201,8 +201,7 @@ const DOMAIN_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
 
 const BM25_K1 = 1.5;
 const BM25_B = 0.75;
-const EXACT_REQ_BOOST = 100;
-const DEPENDENCY_REQ_BOOST = 12;
+const EXACT_MATCH_SCORE = 100;
 const SEMANTIC_WEIGHT = 8;
 
 type IndexedChunk = {
@@ -344,53 +343,6 @@ function toRetrievedChunk(
   return { ...chunk, score, permittedForRole: permitted };
 }
 
-export function extractRequirementNumbers(query: string): number[] {
-  // Strip student IDs (e.g. 58-1234) and course codes (e.g. CSEN 501) first
-  const sanitized = query
-    .replace(/\b\d{2}-\d{3,6}\b/g, " ")
-    .replace(
-      /\b(?:CSEN|DMET|MATH|ELCT|PHYS|CHEM|HUMA|DE|ENGL|MCTR|COMM|BINF|NETW|ARCH|MECH|PROD|EMED|MNGT)\s*-?\s*\d{3,4}\b/gi,
-      " ",
-    );
-
-  const found: number[] = [];
-  const seen = new Set<number>();
-
-  const addNumber = (raw: string): void => {
-    const parsed = Number.parseInt(raw, 10);
-    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 200 && !seen.has(parsed)) {
-      seen.add(parsed);
-      found.push(parsed);
-    }
-  };
-
-  // Match keyword-anchored references including lists:
-  // "req 40", "REQ-40", "requirement #40", "requirements 6, 7 and 8", "req 6 and 7"
-  const keywordRe =
-    /\b(?:requirements?|reqs?)(?:[\s.#:-]+)(\d{1,3}(?:\s*(?:,|&|\band\b|\/)\s*(?:(?:requirements?|reqs?)[\s.#:-]*)?#?\s*\d{1,3})*)/gi;
-  let match: RegExpExecArray | null;
-  while ((match = keywordRe.exec(sanitized)) !== null) {
-    const listPart = match[1];
-    if (!listPart) {
-      continue;
-    }
-    const nums = listPart.match(/\d{1,3}/g) ?? [];
-    for (const num of nums) {
-      addNumber(num);
-    }
-  }
-
-  // Match standalone hash references like "#102"
-  const hashRe = /(?<![a-zA-Z0-9-])#(\d{1,3})\b/g;
-  while ((match = hashRe.exec(sanitized)) !== null) {
-    if (match[1]) {
-      addNumber(match[1]);
-    }
-  }
-
-  return found;
-}
-
 export function formatRetrievedContext(chunks: RetrievedChunk[], callerRole: string): string {
   if (chunks.length === 0) {
     return `No Chronos knowledge entries were retrieved for role "${callerRole}".`;
@@ -408,7 +360,7 @@ export function formatRetrievedContext(chunks: RetrievedChunk[], callerRole: str
     }
 
     const permissionLabel =
-      chunk.category === "requirement"
+      chunk.category === "workflow"
         ? chunk.permittedForRole === false
           ? `RESTRICTED for ${normalizedRole} (allowed: ${chunk.allowedRoles?.join(", ") || "none"})`
           : `PERMITTED for ${normalizedRole}`
@@ -473,16 +425,12 @@ export class ChronosRagRetriever {
     this.avgDocLen = this.indexed.length > 0 ? totalLen / this.indexed.length : 1;
   }
 
-  getRequirementById(id: number, callerRole?: string): RetrievedChunk | null {
-    const chunk = this.kb.requirementChunks.get(id);
+  getWorkflowById(id: number, callerRole?: string): RetrievedChunk | null {
+    const chunk = this.kb.workflowChunks.get(id);
     if (!chunk) {
       return null;
     }
-    return toRetrievedChunk(chunk, EXACT_REQ_BOOST, callerRole);
-  }
-
-  extractRequirementNumbers(query: string): number[] {
-    return extractRequirementNumbers(query);
+    return toRetrievedChunk(chunk, EXACT_MATCH_SCORE, callerRole);
   }
 
   formatRetrievedContext(chunks: RetrievedChunk[], callerRole: string): string {
@@ -498,22 +446,6 @@ export class ChronosRagRetriever {
     const limit = Math.max(1, options.limit ?? 8);
     const includeCurriculum = options.includeCurriculum ?? true;
     const callerRole = options.callerRole;
-
-    const mentionedReqIds = new Set(extractRequirementNumbers(query));
-    const dependencyReqIds = new Set<number>();
-
-    for (const reqId of mentionedReqIds) {
-      const record = this.kb.requirements.get(reqId);
-      if (record && record.dependsOn && record.dependsOn !== "—") {
-        const depNums = record.dependsOn.match(/\b\d{1,3}\b/g) ?? [];
-        for (const depStr of depNums) {
-          const depId = Number.parseInt(depStr, 10);
-          if (!mentionedReqIds.has(depId)) {
-            dependencyReqIds.add(depId);
-          }
-        }
-      }
-    }
 
     const queryTerms = expandQueryTerms(query);
     const totalDocs = Math.max(this.indexed.length, 1);
@@ -543,15 +475,6 @@ export class ChronosRagRetriever {
           termScore *= 1.6;
         }
         score += termScore;
-      }
-
-      // Exact requirement ID fast-path + dependency boost
-      if (entry.chunk.requirementId !== undefined) {
-        if (mentionedReqIds.has(entry.chunk.requirementId)) {
-          score += EXACT_REQ_BOOST;
-        } else if (dependencyReqIds.has(entry.chunk.requirementId)) {
-          score += DEPENDENCY_REQ_BOOST;
-        }
       }
 
       if (score > 0) {

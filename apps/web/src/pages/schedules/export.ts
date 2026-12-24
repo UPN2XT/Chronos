@@ -30,7 +30,7 @@ function csvCell(value: string | number | null) {
 export function scheduleCsv(result: ProcessedSchedule) {
   const { student, schedule } = result;
   const rows = [
-    ["Chronos GUC", "Processed schedule"],
+    ["Chronos", "Processed schedule"],
     ["Student", student.fullName, "Student ID", student.studentId],
     ["Term", schedule.term.name, "Academic year", schedule.term.academicYear],
     ["Timezone", schedule.term.timezone, "Revision", schedule.revision],

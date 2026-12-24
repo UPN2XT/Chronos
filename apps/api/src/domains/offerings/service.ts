@@ -1063,7 +1063,7 @@ async function createDuplicatedOfferingDocument(
 }
 
 /**
- * REQ-24: duplicate prior-term offerings into a target term as unpublished drafts.
+ * Duplicate prior-term offerings into a target term as unpublished drafts.
  * Inserts run in one Mongo transaction so an unexpected failure rolls back the batch.
  * Concurrent duplicate-key conflicts abort the attempt and retry; already-present
  * target courses are skipped without rewriting them. The offering-term mutation lock

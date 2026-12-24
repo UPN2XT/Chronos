@@ -138,7 +138,7 @@ describe("schedule completeness", () => {
   });
 });
 
-describe("scheduling administrator-created offerings (REQ-22)", () => {
+describe("scheduling administrator-created offerings", () => {
   const networks = {
     code: "CSEN 501",
     name: "Computer Networks",

@@ -106,7 +106,7 @@ afterEach(() => {
   mocks.context.blockedReason = null;
 });
 
-describe("REQ-83 extra credit hours form", () => {
+describe("Extra credit hours form", () => {
   it("shows the request only to an Advisor for an advising student", () => {
     expect(canRequestExtraCreditHours("advisor", "advising-student")).toBe(true);
     expect(canRequestExtraCreditHours("coordinator", "advising-student")).toBe(false);
@@ -188,7 +188,7 @@ describe("REQ-83 extra credit hours form", () => {
   });
 });
 
-describe("REQ-96 advisor withdrawal interaction", () => {
+describe("Advisor withdrawal interaction", () => {
   it("offers withdrawal for a pending own request and confirms the targeted request", () => {
     mocks.requestRows = [
       {
@@ -274,7 +274,7 @@ describe("REQ-96 advisor withdrawal interaction", () => {
   );
 });
 
-describe("REQ-96 advisor cancellation request interaction", () => {
+describe("Advisor cancellation request interaction", () => {
   const approvedRow = (status: "paid" | "deferred", reversalRequestedAt: string | null = null) => ({
     id: "request-2",
     status,

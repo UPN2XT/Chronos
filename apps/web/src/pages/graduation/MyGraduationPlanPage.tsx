@@ -23,11 +23,11 @@ import { useGraduationPlan, useExitExamRequests } from "./queries";
 import type { GraduationPlanView, ExitExamRequestView } from "./queries";
 
 /**
- * Requirement 114: an Advising Student views their accepted graduation plan.
+ * An Advising Student views their accepted graduation plan.
  * The API only returns the plan after Coordinator acceptance, so a null
  * response means the plan is not (yet) visible to the student.
  *
- * Requirement 115: the same page shows the status of any exit-exam request
+ * The same page shows the status of any exit-exam request
  * submitted for the student and the Coordinator's response to it.
  */
 export function MyGraduationPlanPage() {
@@ -100,7 +100,7 @@ export function MyGraduationPlanPage() {
   );
 }
 
-// Requirement 115: an Advising Student views the status of any exit-exam
+// An Advising Student views the status of any exit-exam
 // request submitted for them and the Coordinator's response. The section is
 // independent of the graduation plan, so it stays visible while no accepted
 // plan exists yet.
@@ -199,7 +199,7 @@ function ExitExamRequestCard({ request }: { request: ExitExamRequestView }) {
 function AcceptedPlanView({ plan }: { plan: GraduationPlanView }) {
   return (
     <div className="w-full min-w-0 space-y-4">
-      {/* Acceptance notice (Requirement 113 response, Requirement 114 visibility) */}
+      {/* Acceptance notice (response, visibility) */}
       <section aria-label="Plan acceptance" className={`${glassPanel} p-5`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">

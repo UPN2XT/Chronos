@@ -84,7 +84,7 @@ export function accountsRouter(
     const parsed = advisorEmailSchema.safeParse(req.query);
 
     if (!parsed.success) {
-      res.status(400).json({ message: "Invalid advisor GUC email" });
+      res.status(400).json({ message: "Invalid advisor university email" });
       return;
     }
 
@@ -110,7 +110,7 @@ export function accountsRouter(
     const parsed = advisorEmailSchema.safeParse(req.body);
 
     if (!parsed.success) {
-      res.status(400).json({ message: "Invalid advisor GUC email" });
+      res.status(400).json({ message: "Invalid advisor university email" });
       return;
     }
 
@@ -132,7 +132,7 @@ export function accountsRouter(
     const parsed = advisorEmailSchema.safeParse(req.body);
 
     if (!parsed.success) {
-      res.status(400).json({ message: "Invalid advisor GUC email" });
+      res.status(400).json({ message: "Invalid advisor university email" });
       return;
     }
 
@@ -315,7 +315,7 @@ export function accountsRouter(
     }
   });
 
-  // REQ-118: Record finalized academic standing and queue probation warnings.
+  // Record finalized academic standing and queue probation warnings.
   router.post("/accounts/academic-standing", requireAuth(auth), async (req, res, next) => {
     if (!canRecordAcademicStanding(res.locals.user.role)) {
       res.status(403).json({ message: "Forbidden" });

@@ -101,7 +101,7 @@ function selectTermId(
  * Every figure is cohort-scoped to the term in which the charge was billed, so a past term's
  * page keeps reconciling after its deferrals settle later. `billedTotal` equals the disjoint
  * sum of collected/outstanding/refunded/charge-cancelled buckets by construction: records come
- * from the same mapper as the REQ-99 financial-record list the drill-downs open.
+ * from the same mapper as the financial-record list the drill-downs open.
  */
 export async function getExtraHoursFinanceSummary(
   requestedTermId?: string,

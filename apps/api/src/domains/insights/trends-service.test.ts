@@ -46,7 +46,7 @@ const caller = (role: CurrentAccount["role"], id: string): CurrentAccount => ({
   id,
   role,
   name: `${role} user`,
-  email: role.endsWith("student") ? `${id}@student.guc.edu.eg` : `${id}@guc.edu.eg`,
+  email: role.endsWith("student") ? `${id}@student.chronos.example` : `${id}@chronos.example`,
 });
 
 function buildFixtureData() {
@@ -514,8 +514,8 @@ function buildFixtureData() {
   };
 }
 
-describe("GUC grading scale utilities", () => {
-  it("maps GUC letter grades (lower is better) and returns null for non-scale grades", () => {
+describe("university grading scale utilities", () => {
+  it("maps university letter grades (lower is better) and returns null for non-scale grades", () => {
     expect(gradeToGucPoints("A+")).toBe(0.7);
     expect(gradeToGucPoints(" a ")).toBe(1.0);
     expect(gradeToGucPoints("D+")).toBe(3.7);

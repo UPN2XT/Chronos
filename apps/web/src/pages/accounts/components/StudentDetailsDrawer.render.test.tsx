@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({ role: "coordinator" }));
 const student = {
   id: "student-1",
   fullName: "Laila Fictional",
-  email: "laila.fictional@student.guc.edu.eg",
+  email: "laila.fictional@student.chronos.example",
   studentType: "advising-student",
   studentId: "49-0001",
   major: "Computer Engineering",
@@ -65,7 +65,7 @@ it("shows a coordinator every navigation row once, with semantic standing", () =
   const { container } = renderDrawer();
 
   expect(screen.getByRole("heading", { name: "Laila Fictional" })).toBeTruthy();
-  expect(container.querySelector("#drawerStudentId")?.textContent).toContain("GUC ID: 49-0001");
+  expect(container.querySelector("#drawerStudentId")?.textContent).toContain("Student ID: 49-0001");
   for (const name of [
     "Weekly timetable",
     "Transcript",

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
@@ -61,6 +61,8 @@ function renderPage() {
 
 it("shows duplication controls to an administrator", () => {
   renderPage();
+  expect(screen.queryByLabelText("Source academic year")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Copy from a previous term" }));
   expect(
     screen.getByRole("heading", { name: "Duplicate offerings from a previous term" }),
   ).toBeTruthy();

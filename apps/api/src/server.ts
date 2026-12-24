@@ -66,6 +66,22 @@ startTermRecommendationsWorker({
 
 const port = Number(process.env.PORT ?? 4000);
 
-createApp(createAuth(connection)).listen(port, () => {
-  console.log(`Chronos API listening on http://localhost:${port}`);
+const server = createApp(createAuth(connection)).listen(port, () => {
+  console.log(`Chronos API listening on port ${port}`);
 });
+
+// Finish requests in flight before the platform replaces this process. Worker timers are
+// unreferenced, and interrupted work is retried from its outbox on the next start.
+let stopping = false;
+function shutDown(signal: string) {
+  if (stopping) return;
+  stopping = true;
+  console.log(`${signal} received, shutting down`);
+  setTimeout(() => process.exit(1), 10_000).unref();
+  server.close(() => {
+    void connection.close().finally(() => process.exit(0));
+  });
+  server.closeIdleConnections();
+}
+process.on("SIGTERM", () => shutDown("SIGTERM"));
+process.on("SIGINT", () => shutDown("SIGINT"));

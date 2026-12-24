@@ -19,7 +19,7 @@ vi.mock("./components/StudentDetailsDrawer", () => ({
 const student = {
   id: "student-1",
   fullName: "Mariam Example",
-  email: "mariam@student.guc.edu.eg",
+  email: "mariam@student.chronos.example",
   studentId: "64-10001",
   studentType: "advising-student",
   accountStatus: "active",

@@ -11,7 +11,7 @@ export type AiSuggestedPage = {
   to: string;
   title: string;
   description: string;
-  requirementId?: number;
+  workflowId?: number;
 };
 
 export type AiStarterPrompt = {

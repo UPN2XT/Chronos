@@ -46,7 +46,7 @@ const created: CourseView = {
 const user = (role: string, active = true) => ({
   id: "caller",
   name: "Caller",
-  email: `caller@${role.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg"}`,
+  email: `caller@${role.endsWith("student") ? "student.chronos.example" : "chronos.example"}`,
   role,
   active,
 });
@@ -188,7 +188,7 @@ describe("GET /api/courses", () => {
   });
 });
 
-describe("PATCH /api/courses/:courseId (REQ-20)", () => {
+describe("PATCH /api/courses/:courseId", () => {
   it("rejects unauthenticated requests with 401", async () => {
     const api = await start(null);
     expect((await api.patch(created.id, { name: "Renamed" })).status).toBe(401);

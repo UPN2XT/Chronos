@@ -15,7 +15,7 @@ import {
 } from "./service.js";
 
 describe.skipIf(!process.env.MONGODB_TEST_URI)(
-  "course offering publication with MongoDB (REQ-27)",
+  "course offering publication with MongoDB",
   { timeout: 30000 },
   () => {
     const databaseName = `chronos_offering_test_${randomUUID().replaceAll("-", "")}`;
@@ -115,7 +115,7 @@ describe.skipIf(!process.env.MONGODB_TEST_URI)(
       return { academicTermId, courseCode, offeringId: draft.id };
     }
 
-    it("publishes and unpublishes the same REQ-22 offering without touching its content", async () => {
+    it("publishes and unpublishes the same offering without touching its content", async () => {
       const academicTermId = await createTerm();
       const courseCode = await createCourse();
       const draft = await createDraftOffering(academicTermId, courseCode);

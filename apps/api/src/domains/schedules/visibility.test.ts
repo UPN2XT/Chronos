@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { canViewScheduleStudent, scheduleStage } from "./visibility.js";
 import { roles } from "../accounts/policy.js";
 
-describe("requirement 31 permissions", () => {
+describe("Permissions", () => {
   it.each(roles)("restricts %s to their permitted student scope", (role) => {
     for (const studentType of ["normal-student", "advising-student"] as const) {
       expect(canViewScheduleStudent(role, "caller", "another", studentType)).toBe(

@@ -17,4 +17,19 @@ export function registerSystemOpenApi(registry: OpenAPIRegistry) {
       },
     },
   });
+  registry.registerPath({
+    method: "get",
+    path: "/api/ready",
+    summary: "Readiness check, including the database",
+    responses: {
+      200: {
+        description: "API can serve requests",
+        content: { "application/json": { schema: z.object({ status: z.literal("ready") }) } },
+      },
+      503: {
+        description: "Database is unreachable",
+        content: { "application/json": { schema: z.object({ status: z.literal("unavailable") }) } },
+      },
+    },
+  });
 }

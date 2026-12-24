@@ -28,7 +28,7 @@ export function SchedulingPreferencesPage() {
     );
   if (account.data && account.data.role !== "advising-student") return <Navigate to="/" replace />;
   return (
-    <div className="mx-auto max-w-7xl">
+    <div className="mx-auto max-w-[1280px]">
       <header className={pageIntro}>
         <div>
           <h1 className={pageTitle}>Scheduling preferences</h1>

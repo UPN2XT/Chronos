@@ -15,7 +15,7 @@ import {
 const studentCaller: AiCaller = {
   id: "stu-1",
   role: "normal-student",
-  email: "omar@student.guc.edu.eg",
+  email: "omar@student.chronos.example",
   name: "Omar Hassan",
 };
 

@@ -304,6 +304,10 @@ html[data-auth-transition="back"]::view-transition-new(auth-panel) {
   :focus-visible {
     @apply outline-[3px] outline-offset-4 outline-accent;
   }
+  /* Headings and regions focused by script announce themselves; they are not controls. */
+  [tabindex="-1"]:focus-visible {
+    outline: none;
+  }
   a,
   button {
     -webkit-tap-highlight-color: transparent;

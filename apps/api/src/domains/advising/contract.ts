@@ -85,7 +85,7 @@ export const mandatoryCourseCandidatesSchema = z.object({
   candidates: z.array(mandatoryCourseCandidateSchema),
 });
 
-// REQ-66 to REQ-69: Coordinator views, searches and decides mandatory-course removal requests.
+// Coordinator views, searches and decides mandatory-course removal requests.
 export const mandatoryCourseRemovalStatuses = ["pending", "approved", "rejected"] as const;
 const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
 export const mandatoryCourseRemovalRequestsQuerySchema = z.object({

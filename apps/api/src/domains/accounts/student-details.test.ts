@@ -19,7 +19,7 @@ describe("getStudentDetails student inspector", () => {
         return makeDoc({
           _id: { toString: () => studentObjectId },
           name: "Mariam El-Sayed",
-          email: "mariam.elsayed@student.guc.edu.eg",
+          email: "mariam.elsayed@student.chronos.example",
           role: "advising-student",
           active: false,
         });
@@ -28,7 +28,7 @@ describe("getStudentDetails student inspector", () => {
         return makeDoc({
           _id: { toString: () => advisorObjectId },
           name: "Dr. Tamer",
-          email: "tamer.advisor@guc.edu.eg",
+          email: "tamer.advisor@chronos.example",
           role: "advisor",
           active: true,
           advisorMembershipActive: true,
@@ -65,7 +65,7 @@ describe("getStudentDetails student inspector", () => {
     expect(details).toEqual({
       id: studentObjectId,
       fullName: "Mariam El-Sayed",
-      email: "mariam.elsayed@student.guc.edu.eg",
+      email: "mariam.elsayed@student.chronos.example",
       studentType: "advising-student",
       studentId: "64-15201",
       accountStatus: "inactive",
@@ -86,7 +86,7 @@ describe("getStudentDetails student inspector", () => {
       assignedAdvisor: {
         id: advisorObjectId,
         fullName: "Dr. Tamer",
-        email: "tamer.advisor@guc.edu.eg",
+        email: "tamer.advisor@chronos.example",
       },
       advisingReasons: ["Academic Probation (GPA 3.94)"],
       schedule: {
@@ -97,7 +97,7 @@ describe("getStudentDetails student inspector", () => {
     });
   });
 
-  it("returns student details by GUC student ID (e.g. 64-15201)", async () => {
+  it("returns student details by student ID (e.g. 64-15201)", async () => {
     vi.spyOn(StudentProfile, "findOne").mockImplementation(((query: unknown) => {
       const q = query as { studentId?: string };
       if (q?.studentId === "64-15201") {
@@ -126,7 +126,7 @@ describe("getStudentDetails student inspector", () => {
         lean: async () => ({
           _id: { toString: () => studentObjectId },
           name: "Mariam El-Sayed",
-          email: "mariam.elsayed@student.guc.edu.eg",
+          email: "mariam.elsayed@student.chronos.example",
           role: "normal-student",
           active: true,
         }),
@@ -134,7 +134,7 @@ describe("getStudentDetails student inspector", () => {
       lean: async () => ({
         _id: { toString: () => studentObjectId },
         name: "Mariam El-Sayed",
-        email: "mariam.elsayed@student.guc.edu.eg",
+        email: "mariam.elsayed@student.chronos.example",
         role: "normal-student",
         active: true,
       }),
@@ -173,14 +173,14 @@ describe("getStudentDetails student inspector", () => {
         lean: async () => ({
           _id: { toString: () => studentObjectId },
           name: "Dr. Advisor",
-          email: "advisor@guc.edu.eg",
+          email: "advisor@chronos.example",
           role: "advisor",
         }),
       }),
       lean: async () => ({
         _id: { toString: () => studentObjectId },
         name: "Dr. Advisor",
-        email: "advisor@guc.edu.eg",
+        email: "advisor@chronos.example",
         role: "advisor",
       }),
     } as unknown as ReturnType<typeof AccountIdentity.findById>);

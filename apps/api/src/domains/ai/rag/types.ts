@@ -1,13 +1,10 @@
-export type KnowledgeCategory = "requirement" | "non-functional" | "policy-doc" | "curriculum";
+export type KnowledgeCategory = "workflow" | "policy-doc" | "curriculum";
 
-export type RequirementRecord = {
+export type WorkflowRecord = {
   id: number;
-  dependsOn: string;
-  stakeholders: string;
-  allowedRoles: string[];
   action: string;
-  comments: string;
-  sprint: string;
+  roles: string[];
+  rules?: string;
 };
 
 export type KnowledgeChunk = {
@@ -16,7 +13,7 @@ export type KnowledgeChunk = {
   title: string;
   content: string;
   source: string;
-  requirementId?: number;
+  workflowId?: number;
   allowedRoles?: string[];
   keywords: string[];
 };
@@ -39,7 +36,5 @@ export type RagEmbeddingProvider = {
 
 export type ChronosKnowledgeBase = {
   chunks: KnowledgeChunk[];
-  requirements: Map<number, RequirementRecord>;
-  requirementChunks: Map<number, KnowledgeChunk>;
-  loadedFrom: string;
+  workflowChunks: Map<number, KnowledgeChunk>;
 };

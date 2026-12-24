@@ -4,7 +4,7 @@ import {
   probationWarningTermIds,
 } from "./probation-policy.js";
 
-describe("REQ-118: Consecutive probation detection", () => {
+describe("Consecutive probation detection", () => {
   it("detects two consecutive probation semesters", () => {
     expect(
       hasTwoConsecutiveProbationSemesters([
@@ -42,7 +42,7 @@ describe("REQ-118: Consecutive probation detection", () => {
   });
 });
 
-describe("REQ-118: Academic term probation detection", () => {
+describe("Academic term probation detection", () => {
   const terms = [
     {
       id: "winter-2025",

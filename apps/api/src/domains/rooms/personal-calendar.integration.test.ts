@@ -12,7 +12,7 @@ const actor = {
   id: "fictional-owner",
   role: "normal-student",
   active: true,
-  email: "fictional@student.guc.edu.eg",
+  email: "fictional@student.chronos.example",
 };
 beforeAll(async () => {
   mongo = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: "wiredTiger" } });

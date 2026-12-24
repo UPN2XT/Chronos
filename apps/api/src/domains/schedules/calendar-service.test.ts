@@ -12,7 +12,7 @@ import { getProcessedScheduleExport } from "./export-service.js";
 const caller: CurrentAccount = {
   id: "student",
   name: "Student",
-  email: "student@student.guc.edu.eg",
+  email: "student@student.chronos.example",
   role: "advising-student",
 };
 function setup() {

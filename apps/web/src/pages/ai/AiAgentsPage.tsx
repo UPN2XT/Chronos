@@ -34,9 +34,7 @@ const examplePrompts: Record<string, string> = {
 
 function summaryFor(tool: McpTool) {
   return (
-    toolSummaries[tool.name] ??
-    tool.description?.replace(/\s*\((?:REQ-\d+(?:,\s*REQ-\d+)*|[^)]*only)\)/g, "").trim() ??
-    ""
+    toolSummaries[tool.name] ?? tool.description?.replace(/\s*\([^)]*only\)/g, "").trim() ?? ""
   );
 }
 

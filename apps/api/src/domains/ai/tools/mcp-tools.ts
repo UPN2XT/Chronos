@@ -20,11 +20,11 @@ const argumentSchemas = new Map<string, ReturnType<typeof argumentValidator.comp
 
 export function createChronosMcpTools(
   caller: AiCaller,
-  dependencies: Omit<ToolRegistryDependencies, "lookupRequirement">,
+  dependencies: Omit<ToolRegistryDependencies, "lookupWorkflow">,
 ) {
   const tools = buildToolsForCaller(caller, {
     ...dependencies,
-    lookupRequirement: () => undefined,
+    lookupWorkflow: () => undefined,
   })
     .filter((tool) => exposedTools.has(tool.name) && tool.mutatesData === false)
     .map((tool) => ({

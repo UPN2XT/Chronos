@@ -44,7 +44,7 @@ describe("advisor management workflow", () => {
       refetch,
     });
     hooks.useAdvisorOptions.mockReturnValue({
-      data: [{ id: "advisor-1", fullName: "Salma Adel", email: "salma@guc.edu.eg" }],
+      data: [{ id: "advisor-1", fullName: "Salma Adel", email: "salma@chronos.example" }],
       isPending: false,
       isError: false,
     });
@@ -54,12 +54,12 @@ describe("advisor management workflow", () => {
 
   afterEach(cleanup);
 
-  it("looks up a GUC email, confirms the name, and adds the advisor", async () => {
+  it("looks up a university email, confirms the name, and adds the advisor", async () => {
     add.mockResolvedValue({ fullName: "Salma Adel" });
     renderPage();
 
-    fireEvent.change(screen.getByLabelText("GUC email"), {
-      target: { value: "salma@guc.edu.eg" },
+    fireEvent.change(screen.getByLabelText("University email"), {
+      target: { value: "salma@chronos.example" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Look up account" }));
 
@@ -67,7 +67,7 @@ describe("advisor management workflow", () => {
     expect(screen.getAllByText("Salma Adel")).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Add advisor" }));
 
-    await waitFor(() => expect(add).toHaveBeenCalledWith("salma@guc.edu.eg"));
+    await waitFor(() => expect(add).toHaveBeenCalledWith("salma@chronos.example"));
     expect((await screen.findByRole("status")).textContent).toContain("was added");
   });
 
@@ -76,13 +76,13 @@ describe("advisor management workflow", () => {
     renderPage();
 
     fireEvent.click(screen.getByRole("button", { name: "Remove Salma Adel" }));
-    expect(screen.getByRole("dialog").textContent).toContain("salma@guc.edu.eg");
+    expect(screen.getByRole("dialog").textContent).toContain("salma@chronos.example");
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(remove).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Remove Salma Adel" }));
     fireEvent.click(screen.getByRole("button", { name: "Remove advisor" }));
 
-    await waitFor(() => expect(remove).toHaveBeenCalledWith("salma@guc.edu.eg"));
+    await waitFor(() => expect(remove).toHaveBeenCalledWith("salma@chronos.example"));
     expect((await screen.findByRole("status")).textContent).toContain("was removed");
   });
 

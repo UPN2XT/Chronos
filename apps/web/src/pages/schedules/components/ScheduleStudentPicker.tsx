@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { useScheduleStudents } from "../../../shared/api/schedules";
 import { Icon } from "../../../shared/ui/Icon";
+import { Pagination, usePagedList } from "../../../shared/ui/Pagination";
 import { QueryState } from "../../../shared/ui/QueryState";
 import { humanize } from "../../../shared/ui/labels";
 import {
@@ -58,6 +59,7 @@ export function ScheduleStudentBrowser({
       (activeType === "all" || student.studentType === activeType) && matches(student, query),
   );
   const filtered = query !== "" || activeType !== "all";
+  const { page, pagination } = usePagedList(visible, 24, `${query}|${activeType}`);
 
   return (
     <section className={`${glassPanel} p-4 sm:p-5`} aria-labelledby={headingId}>
@@ -149,7 +151,7 @@ export function ScheduleStudentBrowser({
           aria-label={heading}
           className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3"
         >
-          {visible.map((student) => (
+          {page.map((student) => (
             <li key={student.id} className="min-w-0">
               <button
                 type="button"
@@ -177,6 +179,7 @@ export function ScheduleStudentBrowser({
           ))}
         </ul>
       )}
+      <Pagination label="Student pages" {...pagination} />
     </section>
   );
 }

@@ -47,7 +47,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("REQ-127 extra-hours financial records CSV", () => {
+describe("Extra-hours financial records CSV", () => {
   it("keeps a stable header order and one row per financial record", () => {
     const csv = financialRecordsCsv([
       record(),

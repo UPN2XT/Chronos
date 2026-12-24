@@ -182,7 +182,7 @@ export function advisingRouter(
     },
   );
 
-  // REQ-64: Advisor submits a mandatory-course removal request.
+  // Advisor submits a mandatory-course removal request.
   router.post(
     "/advising/students/:id/mandatory-course-removal-requests",
     requireAuth(auth),
@@ -243,7 +243,7 @@ export function advisingRouter(
     },
   );
 
-  // REQ-65: Coordinator views pending mandatory-course removal requests.
+  // Coordinator views pending mandatory-course removal requests.
   router.get(
     "/advising/mandatory-course-removal-requests/pending",
     requireAuth(auth),
@@ -259,7 +259,7 @@ export function advisingRouter(
     },
   );
 
-  // REQ-66 and REQ-67: Coordinator searches and filters removal requests.
+  // Coordinator searches and filters removal requests.
   router.get("/advising/mandatory-course-removal-requests", requireAuth(auth), async (req, res) => {
     if (res.locals.user.role !== "coordinator") {
       res.status(403).json({ message: "Forbidden" });
@@ -318,7 +318,7 @@ export function advisingRouter(
     res.json(requests);
   });
 
-  // REQ-68: Coordinator views a mandatory-course removal request's details.
+  // Coordinator views a mandatory-course removal request's details.
   router.get(
     "/advising/mandatory-course-removal-requests/:requestId",
     requireAuth(auth),
@@ -346,7 +346,7 @@ export function advisingRouter(
     },
   );
 
-  // REQ-69: Coordinator approves or rejects a mandatory-course removal request.
+  // Coordinator approves or rejects a mandatory-course removal request.
   router.patch(
     "/advising/mandatory-course-removal-requests/:requestId/decision",
     requireAuth(auth),

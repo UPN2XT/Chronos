@@ -56,11 +56,11 @@ beforeEach(() => {
   });
 });
 
-describe("REQ-118: Probation notification delivery", () => {
+describe("Probation notification delivery", () => {
   it("sends a pending warning and marks it as sent", async () => {
     outbox.rows.push({
       _id: "warning-1",
-      recipientEmail: "student@student.guc.edu.eg",
+      recipientEmail: "student@student.chronos.example",
       fullName: "Test Student",
       status: "pending",
       attempts: 0,
@@ -71,7 +71,7 @@ describe("REQ-118: Probation notification delivery", () => {
 
     await deliverPendingProbationWarnings(sendEmail);
 
-    expect(sendEmail).toHaveBeenCalledWith("student@student.guc.edu.eg", "Test Student");
+    expect(sendEmail).toHaveBeenCalledWith("student@student.chronos.example", "Test Student");
 
     const warning = outbox.rows[0];
 
@@ -84,7 +84,7 @@ describe("REQ-118: Probation notification delivery", () => {
   it("retries a failed warning later", async () => {
     outbox.rows.push({
       _id: "warning-2",
-      recipientEmail: "student@student.guc.edu.eg",
+      recipientEmail: "student@student.chronos.example",
       fullName: "Test Student",
       status: "pending",
       attempts: 0,
@@ -109,7 +109,7 @@ describe("REQ-118: Probation notification delivery", () => {
   it("does not send a warning already marked as sent", async () => {
     outbox.rows.push({
       _id: "warning-3",
-      recipientEmail: "student@student.guc.edu.eg",
+      recipientEmail: "student@student.chronos.example",
       fullName: "Test Student",
       status: "sent",
       attempts: 1,

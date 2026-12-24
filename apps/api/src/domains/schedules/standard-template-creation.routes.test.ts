@@ -20,7 +20,7 @@ function authFor(role: string | null = "coordinator", active = true) {
   const user = {
     id: "staff-1",
     name: "Staff",
-    email: role?.endsWith("student") ? "student@student.guc.edu.eg" : "staff@guc.edu.eg",
+    email: role?.endsWith("student") ? "student@student.chronos.example" : "staff@chronos.example",
     role,
     active,
   };
@@ -45,7 +45,7 @@ function post(
     body: JSON.stringify(body),
   });
 }
-describe("REQ-28 creation HTTP authorization and validation", () => {
+describe("Creation HTTP authorization and validation", () => {
   it("allows an active Coordinator to create a template with 201 and load choices", async () => {
     const create = vi.fn(async () => template);
     const creationOptions = vi.fn(async () => ({ terms: [], offerings: [] }));

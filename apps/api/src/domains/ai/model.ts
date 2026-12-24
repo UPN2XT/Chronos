@@ -17,7 +17,7 @@ const suggestedPageSchema = new Schema(
     to: { type: String, required: true },
     title: { type: String, required: true },
     description: { type: String, required: true },
-    requirementId: { type: Number, required: false },
+    workflowId: { type: Number, required: false },
   },
   { _id: false },
 );

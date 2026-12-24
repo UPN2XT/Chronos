@@ -8,7 +8,7 @@ afterEach(() => vi.restoreAllMocks());
 const account = {
   id: "student-1",
   name: "Student Name",
-  email: "student@student.guc.edu.eg",
+  email: "student@student.chronos.example",
   role: "advising-student" as const,
 };
 
@@ -17,11 +17,11 @@ describe("own role-specific profiles", () => {
     "returns only identity fields for %s",
     async (role) => {
       const find = vi.spyOn(StudentProfile, "findOne");
-      const result = await getOwnProfile({ ...account, email: "staff@guc.edu.eg", role });
+      const result = await getOwnProfile({ ...account, email: "staff@chronos.example", role });
       expect(result).toEqual({
         id: account.id,
         fullName: account.name,
-        email: "staff@guc.edu.eg",
+        email: "staff@chronos.example",
         role,
         student: null,
       });
@@ -37,7 +37,7 @@ describe("own role-specific profiles", () => {
         major: "CS",
         currentSemester: 5,
         academicStanding: "probation",
-        assignedAdvisorId: { name: "Assigned Advisor", email: "advisor@guc.edu.eg" },
+        assignedAdvisorId: { name: "Assigned Advisor", email: "advisor@chronos.example" },
         currentAcademicTermId: "term-1",
       }),
     };
@@ -64,7 +64,7 @@ describe("own role-specific profiles", () => {
       major: "CS",
       currentSemester: 5,
       academicStanding: "probation",
-      assignedAdvisor: { fullName: "Assigned Advisor", email: "advisor@guc.edu.eg" },
+      assignedAdvisor: { fullName: "Assigned Advisor", email: "advisor@chronos.example" },
       schedule: {
         status: "ready-for-student-review",
         blockingStep: null,

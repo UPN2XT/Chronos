@@ -61,7 +61,7 @@ const mockContext: GraduationPlanContext = {
     id: studentUserId,
     fullName: "Advising Student",
     studentId: "64-12345",
-    advisor: { id: advisorUserId, fullName: "Advisor User", email: "adv@guc.edu.eg" },
+    advisor: { id: advisorUserId, fullName: "Advisor User", email: "adv@chronos.example" },
     major: "CS",
     gpa: 2.5,
     completedHours: 100,
@@ -104,7 +104,7 @@ const mockContext: GraduationPlanContext = {
 };
 
 const mockExitExamRequest: ExitExamRequestView = {
-  id: "req123",
+  id: "request-123",
   studentUserId,
   advisorUserId,
   courseCode: "CSEN 601",
@@ -141,7 +141,7 @@ const mockDecidedExitExamRequest: ExitExamRequestView = {
 };
 
 async function setup(role: string | null = "advisor") {
-  const domain = role?.endsWith("student") ? "student.guc.edu.eg" : "guc.edu.eg";
+  const domain = role?.endsWith("student") ? "student.chronos.example" : "chronos.example";
   const user = role
     ? {
         id: role === "advisor" ? advisorUserId : studentUserId,
@@ -163,7 +163,7 @@ async function setup(role: string | null = "advisor") {
       id: "631000000000000000000099",
     })),
     getPlanContext: vi.fn(async () => mockContext),
-    // Requirement 114: resolves to null when no plan is visible to the caller.
+    // Resolves to null when no plan is visible to the caller.
     getPlan: vi.fn(async (): Promise<GraduationPlanView | null> => mockPlanView),
     requestExitExam: vi.fn(async () => mockExitExamRequest),
     listExitExamRequests: vi.fn(async () => [mockExitExamRequest]),
@@ -195,7 +195,7 @@ async function setup(role: string | null = "advisor") {
   return { service, baseUrl };
 }
 
-describe("Graduation plan routes - Requirement 103", () => {
+describe("Graduation plan routes", () => {
   it("allows an advisor to create a graduation plan (201)", async () => {
     const { baseUrl, service } = await setup("advisor");
 
@@ -329,7 +329,7 @@ describe("Graduation plan routes - Requirement 103", () => {
 
     expect(response.status).toBe(201);
     const data = await response.json();
-    expect(data.id).toBe("req123");
+    expect(data.id).toBe("request-123");
     expect(service.requestExitExam).toHaveBeenCalledWith(advisorUserId, studentUserId, {
       courseCode: "CSEN 601",
       reason: "Course is not offered in the next Winter, Spring or Summer term.",
@@ -438,7 +438,7 @@ describe("Graduation plan routes - Requirement 103", () => {
       expect(response.status).toBe(200);
       const data = await response.json();
       expect(data).toHaveLength(1);
-      expect(data[0].id).toBe("req123");
+      expect(data[0].id).toBe("request-123");
       expect(service.listExitExamRequests).toHaveBeenCalledWith(studentUserId, {
         role,
         id: role === "advisor" ? advisorUserId : studentUserId,
@@ -502,7 +502,7 @@ describe("Graduation plan routes - Requirement 103", () => {
     );
   });
 
-  // Requirement 114: an advising student retrieves their own plan. The service
+  // An advising student retrieves their own plan. The service
   // only returns it after Coordinator acceptance; otherwise it resolves to null.
   it("allows an advising student to retrieve their own plan (200)", async () => {
     const { baseUrl, service } = await setup("advising-student");
@@ -532,7 +532,7 @@ describe("Graduation plan routes - Requirement 103", () => {
     expect(service.getPlan).not.toHaveBeenCalled();
   });
 
-  describe("Requirement 104 - Update graduation plan", () => {
+  describe("Update graduation plan", () => {
     it("allows an advisor to update a draft plan (200)", async () => {
       const { baseUrl, service } = await setup("advisor");
 
@@ -586,7 +586,7 @@ describe("Graduation plan routes - Requirement 103", () => {
     });
   });
 
-  describe("Requirement 106 - Save unfinished plan as private draft", () => {
+  describe("Save unfinished plan as private draft", () => {
     it("passes isDraft=true through on create", async () => {
       const { baseUrl, service } = await setup("advisor");
 
@@ -640,7 +640,7 @@ describe("Graduation plan routes - Requirement 103", () => {
     });
   });
 
-  describe("Requirement 107 - Submit graduation plan", () => {
+  describe("Submit graduation plan", () => {
     it("allows an advisor to submit a draft plan (200)", async () => {
       const { baseUrl, service } = await setup("advisor");
 
@@ -678,7 +678,7 @@ describe("Graduation plan routes - Requirement 103", () => {
     });
   });
 
-  describe("Requirement 110 - View submitted graduation plans and their statuses", () => {
+  describe("View submitted graduation plans and their statuses", () => {
     it("allows an advisor to list their graduation plans (200)", async () => {
       const { baseUrl, service } = await setup("advisor");
 
@@ -710,7 +710,7 @@ describe("Graduation plan routes - Requirement 103", () => {
     });
   });
 
-  describe("Requirement 111 - Coordinator filters for submitted graduation plans", () => {
+  describe("Coordinator filters for submitted graduation plans", () => {
     it("passes every selected filter to the service for a coordinator", async () => {
       const { baseUrl, service } = await setup("coordinator");
       const query = new URLSearchParams({
@@ -770,7 +770,7 @@ describe("Graduation plan routes - Requirement 103", () => {
     });
   });
 
-  describe("Requirement 112 - Coordinator search for submitted graduation plans", () => {
+  describe("Coordinator search for submitted graduation plans", () => {
     it("passes the search term to the service for a coordinator", async () => {
       const { baseUrl, service } = await setup("coordinator");
 
@@ -786,12 +786,12 @@ describe("Graduation plan routes - Requirement 103", () => {
       const { baseUrl, service } = await setup("coordinator");
 
       const response = await fetch(
-        `${baseUrl}/graduation/plans?status=submitted&search=salma@guc.edu.eg`,
+        `${baseUrl}/graduation/plans?status=submitted&search=salma@chronos.example`,
       );
       expect(response.status).toBe(200);
       expect(service.listPlans).toHaveBeenCalledWith(
         { role: "coordinator", id: studentUserId },
-        { status: "submitted", search: "salma@guc.edu.eg" },
+        { status: "submitted", search: "salma@chronos.example" },
       );
     });
 
@@ -808,7 +808,7 @@ describe("Graduation plan routes - Requirement 103", () => {
     });
   });
 
-  describe("Requirement 109 - Coordinator decides an exit-exam request", () => {
+  describe("Coordinator decides an exit-exam request", () => {
     const requestId = "631000000000000000000088";
     const decisionBody = JSON.stringify({
       decision: "approved",
@@ -911,7 +911,7 @@ describe("Graduation plan routes - Requirement 103", () => {
     });
   });
 
-  describe("Requirement 113 - Coordinator decides a submitted graduation plan", () => {
+  describe("Coordinator decides a submitted graduation plan", () => {
     const planId = "631000000000000000000099";
     const decisionBody = JSON.stringify({
       decision: "accepted",
@@ -1040,7 +1040,7 @@ describe("Graduation plan routes - Requirement 103", () => {
     });
   });
 
-  describe("Requirement 105 - Delete graduation plan", () => {
+  describe("Delete graduation plan", () => {
     it("allows an advisor to delete a draft plan (200)", async () => {
       const { baseUrl, service } = await setup("advisor");
 

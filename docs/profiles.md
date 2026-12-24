@@ -1,9 +1,9 @@
-# Profiles (requirement 4)
+# Profiles
 
 `GET /api/accounts/profile` returns the active session's own identity and
 role-specific student details. It accepts no target user ID and provides no
 profile-editing endpoint. `/profile` and the authenticated home page use the same
-generated contract. Staff see full name, GUC email and role; both student types
+generated contract. Staff see full name, university email and role; both student types
 also see their academic fields, assigned Advisor where applicable, and schedule
 status.
 

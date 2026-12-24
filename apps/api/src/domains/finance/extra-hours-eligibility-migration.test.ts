@@ -4,11 +4,11 @@ import {
   KNOWN_DEMO_ELIGIBILITY_HOURS,
 } from "./extra-hours-eligibility-migration.js";
 
-describe("REQ-84 eligibility migration fixtures", () => {
+describe("Eligibility migration fixtures", () => {
   it("defines authoritative fixture snapshots for known demo keys only", () => {
     expect(KNOWN_DEMO_ELIGIBILITY_HOURS["approved-deferred-choice"]).toBe(10);
     expect(KNOWN_DEMO_ELIGIBILITY_HOURS["history-paid"]).toBe(5);
-    expect(KNOWN_DEMO_ELIGIBILITY_HOURS["req120-pending-extra-hours"]).toBe(3);
+    expect(KNOWN_DEMO_ELIGIBILITY_HOURS["coordinator-notice-pending-extra-hours"]).toBe(3);
     const snapshot = fixtureEligibilitySnapshot(10);
     expect(snapshot).toMatchObject({
       requestedHours: 10,

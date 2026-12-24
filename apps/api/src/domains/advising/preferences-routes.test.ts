@@ -33,7 +33,9 @@ async function setup(role: string | null = "advising-student", active = true) {
     ? {
         id: "own-student",
         name: "Student",
-        email: role.endsWith("student") ? "student@student.guc.edu.eg" : "staff@guc.edu.eg",
+        email: role.endsWith("student")
+          ? "student@student.chronos.example"
+          : "staff@chronos.example",
         role,
         active,
       }
@@ -57,7 +59,7 @@ function put(url: string, value: unknown = body, origin = "http://localhost:5173
     body: JSON.stringify(value),
   });
 }
-describe("REQ-57 scheduling preference HTTP boundary", () => {
+describe("Scheduling preference HTTP boundary", () => {
   it("reads and saves only the authenticated student identity", async () => {
     const { url, service } = await setup();
     expect((await fetch(url)).status).toBe(200);
@@ -103,7 +105,7 @@ describe("REQ-57 scheduling preference HTTP boundary", () => {
   );
 });
 
-describe("REQ-58 staff view student scheduling preferences HTTP boundary", () => {
+describe("Staff view student scheduling preferences HTTP boundary", () => {
   const studentId = "111111111111111111111111";
 
   it.each(["advisor", "coordinator"])(

@@ -16,7 +16,7 @@ export function PrintableSchedule({ result }: { result: ProcessedSchedule }) {
       className={`${glassPanel} p-6 sm:p-8 print:rounded-none print:border-0 print:bg-white print:bg-none print:p-0 print:shadow-none print:backdrop-blur-none`}
     >
       <header className="mb-6 space-y-2">
-        <p className={eyebrow}>Chronos GUC · Processed schedule</p>
+        <p className={eyebrow}>Chronos · Processed schedule</p>
         <h1 className={pageTitle}>{student.fullName}</h1>
         <p className="text-sm">
           Student ID: {student.studentId ?? "Not recorded"} · {humanize(student.studentType)}

@@ -34,6 +34,8 @@ it("keeps selection and session details available while changing display modes",
   render(<DestinationGroupCard group={group} onSelectionChange={select} />);
   fireEvent.click(screen.getByRole("checkbox", { name: "Request this group" }));
   expect(select).toHaveBeenCalledWith(true);
+  expect(screen.queryByRole("button", { name: "Day list" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "View weekly schedule" }));
   expect(screen.getByText(/C1.101/)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Day list" }));
   expect(screen.getByRole("button", { name: "Day list" }).getAttribute("aria-pressed")).toBe(

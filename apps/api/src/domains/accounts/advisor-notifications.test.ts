@@ -36,7 +36,7 @@ function createAuth(role: string, extras: Record<string, unknown> = {}) {
     id: "advisor-1",
     _id: { toString: () => "advisor-1" },
     name: "Salma Adel",
-    email: "salma@guc.edu.eg",
+    email: "salma@chronos.example",
     role,
     active: true,
     ...extras,
@@ -161,7 +161,7 @@ describe("advisor system change notifications", () => {
   it("renews a slow delivery claim so another worker cannot send it", async () => {
     vi.useFakeTimers();
     await outbox.create({
-      recipientEmail: "advisor@guc.edu.eg",
+      recipientEmail: "advisor@chronos.example",
       fullName: "Advisor",
       change: "added",
     });
@@ -184,7 +184,7 @@ describe("advisor system change notifications", () => {
   it("waits for an in-flight renewal before setting failure backoff", async () => {
     vi.useFakeTimers();
     await outbox.create({
-      recipientEmail: "advisor@guc.edu.eg",
+      recipientEmail: "advisor@chronos.example",
       fullName: "Advisor",
       change: "added",
     });
@@ -215,7 +215,7 @@ describe("advisor system change notifications", () => {
     const { auth, updateUser } = createAuth("coordinator");
     const sendEmail = vi.fn(async () => {});
 
-    await addAdvisor(auth, "salma@guc.edu.eg", sendEmail);
+    await addAdvisor(auth, "salma@chronos.example", sendEmail);
 
     expect(updateUser).not.toHaveBeenCalled();
     expect(outbox.identityUpdate).toHaveBeenCalledWith(
@@ -227,20 +227,20 @@ describe("advisor system change notifications", () => {
       expect.objectContaining({ session: outbox.session }),
     );
     expect(outbox.rows[0]).toMatchObject({
-      recipientEmail: "salma@guc.edu.eg",
+      recipientEmail: "salma@chronos.example",
       fullName: "Salma Adel",
       change: "added",
       status: "sent",
       attempts: 1,
     });
-    expect(sendEmail).toHaveBeenCalledWith("salma@guc.edu.eg", "Salma Adel", "added");
+    expect(sendEmail).toHaveBeenCalledWith("salma@chronos.example", "Salma Adel", "added");
   });
 
   it("removes advisor membership while preserving account activity and prior role", async () => {
     const { auth, updateUser } = createAuth("advisor", { roleBeforeAdvisor: "coordinator" });
     const sendEmail = vi.fn(async () => {});
 
-    await removeAdvisor(auth, "salma@guc.edu.eg", sendEmail);
+    await removeAdvisor(auth, "salma@chronos.example", sendEmail);
 
     expect(updateUser).not.toHaveBeenCalled();
     expect(outbox.identityUpdate).toHaveBeenCalledWith(
@@ -252,16 +252,16 @@ describe("advisor system change notifications", () => {
       expect.objectContaining({ session: outbox.session }),
     );
     expect(outbox.rows[0]).toMatchObject({ change: "removed", status: "sent" });
-    expect(sendEmail).toHaveBeenCalledWith("salma@guc.edu.eg", "Salma Adel", "removed");
+    expect(sendEmail).toHaveBeenCalledWith("salma@chronos.example", "Salma Adel", "removed");
   });
 
   it("allows a coordinator to add an advisor again after removal without reactivating an admin-disabled account", async () => {
     const { auth, updateUser } = createAuth("coordinator");
     const sendEmail = vi.fn(async () => {});
 
-    await addAdvisor(auth, "salma@guc.edu.eg", sendEmail);
-    await removeAdvisor(auth, "salma@guc.edu.eg", sendEmail);
-    await addAdvisor(auth, "salma@guc.edu.eg", sendEmail);
+    await addAdvisor(auth, "salma@chronos.example", sendEmail);
+    await removeAdvisor(auth, "salma@chronos.example", sendEmail);
+    await addAdvisor(auth, "salma@chronos.example", sendEmail);
 
     expect(updateUser).not.toHaveBeenCalled();
     expect(outbox.user).toMatchObject({ role: "advisor", advisorMembershipActive: true });
@@ -274,7 +274,7 @@ describe("advisor system change notifications", () => {
     await expect(
       addAdvisor(
         auth,
-        "salma@guc.edu.eg",
+        "salma@chronos.example",
         vi.fn(async () => {}),
       ),
     ).rejects.toThrow("Account is inactive; an administrator must activate it");
@@ -290,8 +290,8 @@ describe("advisor system change notifications", () => {
       .mockResolvedValue(undefined);
     vi.useFakeTimers();
 
-    await expect(addAdvisor(auth, "salma@guc.edu.eg", sendEmail)).resolves.toMatchObject({
-      email: "salma@guc.edu.eg",
+    await expect(addAdvisor(auth, "salma@chronos.example", sendEmail)).resolves.toMatchObject({
+      email: "salma@chronos.example",
     });
 
     expect(outbox.rows[0]).toMatchObject({
